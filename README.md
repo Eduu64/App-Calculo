@@ -4,7 +4,7 @@ Aplicación estática en español para practicar cálculo directo con preguntas 
 
 ## Ejecutar en la LAN con Docker
 
-El despliegue sigue el patrón de Homelab. Compose publica el puerto únicamente en la IPv4 LAN que declares. Nginx acepta conexiones directas de la subred IPv4 indicada y del propio contenedor para su comprobación de salud. Evalúa la dirección del socket y no confía en cabeceras de reenvío. Cálculo usa un puerto independiente de los servicios del proxy existentes.
+Nginx sirve los archivos estáticos directamente en el puerto LAN de este proyecto. Compose publica el puerto en la IPv4 LAN declarada. Nginx admite la subred indicada y el loopback del contenedor para la comprobación de salud. Evalúa la IP de la conexión, sin confiar en cabeceras de reenvío. La app no necesita Tinyproxy en ejecución.
 
 En el servidor Linux, copia el ejemplo y ajusta los valores a tu red. El ejemplo usa el puerto 8091, distinto de los puertos documentados en Homelab.
 
@@ -25,13 +25,7 @@ Para comprobar el límite de red:
 - Conserva el puerto fuera de las reglas de redirección del router, túneles públicos y proxies HTTP públicos. Si tu infraestructura traduce direcciones de redes ajenas hacia una IP del CIDR autorizado, aplica el filtro de origen en el router o cortafuegos antes de esa traducción.
 - HTTP se reserva para la LAN de confianza. Para atravesar redes que no controlas, usa un acceso remoto privado con cifrado. Evita publicar el mismo servicio por un segundo puerto o por IPv6.
 
-```sh
-docker images calculo-intensivo:local
-docker image inspect calculo-intensivo:local --format '{{.Size}} bytes'
-docker stats --no-stream "$(docker compose ps -q calculo)"
-```
-
-Repite `docker stats` tras 30 segundos de reposo y durante una sesión. Para detener el servicio, ejecuta `docker compose down`.
+Para detener el servicio, ejecuta `docker compose down`.
 
 ## Desarrollo y pruebas
 
@@ -75,10 +69,9 @@ Node 24 es la versión usada en construcción y pruebas. `npm run build` genera 
 - KaTeX es la única dependencia directa del navegador. esbuild se usa en construcción, y el servidor final recibe únicamente los recursos estáticos. Se conservan originales y copias gzip de HTML, CSS y JavaScript para atender también clientes sin gzip. Se eliminan variantes TTF/WOFF y familias de fuentes ajenas a la notación usada.
 - El servidor usa un worker, omite logs de acceso y sirve los recursos con hash con caché anual. Compose aplica UID sin privilegios, raíz de solo lectura, tmpfs pequeño y límites de memoria, CPU y procesos. Los límites son configuración y su consumo efectivo requiere medición.
 - La interfaz aplica foco visible en los controles, conforme al objetivo del criterio [WCAG 2.2 2.4.7](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible). Una auditoría completa de accesibilidad queda pendiente.
-- Posibles optimizaciones posteriores incluyen medir fuentes realmente descargadas por subapartado, comparar un servidor estático más pequeño con el mismo protocolo de medición y revisar si la transferencia justifica añadir Brotli a costa de espacio adicional.
 
 ## Resultados verificados
 
 - `npm ci`, `npm test` y `npm run build` se ejecutaron correctamente. Pasaron las 18 pruebas, incluidas 32.000 generaciones con corrección de la solución y comprobaciones de reproducción.
 - Chromium con viewport móvil validó renderizado KaTeX, reproducción y corrección en los 62 subapartados, con todas las peticiones externas bloqueadas. También se verificaron la distinción visual de una respuesta incorrecta y la opción válida, y el cierre de un examen.
-- La salida estática ocupa 646.526 bytes, incluidos originales, copias gzip, fuentes e información de licencia. El JavaScript transferido con gzip ocupa 95.373 bytes. El entorno de verificación carecía de Docker, por lo que el build de imagen, las pruebas de acceso entre subredes, el healthcheck y las métricas del contenedor quedan pendientes.
+- La verificación previa se realizó sin Docker. Comprueba en tu servidor la compilación del contenedor, el estado del servicio y el acceso desde redes distintas.
