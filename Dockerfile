@@ -1,0 +1,17 @@
+FROM node:24-alpine AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY index.html build.mjs KATEX-LICENSE ./
+COPY src ./src
+COPY tests ./tests
+RUN npm test && npm run build
+
+FROM nginx:stable-alpine
+COPY nginx.conf /etc/nginx/nginx.conf
+COPY --from=build /app/dist/ /srv/
+USER 101:101
+EXPOSE 8080
+COPY deploy/start-nginx.sh /usr/local/bin/start-nginx.sh
+ENTRYPOINT ["/bin/sh", "/usr/local/bin/start-nginx.sh"]
+HEALTHCHECK --interval=30s --timeout=2s --start-period=3s --retries=3 CMD wget -q -O /dev/null http://127.0.0.1:8080/healthz || exit 1

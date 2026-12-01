@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cálculo intensivo</title>
+<link rel="stylesheet" href="/APP_CSS">
+<script type="module" src="/APP_JS"></script>
+<header><div><h1>Cálculo intensivo</h1><span id="streak"></span></div><button id="theme" type="button">Cambiar tema</button></header>
+<main>
+  <section class="controls" aria-label="Configuración">
+    <label>Tema<select id="topic"><option value="">Mezcla ponderada</option></select></label>
+    <label>Subapartado<select id="variant"><option value="">Todos</option></select></label>
+    <label>Nivel<select id="level"><option value="0">Adaptativo</option><option value="1">1 · Básico</option><option value="2">2 · Medio</option><option value="3" selected>3 · Examen</option><option value="4">4 · Avanzado</option><option value="5">5 · Muy difícil</option></select></label>
+    <label>Modo<select id="mode"><option value="free">Práctica libre</option><option value="exam">Examen</option><option value="review">Repaso de fallos</option><option value="daily">Racha diaria</option></select></label>
+    <div id="exam-options" hidden><label>Ejercicios <input id="count" type="number" min="1" max="100" value="10"></label><label>Minutos <input id="minutes" type="number" min="1" max="180" value="20"></label><button type="button" id="start-exam">Iniciar examen</button></div>
+  </section>
+  <section class="card" aria-label="Ejercicio">
+    <div class="meta"><span id="topic-label"></span><span id="clock"></span></div>
+    <div id="prompt" role="region" aria-label="Enunciado"></div>
+    <form id="practice">
+      <fieldset id="choices">
+        <legend>Elige una respuesta</legend>
+        <div id="options"></div>
+      </fieldset>
+      <div class="actions"><button id="check" class="primary">Comprobar</button><button type="button" id="hint" title="Alt+P">Pista</button><button type="button" id="next" title="Alt+N">Siguiente</button></div>
+    </form>
+    <p id="feedback" role="status" aria-atomic="true"></p><ol id="steps"></ol>
+    <details class="replay"><summary>Repetir un ejercicio por código</summary><div class="actions"><label>Código del ejercicio <input id="code" maxlength="128" spellcheck="false"></label><button type="button" id="replay">Cargar código</button></div></details>
+  </section>
+  <details><summary>Estadísticas y progreso</summary>
+    <div class="table"><table><thead><tr><th>Tema</th><th>Aciertos</th><th>Tiempo medio</th><th>Últimos 10</th></tr></thead><tbody id="stats"></tbody></table></div>
+    <div class="actions"><button type="button" id="export">Exportar JSON</button><label>Importar y reemplazar progreso <input id="import" type="file" accept="application/json,.json"></label></div>
+  </details>
+</main>
+</html>

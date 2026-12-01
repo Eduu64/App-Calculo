@@ -1,0 +1,1 @@
+{"name":"calculo-intensivo","private":true,"type":"module","scripts":{"test":"node --test","build":"node build.mjs"},"dependencies":{"katex":"0.16.22"},"devDependencies":{"esbuild":"0.25.5"}}

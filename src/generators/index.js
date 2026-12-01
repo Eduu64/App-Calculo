@@ -1,0 +1,52 @@
+import {quiz} from './options.js';
+import {random} from '../core/rng.js';
+import {matrices,structured} from './matrices.js';
+import {calculus,limits,taylor} from './calculus.js';
+import {integration,rational} from './integration.js';
+import {primitives,definiteFamilies,spatial,geometricIntegral} from './integral-families.js';
+import {series} from './series.js';
+import {complex} from './complex.js';
+import {differential,furtherODE} from './differential.js';
+import {fourier} from './fourier.js';
+import {vector,field} from './vector.js';
+import {numerical} from './numerical.js';
+const topic=(name,generate,variants,weight=1)=>({name,generate,variants,weight});
+export const topics=[
+  topic('Matrices y determinantes',matrices,{det:'Determinante',inverse:'Inversa'},4),
+  topic('Sistemas lineales y espectro',(r,l,v)=>v==='system'||v==='spectrum'?matrices(r,l,v):structured(r,l,v),{system:'Resolución de sistemas',rank:'Rango con parámetro',kernel:'Núcleo e imagen',eig:'Espectro real',jordan:'Forma de Jordan',exp:'Exponencial de matriz'},2),
+  topic('Límites y asíntotas',limits,{limit:'Límite',asymptote:'Asíntota'}),
+  topic('Derivadas',calculus,{derivative:'Reglas de derivación'}),
+  topic('Integrales indefinidas',(r,l,v)=>v==='rational'?rational(r,l):v==='primitive'?calculus(r,l,v):primitives(r,l,v),{primitive:'Expresiones compuestas',rational:'Fracciones simples combinadas',substitution:'Cambio de variable',parts:'Integración por partes iterada',identity:'Identidades trigonométricas',radical:'Sustitución trigonométrica con radical'},4),
+  topic('Integrales definidas e impropias', (r,l,v)=>v==='improper'?integration(r,l,v):v==='definite'?calculus(r,l,v):definiteFamilies(r,l,v),{definite:'Evaluación con primitiva',improper:'Impropia racional en el infinito',weierstrass:'Weierstrass',endpoint:'Singularidad en un extremo',gamma:'Cola exponencial',symmetry:'Simetría y paridad'},4),
+  topic('Integrales dobles y triples',(r,l,v)=>v==='cylindrical'||v==='spherical'?spatial(r,l,v):integration(r,l,v),{double:'Región triangular',triple:'Región tetraédrica',polar:'Polares',cylindrical:'Cilíndricas',spherical:'Esféricas'},3),
+  topic('Taylor, extremos y curvatura',taylor,{taylor:'Coeficiente de Taylor',lagrange:'Lagrange',curvature:'Curvatura'}),
+  topic('Sucesiones y series',series,{convergence:'Convergencia',term:'Término general',geometric:'Geométrica',telescope:'Telescópica'}),
+  topic('Números complejos',complex,{power:'Potencias',roots:'Raíces',polar:'Forma polar'}),
+  topic('EDO escalares',(r,l,v)=>['bernoulli','second'].includes(v)?furtherODE(r,l,v):differential(r,l,v),{linear:'Lineal con dato inicial',euler:'Ecuación de Euler',bernoulli:'Bernoulli',second:'Lineal de segundo orden'}),
+  topic('Sistemas de EDO',differential,{system:'Sistema con espectro complejo'}),
+  topic('Fourier y EDP',fourier,{cosine:'Coeficiente coseno',sine:'Coeficiente seno',heat:'Ecuación del calor'}),
+  topic('Cálculo vectorial',(r,l,v)=>v==='arclength'||v==='surface'?geometricIntegral(r,l,v):['gradient','curl','stokes'].includes(v)?field(r,l,v):vector(r,l,v),{divergence:'Divergencia',gradient:'Gradiente',curl:'Rotacional',line:'Circulación',arclength:'Integral escalar de línea',surface:'Integral escalar de superficie',flux:'Flujo',stokes:'Stokes'}),
+  topic('Álgebra vectorial',vector,{mixed:'Producto mixto',moment:'Momento'}),
+  topic('Métodos numéricos',numerical,{newton:'Newton',seidel:'Gauss–Seidel',interpolation:'Lagrange',simpson:'Simpson',euler:'Euler',rk4:'Runge–Kutta 4'})
+];
+export function generate(seed,level,topicIndex=null,variant=null,excluded=new Set(),replay=null,seen=null){
+  const rng=random('v1:'+seed);
+  const weighted=topics.flatMap((t,i)=>Array(t.weight).fill(i));
+  const index=topicIndex??rng.pick(weighted), topic=topics[index];
+  if(!topic||!Number.isInteger(level)||level<1||level>5) throw new Error('Tema o nivel inválido');
+  if(variant&&!Object.hasOwn(topic.variants,variant)) throw new Error('Subapartado inválido');
+  const all=Object.keys(topic.variants);
+  const used=seen?.get(index);
+  const available=all.filter(key=>!used?.has(key));
+  const nextCycle=used?.size===all.length&&all.length>1?all.filter(key=>key!==[...used].at(-1)):all;
+  const sub=variant??rng.pick(available.length?available:nextCycle);
+  for(let attempt=replay??0;attempt<(replay===null?60:replay+1);attempt++){
+    const candidate=topic.generate(random(JSON.stringify(["v1",seed,level,index,sub,attempt])),level,sub);
+    if(candidate.prompt.length>4600||candidate.solution.length>1500||excluded.has(candidate.prompt)||!candidate.check()) continue;
+    delete candidate.check;
+    const exercise={...candidate,seed,level,index,sub,code:[seed,level,index,sub,attempt].join(':')};
+    const options=quiz(exercise);
+    if(options)return {...exercise,options};
+  }
+  throw new Error('No se encontró un ejercicio válido con esta semilla');
+}

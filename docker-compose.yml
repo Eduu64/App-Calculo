@@ -1,0 +1,24 @@
+services:
+  calculo:
+    build: .
+    image: calculo-intensivo:local
+    restart: unless-stopped
+    ports:
+      - "${CALCULO_LAN_IP:?Configura CALCULO_LAN_IP en .env}:${CALCULO_LAN_PORT:-8091}:8080/tcp"
+    environment:
+      CALCULO_LAN_IP: "${CALCULO_LAN_IP:?Configura CALCULO_LAN_IP en .env}"
+      CALCULO_LAN_CIDR: "${CALCULO_LAN_CIDR:?Configura CALCULO_LAN_CIDR en .env}"
+    read_only: true
+    user: "101:101"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - "/tmp:rw,noexec,nosuid,nodev,size=4m,mode=1777"
+    mem_limit: 32m
+    cpus: "0.25"
+    pids_limit: 24
+    logging:
+      driver: json-file
+      options:
+        max-size: "1m"
+        max-file: "2"
