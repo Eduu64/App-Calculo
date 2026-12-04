@@ -11,12 +11,12 @@ rustup target add wasm32-unknown-unknown
 node experiments/rust-determinant/benchmark.mjs
 ```
 
-El script compila el módulo en un directorio temporal, verifica los resultados contra la implementación actual con una tolerancia absoluta de 1e-7 y mide tres variantes. Cada cifra es la mediana de nueve rondas de 110.030 llamadas tras un calentamiento. La medición de WebAssembly incluye el paso de los coeficientes desde JavaScript y excluye la compilación, la carga y la inicialización del módulo.
+El script compila el módulo en un directorio temporal, verifica los resultados contra la implementación original con una tolerancia absoluta de 1e-7 y mide tres variantes. Cada cifra es la mediana de nueve rondas de 110.030 llamadas tras un calentamiento. La medición de WebAssembly incluye el paso de los coeficientes desde JavaScript y excluye la compilación, la carga y la inicialización del módulo.
 
 | Implementación | Mediana en Node.js 24.22.3 |
 | --- | ---: |
-| JavaScript actual, determinante e inversa | 277,41 ms |
-| JavaScript, solo determinante | 27,17 ms |
-| Rust/WebAssembly, solo determinante | 29,13 ms |
+| JavaScript original, determinante e inversa | 330,14 ms |
+| JavaScript, solo determinante | 29,00 ms |
+| Rust/WebAssembly, solo determinante | 29,20 ms |
 
-Las 11.003 matrices de prueba pasaron la comprobación. El módulo compilado con Rust 1.100.1 ocupó 18.419 bytes. Esta medición abarca el cálculo aislado en Node.js. El prototipo se ejecuta por separado del generador de ejercicios y de la compilación de la aplicación.
+Las 11.003 matrices de prueba pasaron la comprobación. El módulo compilado con Rust 1.100.1 ocupó 18.419 bytes. Esta medición abarca el cálculo aislado en Node.js. El generador usa la versión JavaScript que calcula solo el determinante para comprobar los ejercicios de determinantes y rango con parámetro. El prototipo Rust se ejecuta por separado.

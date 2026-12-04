@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { elimination } from '../../src/generators/matrices.js';
+import { determinant as jsDet, elimination } from '../../src/generators/matrices.js';
 import { random } from '../../src/core/rng.js';
 
 const temp = mkdtempSync(join(tmpdir(), 'calculo-rust-'));
@@ -33,33 +33,6 @@ try {
     );
   }
 
-  function jsDet(matrix) {
-    const a = matrix.map(row => [...row]);
-    const size = a.length;
-    let det = 1;
-    for (let column = 0; column < size; column++) {
-      let pivot = column;
-      for (let row = column + 1; row < size; row++) {
-        if (Math.abs(a[row][column]) > Math.abs(a[pivot][column])) pivot = row;
-      }
-      if (Math.abs(a[pivot][column]) < 1e-10) return 0;
-      if (pivot !== column) {
-        [a[column], a[pivot]] = [a[pivot], a[column]];
-        det = -det;
-      }
-      const divisor = a[column][column];
-      det *= divisor;
-      for (let index = column + 1; index < size; index++) a[column][index] /= divisor;
-      for (let row = column + 1; row < size; row++) {
-        const factor = a[row][column];
-        for (let index = column + 1; index < size; index++) {
-          a[row][index] -= factor * a[column][index];
-        }
-      }
-    }
-    return det;
-  }
-
   const rng = random('rust-determinant-benchmark');
   const matrices = Array.from({ length: 10_000 }, (_, i) => {
     const size = 2 + i % 5;
@@ -82,7 +55,7 @@ try {
   matrices.push([[1e-12, 0], [0, 1]], [[0, 1], [1, 0]], [[1, 2], [1, 2]]);
 
   const methods = [
-    ['JS actual (determinante e inversa)', m => elimination(m).det],
+    ['JS original (determinante e inversa)', m => elimination(m).det],
     ['JS (solo determinante)', jsDet],
     ['Rust/Wasm (solo determinante)', rustDet],
   ];
