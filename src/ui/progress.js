@@ -17,11 +17,11 @@ export function streak(attempts){
   return count;
 }
 export function review(attempts){
-  const latest=new Map(), now=Date.now();
+  const latest=new Map(), today=day();
   for(const record of attempts) latest.set(record.code,record);
   let candidate;
   for (const record of latest.values()) {
-    if (record.ok || !(now - new Date(record.day + 'T00:00:00').getTime() >= 86400000)) continue;
+    if (record.ok || record.day >= today) continue;
     if (!candidate || record.day < candidate.day) candidate = record;
   }
   return candidate;
