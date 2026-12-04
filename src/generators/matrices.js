@@ -2,7 +2,7 @@ import {pm,task} from './common.js';
 const eye=n=>Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>Number(i===j)));
 const product=(a,b)=>a.map(row=>b[0].map((_,j)=>row.reduce((s,v,k)=>s+v*b[k][j],0)));
 const clone=a=>a.map(row=>[...row]);
-function elimination(matrix){
+export function elimination(matrix){
   const n=matrix.length, a=clone(matrix), b=eye(n);
   let det=1;
   for(let k=0;k<n;k++){
