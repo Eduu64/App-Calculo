@@ -1,12 +1,12 @@
 import katex from 'katex';
-import {generate,topics} from '../generators/index.js';
+import {generate,topics,trackFamily} from '../generators/index.js';
 import {day,load,save,streak,review,validate} from './progress.js';
 
 const $=id=>document.getElementById(id);
 const option=(text,value)=>new Option(text,value);
 let dailyIndex=0;
 let records=load(), current, started, finished=false, hints=0, adaptive=3, exam=null;
-const recent=new Set(), seen=new Map();
+const recent=new Set(), seen=new Map(), mixedSeen=new Map();
 const feedback=(text, state='')=>{
   $('feedback').textContent=text;
   $('feedback').dataset.state=state;
@@ -70,11 +70,11 @@ function next(code=null){
         return rows.length?rows.filter(x=>!x.ok).length/rows.length:0;
       });
       const weakest=weak.indexOf(Math.max(...weak));
-      current=generate(seed,Number($('level').value)||adaptive,index??($('mode').value==='review'&&weak[weakest]>0?weakest:null),$('variant').value||null,recent,null,seen);
+      const selectedTopic=index??($('mode').value==='review'&&weak[weakest]>0?weakest:null);
+      const rotation=selectedTopic===null?mixedSeen:seen;
+      current=generate(seed,Number($('level').value)||adaptive,selectedTopic,$('variant').value||null,recent,null,rotation);
       if(!$('variant').value){
-        let variants=seen.get(current.index);
-        if(!variants||variants.size===Object.keys(topics[current.index].variants).length) seen.set(current.index,variants=new Set());
-        variants.add(current.sub);
+        trackFamily(rotation,current,selectedTopic===null);
       }
     }
     recent.add(current.prompt);
@@ -84,7 +84,7 @@ function next(code=null){
     syncControls();
     $('steps').replaceChildren();
     $('code').value=current.code;
-    $('topic-label').textContent=topics[current.index].name+' · Nivel '+current.level;
+    $('topic-label').textContent=topics[current.index].variants[current.sub]+' · Nivel '+current.level;
     render($('prompt'),current.prompt,true);
     feedback('');
     if(document.activeElement!==document.body) $('options').querySelector('input')?.focus({preventScroll:true});
@@ -201,3 +201,4 @@ $('import').onchange=async()=>{
 };
 document.addEventListener('keydown',e=>{if(e.altKey&&e.key.toLowerCase()==='n'){e.preventDefault();$('next').click();}if(e.altKey&&e.key.toLowerCase()==='p'){e.preventDefault();$('hint').click();}});
 stats();next();
+

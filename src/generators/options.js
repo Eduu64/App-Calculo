@@ -17,7 +17,7 @@ function decimal(value){
 }
 
 function display(exercise,input){
-  if(exercise.kind==='choice') return {text:labels[input]};
+  if(exercise.kind==='choice') return {text:(exercise.choices??labels)[input]};
   if(exercise.kind==='number') return {math:decimal(evaluate(parse(input,[])))};
   if(exercise.kind==='array'){
     const array=parseArray(input,tree=>decimal(evaluate(tree)));
@@ -29,7 +29,7 @@ function display(exercise,input){
 
 function alternatives(exercise,rng){
   const {solution,answer,kind}=exercise;
-  if(kind==='choice') return Object.keys(labels).filter(label=>label!==answer);
+  if(kind==='choice') return Object.keys(exercise.choices??labels).filter(label=>label!==answer);
   if(kind==='number'){
     const step=Number.isInteger(answer)?Math.max(1,Math.ceil(Math.abs(answer)*0.12)):Math.max(12*(exercise.tolerance??1e-7),Math.abs(answer)*0.2);
     return [-answer,answer/2,2*answer,answer+step,answer-step,answer+3*step,answer-4*step,answer+8*step].map(String);
@@ -86,3 +86,4 @@ export function quiz(exercise){
   }
   return options;
 }
+

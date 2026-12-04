@@ -10,6 +10,7 @@ import {differential,furtherODE} from './differential.js';
 import {fourier} from './fourier.js';
 import {vector,field} from './vector.js';
 import {numerical} from './numerical.js';
+import {structuralFamilies} from './structural.js';
 const topic=(name,generate,variants,weight=1)=>({name,generate,variants,weight});
 export const topics=[
   topic('Matrices y determinantes',matrices,{det:'Determinante',inverse:'Inversa'},4),
@@ -28,11 +29,36 @@ export const topics=[
   topic('Cálculo vectorial',(r,l,v)=>v==='arclength'||v==='surface'?geometricIntegral(r,l,v):['gradient','curl','stokes'].includes(v)?field(r,l,v):vector(r,l,v),{divergence:'Divergencia',gradient:'Gradiente',curl:'Rotacional',line:'Circulación',arclength:'Integral escalar de línea',surface:'Integral escalar de superficie',flux:'Flujo',stokes:'Stokes'}),
   topic('Álgebra vectorial',vector,{mixed:'Producto mixto',moment:'Momento'}),
   topic('Métodos numéricos',numerical,{newton:'Newton',seidel:'Gauss–Seidel',interpolation:'Lagrange',simpson:'Simpson',euler:'Euler',rk4:'Runge–Kutta 4'})
-];
+].map((original, index) => {
+  const families = structuralFamilies[index];
+  const variants = {...original.variants};
+  for (const [key, {label}] of Object.entries(families)) variants[key] = label;
+  return {
+    ...original,
+    variants,
+    generate: (rng, level, variant) => Object.hasOwn(families, variant)
+      ? families[variant].generate(rng, level)
+      : original.generate(rng, level, variant)
+  };
+});
+
+export function trackFamily(seen, exercise, mixed) {
+  if (mixed && topics.every((topic, index) => seen.get(index)?.size === Object.keys(topic.variants).length)) {
+    seen.clear();
+  }
+  const {index, sub} = exercise;
+  let used = seen.get(index);
+  if (!used || used.size === Object.keys(topics[index].variants).length) {
+    seen.set(index, used = new Set());
+  }
+  used.add(sub);
+}
+
 export function generate(seed,level,topicIndex=null,variant=null,excluded=new Set(),replay=null,seen=null){
   const rng=random('v1:'+seed);
   const weighted=topics.flatMap((t,i)=>Array(t.weight).fill(i));
-  const index=topicIndex??rng.pick(weighted), topic=topics[index];
+  const unfinished=weighted.filter(i=>seen?.get(i)?.size!==Object.keys(topics[i].variants).length);
+  const index=topicIndex??rng.pick(unfinished.length?unfinished:weighted), topic=topics[index];
   if(!topic||!Number.isInteger(level)||level<1||level>5) throw new Error('Tema o nivel inválido');
   if(variant&&!Object.hasOwn(topic.variants,variant)) throw new Error('Subapartado inválido');
   const all=Object.keys(topic.variants);
@@ -40,13 +66,21 @@ export function generate(seed,level,topicIndex=null,variant=null,excluded=new Se
   const available=all.filter(key=>!used?.has(key));
   const nextCycle=used?.size===all.length&&all.length>1?all.filter(key=>key!==[...used].at(-1)):all;
   const sub=variant??rng.pick(available.length?available:nextCycle);
+  let repeated=null;
   for(let attempt=replay??0;attempt<(replay===null?60:replay+1);attempt++){
     const candidate=topic.generate(random(JSON.stringify(["v1",seed,level,index,sub,attempt])),level,sub);
-    if(candidate.prompt.length>4600||candidate.solution.length>1500||excluded.has(candidate.prompt)||!candidate.check()) continue;
+    if(candidate.prompt.length>4600||candidate.solution.length>1500||!candidate.check()) continue;
+    const alreadySeen=excluded.has(candidate.prompt);
+    if(alreadySeen&&repeated) continue;
     delete candidate.check;
     const exercise={...candidate,seed,level,index,sub,code:[seed,level,index,sub,attempt].join(':')};
     const options=quiz(exercise);
-    if(options)return {...exercise,options};
+    if(options){
+      if(!alreadySeen)return {...exercise,options};
+      repeated={...exercise,options};
+    }
   }
+  if(repeated&&replay===null)return repeated;
   throw new Error('No se encontró un ejercicio válido con esta semilla');
 }
+
