@@ -9,7 +9,7 @@ const out=await build({
   outdir:'dist/assets',entryNames:'[name]-[hash]',assetNames:'[name]-[hash]',
   bundle:true,minify:true,format:'esm',metafile:true,target:'es2022',loader:{'.woff2':'file'},
   plugins:[{name:'local-katex-fonts',setup(api){
-    api.onLoad({filter:/src\/ui\/style\.css$/},async args=>{
+    api.onLoad({filter:/src[\\/]ui[\\/]style\.css$/},async args=>{
       const dir=new URL('./node_modules/katex/dist/',import.meta.url);
       const css=(await readFile(new URL('katex.min.css',dir),'utf8'))
         .replace(/@font-face\{[^}]*font-family:KaTeX_(?:Caligraphic|Fraktur|SansSerif|Script|Typewriter)[^}]*\}/g,'')

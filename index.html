@@ -5,6 +5,7 @@
 <title>Cálculo intensivo</title>
 <link rel="stylesheet" href="/APP_CSS">
 <script type="module" src="/APP_JS"></script>
+<a class="skip-link" href="#exercise">Ir al ejercicio</a>
 <header><div><h1>Cálculo intensivo</h1><span id="streak"></span></div><button id="theme" type="button">Cambiar tema</button></header>
 <main>
   <section class="controls" aria-label="Configuración">
@@ -14,7 +15,7 @@
     <label>Modo<select id="mode"><option value="free">Práctica libre</option><option value="exam">Examen</option><option value="review">Repaso de fallos</option><option value="daily">Racha diaria</option></select></label>
     <div id="exam-options" hidden><label>Ejercicios <input id="count" type="number" min="1" max="100" value="10"></label><label>Minutos <input id="minutes" type="number" min="1" max="180" value="20"></label><button type="button" id="start-exam">Iniciar examen</button></div>
   </section>
-  <section class="card" aria-label="Ejercicio">
+  <section class="card" id="exercise" tabindex="-1" aria-label="Ejercicio">
     <div class="meta"><span id="topic-label"></span><span id="clock"></span></div>
     <div id="prompt" role="region" aria-label="Enunciado"></div>
     <form id="practice">
