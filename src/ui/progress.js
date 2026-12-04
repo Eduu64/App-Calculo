@@ -19,5 +19,10 @@ export function streak(attempts){
 export function review(attempts){
   const latest=new Map(), now=Date.now();
   for(const record of attempts) latest.set(record.code,record);
-  return [...latest.values()].filter(x=>!x.ok&&now-new Date(x.day+'T00:00:00').getTime()>=86400000).sort((a,b)=>a.day.localeCompare(b.day))[0];
+  let candidate;
+  for (const record of latest.values()) {
+    if (record.ok || !(now - new Date(record.day + 'T00:00:00').getTime() >= 86400000)) continue;
+    if (!candidate || record.day < candidate.day) candidate = record;
+  }
+  return candidate;
 }
