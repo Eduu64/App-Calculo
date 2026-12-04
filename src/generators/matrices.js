@@ -20,6 +20,33 @@ function elimination(matrix){
   }
   return {det,inverse:b};
 }
+function determinant(matrix) {
+  const a = clone(matrix);
+  const size = a.length;
+  let det = 1;
+  for (let column = 0; column < size; column++) {
+    let pivot = column;
+    for (let row = column + 1; row < size; row++) {
+      if (Math.abs(a[row][column]) > Math.abs(a[pivot][column])) pivot = row;
+    }
+    if (Math.abs(a[pivot][column]) < 1e-10) return 0;
+    if (pivot !== column) {
+      [a[column], a[pivot]] = [a[pivot], a[column]];
+      det = -det;
+    }
+    const divisor = a[column][column];
+    det *= divisor;
+    for (let index = column + 1; index < size; index++) a[column][index] /= divisor;
+    for (let row = column + 1; row < size; row++) {
+      const factor = a[row][column];
+      for (let index = column + 1; index < size; index++) {
+        a[row][index] -= factor * a[column][index];
+      }
+    }
+  }
+  return det;
+}
+
 export function matrices(rng,level,variant){
   const n=Math.min(6,level+1), d=eye(n), a=eye(n), inverse=eye(n), steps=[];
   const diagonal=d.map((row,i)=>row[i]=variant==='inverse'?1:rng.pick([-3,-2,-1,1,2,3]));
@@ -42,7 +69,7 @@ export function matrices(rng,level,variant){
     return task('number','A='+pm(similar)+'\\quad \\sum_i\\lambda_i=?',diagonal.reduce((s,v)=>s+v,0),['El coeficiente de grado n−1 del polinomio característico es el opuesto de la traza.','Suma los elementos diagonales.'],()=>trace===diagonal.reduce((s,v)=>s+v,0));
   }
   const det=diagonal.reduce((p,v)=>p*v,1);
-  return task('number','\\det '+shown,det,[...steps,`Multiplica los pivotes ${diagonal.join(' × ')}.`],()=>Math.abs(elimination(matrix).det-det)<1e-7);
+  return task('number','\\det '+shown,det,[...steps,`Multiplica los pivotes ${diagonal.join(' × ')}.`],()=>Math.abs(determinant(matrix)-det)<1e-7);
 }
 
 export function structured(r,l,v){
@@ -69,7 +96,7 @@ export function structured(r,l,v){
     }
     const coefficients=p.map(row=>q[0].map(y=>row[0]*y));
     const split=base.map((row,i)=>row.map((x,j)=>coefficients[i][j]===0?String(x):`${x}+(${coefficients[i][j]})(t-(${parameter}))`));
-    return task('number',`A(t)=${pm(split)},\\quad \\det A(t)=0\\Rightarrow t=?`,parameter,['Escribe la matriz como A₀ + (t−t₀)B.','El determinante es afín en t porque B tiene rango uno. Resuelve su único cero.'],()=>Math.abs(elimination(base).det)<1e-7&&Math.abs(elimination(base.map((row,i)=>row.map((x,j)=>x+coefficients[i][j]))).det)>0.9);
+    return task('number',`A(t)=${pm(split)},\\quad \\det A(t)=0\\Rightarrow t=?`,parameter,['Escribe la matriz como A₀ + (t−t₀)B.','El determinante es afín en t porque B tiene rango uno. Resuelve su único cero.'],()=>Math.abs(determinant(base))<1e-7&&Math.abs(determinant(base.map((row,i)=>row.map((x,j)=>x+coefficients[i][j]))))>0.9);
   }
   if(v==='jordan'){
     const shift=a.map((row,i)=>row.map((x,j)=>x-(i===j?eigen:0)));
