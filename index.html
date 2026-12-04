@@ -8,7 +8,8 @@
 <a class="skip-link" href="#exercise">Ir al ejercicio</a>
 <header><div><h1>Cálculo intensivo</h1><span id="streak"></span></div><button id="theme" type="button">Cambiar tema</button></header>
 <main>
-  <section class="controls" aria-label="Configuración">
+  <section class="controls" id="setup" aria-labelledby="setup-title">
+    <h2 id="setup-title">Configurar práctica</h2>
     <label>Tema<select id="topic"><option value="">Mezcla ponderada</option></select></label>
     <label>Subapartado<select id="variant"><option value="">Todos</option></select></label>
     <label>Nivel<select id="level"><option value="0">Adaptativo</option><option value="1">1 · Básico</option><option value="2">2 · Medio</option><option value="3" selected>3 · Examen</option><option value="4">4 · Avanzado</option><option value="5">5 · Muy difícil</option></select></label>
@@ -28,7 +29,7 @@
     <p id="feedback" role="status" aria-atomic="true"></p><ol id="steps"></ol>
     <details class="replay"><summary>Repetir un ejercicio por código</summary><div class="actions"><label>Código del ejercicio <input id="code" maxlength="128" spellcheck="false"></label><button type="button" id="replay">Cargar código</button></div></details>
   </section>
-  <details><summary>Estadísticas y progreso</summary>
+  <details class="progress"><summary>Estadísticas y progreso</summary>
     <div class="table"><table><thead><tr><th>Tema</th><th>Aciertos</th><th>Tiempo medio</th><th>Últimos 10</th></tr></thead><tbody id="stats"></tbody></table></div>
     <div class="actions"><button type="button" id="export">Exportar JSON</button><label>Importar y reemplazar progreso <input id="import" type="file" accept="application/json,.json"></label></div>
   </details>
