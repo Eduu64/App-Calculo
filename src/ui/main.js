@@ -1,12 +1,21 @@
 import katex from 'katex';
 import {generate,topics,trackFamily} from '../generators/index.js';
-import {day,load,save,streak,review,validate} from './progress.js';
+import {buildCustom,customKinds} from '../generators/custom.js';
+import {randomFunction,simplify} from '../core/compose.js';
+import {plain} from '../core/expr.js';
+import {random} from '../core/rng.js';
+import {day,load,save,streak,review,validate,fingerprint,loadSeen,remember,saveSeen,loadOwn,saveOwn,OWN_LIMIT} from './progress.js';
 
 const $=id=>document.getElementById(id);
 const option=(text,value)=>new Option(text,value);
+const el=(tag,props={},...children)=>{const node=Object.assign(document.createElement(tag),props);node.append(...children);return node;};
 let dailyIndex=0;
 let records=load(), current, started, finished=false, hints=0, adaptive=3, exam=null;
+let own=loadOwn();
 const recent=new Set(), seen=new Map(), mixedSeen=new Map();
+const memory=loadSeen();
+// Excluye tanto los enunciados recientes como cualquier huella vista en sesiones anteriores.
+const excluded={has:prompt=>recent.has(prompt)||memory.has(fingerprint(prompt))};
 const feedback=(text, state='')=>{
   $('feedback').textContent=text;
   $('feedback').dataset.state=state;
@@ -16,7 +25,7 @@ function syncControls(){
   const answering=Boolean(current)&&!pending&&!finished;
   for(const id of ['topic','variant','level','mode']) $(id).disabled=Boolean(exam);
   if(!$('topic').value) $('variant').disabled=true;
-  for(const id of ['count','minutes','start-exam']) $(id).disabled=Boolean(exam);
+  for(const id of ['count','minutes','start-exam','c-practice','sheet-make']) $(id).disabled=Boolean(exam);
   $('hint').disabled=Boolean(exam)||!answering||hints===3;
   $('check').disabled=!answering;
   $('choices').disabled=!answering;
@@ -24,7 +33,7 @@ function syncControls(){
   $('next').textContent=exam&&!finished?'Saltar ejercicio':'Siguiente ejercicio';
   $('replay').disabled=Boolean(exam)||pending;
 }
-const render=(target,math,displayMode=false)=>katex.render(math,target,{displayMode,throwOnError:false,trust:false,maxSize:16,maxExpand:1000});
+const render=(target,math,displayMode=false)=>katex.render(math,target,{displayMode,throwOnError:false,trust:false,maxSize:16,maxExpand:1000,strict:'ignore'});
 topics.forEach((topic,i)=>$('topic').add(option(`${i+1}. ${topic.name}`,i)));
 $('topic').onchange=()=>{
   $('variant').replaceChildren(option('Todos',''));
@@ -37,14 +46,22 @@ function stored(){
 }
 function stats(){
   $('streak').textContent=`Racha diaria · ${streak(records)}`;
+  // Una sola pasada sobre los intentos en lugar de filtrar una vez por tema.
+  const byTopic=topics.map(()=>({hits:0,total:0,seconds:0,last:[]}));
+  for(const r of records){
+    const row=byTopic[r.topic];
+    if(!row) continue;
+    row.total++;row.seconds+=r.seconds;if(r.ok) row.hits++;
+    row.last.push(r.ok);if(row.last.length>10) row.last.shift();
+  }
   $('stats').replaceChildren(...topics.map((t,i)=>{
-    const rows=records.filter(x=>x.topic===i), tr=document.createElement('tr');
-    const last=rows.slice(-10), hits=rows.filter(x=>x.ok).length;
-    for(const value of [t.name,`${hits}/${rows.length}`,rows.length?Math.round(rows.reduce((s,r)=>s+r.seconds,0)/rows.length)+' s':'—',last.length?Math.round(100*last.filter(x=>x.ok).length/last.length)+' %':'—']){
-      const cell=document.createElement('td');cell.textContent=value;tr.append(cell);
+    const {hits,total,seconds,last}=byTopic[i], tr=document.createElement('tr');
+    for(const value of [t.name,`${hits}/${total}`,total?Math.round(seconds/total)+' s':'—',last.length?Math.round(100*last.filter(Boolean).length/last.length)+' %':'—']){
+      tr.append(el('td',{textContent:value}));
     }
     return tr;
   }));
+  $('seen-count').textContent=`Ejercicios distintos recordados para no repetirlos: ${memory.size}.`;
 }
 function stopExam(){
   feedback(`Examen terminado. ${exam.hits} aciertos de ${exam.total} ejercicios.`);
@@ -54,14 +71,32 @@ function stopExam(){
   $('hint').disabled=true;
   syncControls();
 }
+function badge(text){
+  $('novelty').hidden=!text;
+  $('novelty').textContent=text;
+}
+function present(label,note){
+  finished=false;hints=0;started=performance.now();
+  showOptions();
+  syncControls();
+  $('steps').replaceChildren();
+  $('code').value=current.custom?'':current.code;
+  $('topic-label').textContent=label;
+  render($('prompt'),current.prompt,true);
+  badge(note);
+  feedback('');
+  if(document.activeElement!==document.body) $('options').querySelector('input')?.focus({preventScroll:true});
+}
 function next(code=null){
   if(exam&&(exam.done>=exam.total||Date.now()>=exam.until)){stopExam();return;}
   try{
     const saved=code??($('mode').value==='review'?review(records)?.code:null);
+    let note;
     if(saved){
       const [seed,l,i,sub,attempt]=saved.trim().split(':');
       if(!/^[a-z0-9-]{1,32}$/i.test(seed)||!/^\d+$/.test(attempt)||+attempt>=60) throw new Error('Código de ejercicio inválido');
       current=generate(seed,+l,+i,sub,new Set(),+attempt);
+      note='Repetición';
     }else{
       const seed=$('mode').value==='daily'?day()+'-'+dailyIndex++:crypto.getRandomValues(new Uint32Array(2)).join('-');
       const index=$('topic').value===''?null:Number($('topic').value);
@@ -72,59 +107,40 @@ function next(code=null){
       const weakest=weak.indexOf(Math.max(...weak));
       const selectedTopic=index??($('mode').value==='review'&&weak[weakest]>0?weakest:null);
       const rotation=selectedTopic===null?mixedSeen:seen;
-      current=generate(seed,Number($('level').value)||adaptive,selectedTopic,$('variant').value||null,recent,null,rotation);
+      current=generate(seed,Number($('level').value)||adaptive,selectedTopic,$('variant').value||null,excluded,null,rotation);
       if(!$('variant').value){
         trackFamily(rotation,current,selectedTopic===null);
       }
     }
     recent.add(current.prompt);
     if(recent.size>30) recent.delete(recent.values().next().value);
-    finished=false;hints=0;started=performance.now();
-    showOptions();
-    syncControls();
-    $('steps').replaceChildren();
-    $('code').value=current.code;
-    $('topic-label').textContent=topics[current.index].variants[current.sub]+' · Nivel '+current.level;
-    render($('prompt'),current.prompt,true);
-    feedback('');
-    if(document.activeElement!==document.body) $('options').querySelector('input')?.focus({preventScroll:true});
-  }catch(error){feedback(error.message);}
+    const fresh=remember(memory,current.prompt);
+    saveSeen(memory);
+    present(topics[current.index].variants[current.sub]+' · Nivel '+current.level,note??(fresh?'Inédito para ti':'Ya visto'));
+  }catch(error){feedback(error.message,'review');}
+}
+function optionLabel(value,index,name){
+  const input=el('input',{type:'radio',name,value:String(index)});
+  const content=el('span',{className:'option-content'});
+  if(value.math) render(content,value.math);
+  else content.textContent=value.text;
+  return el('label',{className:'answer-option'},input,el('span',{className:'option-letter',textContent:'ABCD'[index]}),content);
 }
 function showOptions(){
-  $('options').replaceChildren(...current.options.map((value,index)=>{
-    const label=document.createElement('label');
-    label.className='answer-option';
-    const input=document.createElement('input');
-    input.type='radio';
-    input.name='option';
-    input.value=String(index);
-    const letter=document.createElement('span');
-    letter.className='option-letter';
-    letter.textContent='ABCD'[index];
-    const content=document.createElement('span');
-    content.className='option-content';
-    if(value.math) render(content,value.math);
-    else content.textContent=value.text;
-    label.append(input,letter,content);
-    return label;
-  }));
+  $('options').replaceChildren(...current.options.map((value,index)=>optionLabel(value,index,'option')));
 }
 function markOptions(selected){
   const correct=current.options.findIndex(item=>item.correct);
   for(const [index,label] of [...$('options').children].entries()){
     if(index===correct||index===selected){
-      const mark=document.createElement('span');
-      mark.className='option-mark';
-      mark.textContent=index===correct?'Correcta':'Tu elección';
       label.dataset.result=index===correct?'correct':'incorrect';
-      label.append(mark);
+      label.append(el('span',{className:'option-mark',textContent:index===correct?'Correcta':'Tu elección'}));
     }
   }
   return 'ABCD'[correct];
 }
 function showSteps(count){
-  const items=current.steps.slice(0,count).map(step=>{const li=document.createElement('li');li.textContent=step;return li;});
-  $('steps').replaceChildren(...items);
+  $('steps').replaceChildren(...current.steps.slice(0,count).map(step=>el('li',{textContent:step})));
 }
 $('practice').onsubmit=e=>{
   e.preventDefault();
@@ -135,11 +151,13 @@ $('practice').onsubmit=e=>{
   const index=Number(selected.value);
   const ok=current.options[index].correct, letter=markOptions(index);
   const seconds=Math.min(86400,Math.round((performance.now()-started)/1000));
-  records.push({ok,seconds,day:day(),topic:current.index,code:current.code});
-  if(records.length>2000) records.shift();
+  if(!current.custom){
+    records.push({ok,seconds,day:day(),topic:current.index,code:current.code});
+    if(records.length>2000) records.shift();
+  }
   feedback(ok?'Correcto.':`La opción correcta es ${letter}.`,ok?'ok':'review');
   showSteps(current.steps.length);
-  stored();stats();
+  if(!current.custom){stored();stats();}
   finished=true;
   syncControls();
   if(!$('next').disabled && (!exam||exam.done+1<exam.total)) $('next').focus({preventScroll:true});
@@ -148,6 +166,7 @@ $('practice').onsubmit=e=>{
     if(ok) exam.hits++;
     if(exam.done===exam.total){const result=$('feedback').textContent;stopExam();feedback($('feedback').textContent+' '+result);}
   }
+  if(current.custom) return;
   const last=records.slice(-4);
   if(last.length===4&&last.every(x=>x.ok&&x.seconds<=90)) adaptive=Math.min(5,adaptive+1);
   if(last.filter(x=>!x.ok).length>=2) adaptive=Math.max(1,adaptive-1);
@@ -162,6 +181,7 @@ $('mode').onchange=()=>{
     $('prompt').textContent='Elige la duración y el número de ejercicios para comenzar.';
     for(const id of ['options','steps','topic-label']) $(id).replaceChildren();
     $('code').value='';
+    badge('');
     feedback('');
     syncControls();
   }else next();
@@ -188,7 +208,7 @@ $('theme').onclick=()=>{
 try{const value=localStorage.getItem('calculo-tema');if(value==='dark'||value==='light')document.documentElement.dataset.theme=value;}catch{}
 $('export').onclick=()=>{
   const url=URL.createObjectURL(new Blob([JSON.stringify({version:1,attempts:records})],{type:'application/json'}));
-  const a=document.createElement('a');a.href=url;a.download='progreso-calculo.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  const a=el('a',{href:url,download:'progreso-calculo.json'});a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 $('import').onchange=async()=>{
   const file=$('import').files[0];
@@ -199,6 +219,120 @@ $('import').onchange=async()=>{
   } catch(error){feedback(error.message);}
   $('import').value='';
 };
-document.addEventListener('keydown',e=>{if(e.altKey&&e.key.toLowerCase()==='n'){e.preventDefault();$('next').click();}if(e.altKey&&e.key.toLowerCase()==='p'){e.preventDefault();$('hint').click();}});
-stats();next();
+$('forget').onclick=()=>{memory.clear();saveSeen(memory);stats();feedback('Se ha vaciado la memoria de ejercicios vistos.');};
 
+// --- Ejercicios propios -----------------------------------------------------
+for(const [key,{label}] of Object.entries(customKinds)) $('c-kind').add(option(label,key));
+function spec(){
+  return {expr:$('c-expr').value,kind:$('c-kind').value,a:$('c-a').value,b:$('c-b').value,n:$('c-n').value};
+}
+function syncParams(){
+  const params=customKinds[$('c-kind').value].params;
+  for(const label of document.querySelectorAll('#creator-form [data-param]')) label.hidden=!params.includes(label.dataset.param);
+}
+const creatorStatus=(text,state='')=>{$('c-status').textContent=text;$('c-status').dataset.state=state;};
+let previewTimer;
+function preview(){
+  clearTimeout(previewTimer);
+  previewTimer=setTimeout(()=>{
+    const value=$('c-expr').value.trim();
+    if(!value){$('c-preview').replaceChildren();return;}
+    try {
+      const built=buildCustom(spec(),'vista');
+      render($('c-preview'),built.prompt,true);
+      creatorStatus('');
+    } catch(error) {
+      $('c-preview').textContent=error.message;
+    }
+  },250);
+}
+function practiceOwn(item,id){
+  if(exam) return;
+  try {
+    current=buildCustom(item,id);
+    present('Ejercicio propio · '+customKinds[item.kind].label,'Propio');
+    creatorStatus('');
+    $('exercise').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+  } catch(error) {creatorStatus(error.message,'review');}
+}
+function renderOwn(){
+  $('own-count').textContent=`${own.length}/${OWN_LIMIT}`;
+  $('own-list').replaceChildren(...own.map(item=>{
+    const math=el('span',{className:'own-math'});
+    try {render(math,buildCustom(item,item.id).prompt);} catch {math.textContent=item.expr;}
+    const play=el('button',{type:'button',textContent:'Practicar'});
+    play.onclick=()=>practiceOwn(item,item.id);
+    const remove=el('button',{type:'button',textContent:'Borrar'});
+    remove.setAttribute('aria-label','Borrar ejercicio '+item.expr);
+    remove.onclick=()=>{own=own.filter(x=>x.id!==item.id);persistOwn();renderOwn();};
+    return el('li',{},math,el('span',{className:'actions'},play,remove));
+  }));
+  if(!own.length) $('own-list').append(el('li',{className:'hint',textContent:'Aún no has guardado ninguno.'}));
+}
+function persistOwn(){
+  try {saveOwn(own);} catch {creatorStatus('El navegador no ha guardado la lista.','review');}
+}
+$('c-kind').onchange=()=>{syncParams();preview();};
+for(const id of ['c-expr','c-a','c-b','c-n']) $(id).oninput=preview;
+$('creator-form').onsubmit=e=>{e.preventDefault();practiceOwn(spec(),'p'+Date.now().toString(36));};
+$('c-save').onclick=()=>{
+  try {
+    const item=spec();
+    buildCustom(item,'prueba');
+    if(own.length>=OWN_LIMIT) throw new Error(`Puedes guardar hasta ${OWN_LIMIT} ejercicios. Borra alguno antes.`);
+    const id=Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36);
+    own=[{id,...item},...own];
+    persistOwn();renderOwn();
+    creatorStatus('Guardado en Mis ejercicios.','ok');
+  } catch(error) {creatorStatus(error.message,'review');}
+};
+$('c-random').onclick=()=>{
+  const rng=random(crypto.getRandomValues(new Uint32Array(2)).join('-'));
+  $('c-expr').value=plain(simplify(randomFunction(rng,Number($('level').value)||adaptive)));
+  preview();
+};
+syncParams();renderOwn();
+
+// --- Hoja de ejercicios ----------------------------------------------------
+$('sheet-make').onclick=()=>{
+  const total=Math.min(12,Math.max(1,Math.round(+$('sheet-count').value||6)));
+  const index=$('topic').value===''?null:Number($('topic').value);
+  const level=Number($('level').value)||adaptive;
+  const rotation=new Map(), items=[];
+  for(let i=0;i<total;i++){
+    try {
+      const e=generate(crypto.getRandomValues(new Uint32Array(2)).join('-'),level,index,index===null?null:$('variant').value||null,excluded,null,rotation);
+      if(!$('variant').value) trackFamily(rotation,e,index===null);
+      remember(memory,e.prompt);
+      const prompt=el('div',{className:'sheet-prompt'});render(prompt,e.prompt,true);
+      const options=el('ul',{className:'sheet-options'},...e.options.map((o,k)=>{const body=el('span');if(o.math) render(body,o.math);else body.textContent=o.text;return el('li',{},el('b',{textContent:'ABCD'[k]+') '}),body);}));
+      const solution=el('details',{},el('summary',{textContent:'Ver solución'}),
+        el('p',{textContent:'Respuesta correcta: '+'ABCD'[e.options.findIndex(o=>o.correct)]}),
+        el('ol',{},...e.steps.map(s=>el('li',{textContent:s}))),
+        el('p',{className:'hint',textContent:'Código: '+e.code}));
+      items.push(el('li',{},el('p',{className:'sheet-label',textContent:topics[e.index].variants[e.sub]+' · Nivel '+e.level}),prompt,options,solution));
+    } catch {}
+  }
+  saveSeen(memory);stats();
+  $('sheet-list').replaceChildren(...items);
+  $('sheet-print').disabled=!items.length;
+};
+$('sheet-print').onclick=()=>{
+  for(const d of $('sheet-list').querySelectorAll('details')) d.open=false;
+  document.body.classList.add('printing-sheet');
+  print();
+  document.body.classList.remove('printing-sheet');
+};
+
+// --- Atajos de teclado -------------------------------------------------------
+document.addEventListener('keydown',e=>{
+  if(e.altKey&&e.key.toLowerCase()==='n'){e.preventDefault();$('next').click();return;}
+  if(e.altKey&&e.key.toLowerCase()==='p'){e.preventDefault();$('hint').click();return;}
+  if(e.altKey||e.ctrlKey||e.metaKey||$('choices').disabled) return;
+  if(e.target.closest?.('input:not([type=radio]),select,textarea,summary,button')) return;
+  const position='1234'.indexOf(e.key)>=0?'1234'.indexOf(e.key):'abcd'.indexOf(e.key.toLowerCase());
+  if(position<0||e.key.length!==1) return;
+  const input=$('options').querySelectorAll('input')[position];
+  if(input){e.preventDefault();input.checked=true;input.focus();}
+});
+stats();next();

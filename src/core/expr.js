@@ -78,14 +78,37 @@ export function notation(tree) {
   const [name,a,b]=tree;
   return Object.hasOwn(operators,name)?'('+notation(a)+name+notation(b)+')':name+'('+notation(a)+')';
 }
+const named={sin:'\\sin',cos:'\\cos',tan:'\\tan',log:'\\log',sinh:'\\sinh',cosh:'\\cosh',atan:'\\arctan'};
+const wrap=s=>'\\left('+s+'\\right)';
+const isSum=t=>Array.isArray(t)&&(t[0]==='+'||t[0]==='-');
+// Notación legible: solo añade paréntesis cuando la precedencia lo exige.
 export function latex(tree) {
+  if (typeof tree==='number') return Number.isInteger(tree)?String(tree):String(tree).replace('.','{,}');
   if (!Array.isArray(tree)) return tree==='pi'?'\\pi':String(tree);
-  const [name,a,b]=tree, A=latex(a), B=b===undefined?'':latex(b);
-  if(name==='/') return '\\frac{'+A+'}{'+B+'}';
-  if(name==='^') return '\\left('+A+'\\right)^{'+B+'}';
-  if(name==='sqrt') return '\\sqrt{'+A+'}';
-  if(Object.hasOwn(operators,name)) return '\\left('+A+(name==='*'?'\\cdot ':name)+B+'\\right)';
-  return '\\operatorname{'+name+'}\\left('+A+'\\right)';
+  const [name,a,b]=tree;
+  switch(name){
+    case '+': {
+      const right=latex(b);
+      return latex(a)+(right.startsWith('-')?'':'+')+right;
+    }
+    case '-': return latex(a)+'-'+term(b);
+    case '*': {
+      if(a===-1) return '-'+term(b);
+      const left=isSum(a)?wrap(latex(a)):latex(a), right=term(b);
+      const juxtapose=typeof a==='number'&&typeof b!=='number'&&!/^\d/.test(right);
+      return left+(juxtapose?'':'\\cdot ')+right;
+    }
+    case '/': return '\\frac{'+latex(a)+'}{'+latex(b)+'}';
+    case '^': return (!Array.isArray(a)&&!(typeof a==='number'&&a<0)?latex(a):wrap(latex(a)))+'^{'+latex(b)+'}';
+    case 'sqrt': return '\\sqrt{'+latex(a)+'}';
+    case 'exp': return 'e^{'+latex(a)+'}';
+    case 'abs': return '\\left|'+latex(a)+'\\right|';
+    default: return (named[name]??'\\operatorname{'+name+'}')+wrap(latex(a));
+  }
+}
+function term(t){
+  const text=latex(t);
+  return isSum(t)||text.startsWith('-')?wrap(text):text;
 }
 export function expression(rng,level,depth=level,variable=x) {
   if(!depth) return rng.pick([variable,variable,rng.int(1,4)]);
@@ -104,4 +127,24 @@ export function expression(rng,level,depth=level,variable=x) {
       return [name,['sin',a]];
     }
   }
+}
+
+// Sintaxis de entrada con los paréntesis mínimos (inversa de parse).
+const rank={'+':1,'-':1,'*':2,'/':2,'^':4};
+export function plain(tree,parent=0){
+  if(typeof tree==='number'){
+    const text=Number.isInteger(tree)?String(tree):String(+tree.toPrecision(12));
+    return tree<0&&parent>0?'('+text+')':text;
+  }
+  if(!Array.isArray(tree)) return String(tree);
+  const [name,a,b]=tree;
+  if(!Object.hasOwn(rank,name)) return name+'('+plain(a)+')';
+  if(name==='*'&&a===-1) {
+    const text='-'+plain(b,3);
+    return parent>1?'('+text+')':text;
+  }
+  const p=rank[name];
+  const left=plain(a,name==='^'?p+1:p), right=plain(b,name==='^'?p:p+0.5);
+  const text=left+name+right;
+  return p<parent?'('+text+')':text;
 }
