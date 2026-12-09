@@ -1,1 +1,1 @@
-{"name":"calculo-intensivo","private":true,"type":"module","scripts":{"test":"node --test","build":"node build.mjs"},"dependencies":{"katex":"0.18.11"},"devDependencies":{"esbuild":"0.25.5"}}
+{"name":"calculo-intensivo","private":true,"type":"module","scripts":{"test":"node --test","build":"node build.mjs"},"dependencies":{"@fontsource/atkinson-hyperlegible":"^5.3.1","@fontsource/saira-extra-condensed":"^5.3.1","katex":"0.18.11"},"devDependencies":{"esbuild":"0.25.5"}}

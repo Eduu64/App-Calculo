@@ -1,4 +1,23 @@
-# Cálculo intensivo
+# CIPET Entrenamiento
+
+Plataforma estática en español para preparar la oposición al Cuerpo de Ingenieros Politécnicos del Ejército de Tierra: Matemáticas, Física e Inglés. Funciona sin servidor de aplicación y guarda el progreso en el navegador.
+
+| Sección | Qué ofrece |
+| --- | --- |
+| Inicio | Presentación, cifras clave con su fuente, las tres pruebas y la frecuencia de temas en los exámenes analizados |
+| La oposición | Convocatorias 2025 y 2026, requisitos, fases y pruebas, con cada dato marcado como verificado, pendiente o estimado |
+| Temario | 25 temas por prioridad con ideas, fórmulas, trucos, trampas y PDF descargable |
+| Entrenar | 267 preguntas explicadas (Matemáticas, Física e Inglés B1) más preguntas generadas; modos por tema, puntos débiles y repaso de fallos |
+| Simulacro | Reloj del examen, reparto real de temas, nota aciertos − fallos/3 en Matemáticas y Física y apto por aciertos en Inglés |
+| Problemas | 18 problemas tipo examen con solución paso a paso |
+| Laboratorio de cálculo | El generador de ejercicios verificados original, descrito más abajo |
+| Mi progreso | Acierto por tema, puntos débiles, evolución de simulacros, exportar e importar |
+
+Código: `src/app/` (enrutador, vistas, banco de preguntas, ilustraciones SVG propias) y `public/` (PDF del temario y favicon). Las fuentes tipográficas se empaquetan desde `@fontsource` y KaTeX se sirve en local, así que la CSP de Nginx no cambia.
+
+La plataforma es un recurso de estudio independiente y no pertenece al Ministerio de Defensa.
+
+## Laboratorio de cálculo
 
 Aplicación estática en español para practicar cálculo directo con preguntas tipo test. Elige una de cuatro respuestas y pulsa Comprobar. La aplicación corrige, señala la respuesta válida y muestra la resolución. La distribución de 17 temas es provisional y se define en `src/generators/index.js`.
 

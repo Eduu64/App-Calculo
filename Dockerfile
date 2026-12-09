@@ -3,6 +3,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund --ignore-scripts
 COPY index.html build.mjs KATEX-LICENSE ./
+COPY public ./public
 COPY src ./src
 COPY tests ./tests
 RUN npm test && npm run build
