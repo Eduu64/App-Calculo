@@ -41,7 +41,7 @@ export const REQUISITOS = [
 export const FASES = [
   {t: 'Solicitud', d: 'En la sede electrónica de Defensa, con certificado, Cl@ve o en modo presencial. La tasa se paga con el modelo 790 dentro del plazo; si no, la exclusión es definitiva.', f: 'boe2025', s: 'v'},
   {t: 'Concurso de méritos', d: 'Se valoran méritos académicos, militares e idiomas existentes al cierre del plazo. La titulación exigida en plazas con requisito específico pondera con un coeficiente 1,8.', f: 'boe2025', s: 'p'},
-  {t: 'Matemáticas y Física', d: 'En cada materia, un test de hasta 100 preguntas en 2 horas y un ejercicio de problemas en 3 horas. En el test cada fallo resta un tercio de acierto.', f: 'guia', s: 'v'},
+  {t: 'Matemáticas y Física', d: 'En cada materia, un test de hasta 100 preguntas en 2 horas y un ejercicio de problemas en 3 horas. La nota del test es P = A − E/3: cada fallo resta un tercio de punto, sin agrupar ni redondear a fallos completos, y las preguntas en blanco no cuentan.', f: 'orden420', s: 'v'},
   {t: 'Inglés B1', d: 'Dos partes de 30 preguntas (comprensión escrita; gramática y vocabulario), 50 minutos cada una. Los errores no restan y es apto quien llega a 30 aciertos.', f: 'boe2025', s: 'p'},
   {t: 'Corte estadístico', d: 'Queda eliminado quien no alcance la media menos una desviación típica de los aspirantes en las pruebas de conocimientos.', f: 'guia', s: 'v'},
   {t: 'Aptitud psicofísica', d: 'Pruebas físicas, psicológicas y reconocimiento médico, con resultado apto o no apto. En 2026 el certificado médico menciona flexo-extensiones, plancha isométrica, circuito de agilidad-velocidad, 2.000 m y 50 m de natación.', f: 'boe2026', s: 'v'},
@@ -49,7 +49,7 @@ export const FASES = [
 ];
 
 export const PRUEBAS = [
-  {k: 'mat', t: 'Matemáticas', pj: 'integral', items: ['Test de hasta 100 preguntas con 4 opciones, 2 horas.', 'Nota del test: aciertos − fallos/3.', 'Problemas de desarrollo, 3 horas.', 'EDO, integrales y funciones suman el 68 % del test en los exámenes analizados.']},
+  {k: 'mat', t: 'Matemáticas', pj: 'integral', items: ['Test de hasta 100 preguntas con 4 opciones, 2 horas.', 'Nota del test: aciertos − fallos/3. Cada fallo resta 1/3 de punto; en blanco no cuenta.', 'Problemas de desarrollo, 3 horas.', 'EDO, integrales y funciones suman el 68 % del test en los exámenes analizados.']},
   {k: 'fis', t: 'Física', pj: 'newton', items: ['Mismo formato que Matemáticas: test de 2 h y problemas de 3 h.', 'Los fallos del test también restan un tercio.', 'Sin Química: ignora esas preguntas de los exámenes antiguos.', 'Lo clave: mecánica, campo eléctrico y termodinámica.']},
   {k: 'ing', t: 'Inglés', pj: 'speak', items: ['Nivel B1 del Marco Común Europeo.', '2 partes de 30 preguntas, 50 minutos cada una.', 'Los errores no restan: contesta siempre.', 'Apto con 30 aciertos o más.']}
 ];
