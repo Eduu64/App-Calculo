@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {INGLES} from '../src/app/data/ingles.js';
 import {GEN} from '../src/app/generadores.js';
 import {PLUS, FUENTES_TEMA} from '../src/app/data/temario-plus.js';
+import {PRUEBAS_FIS, NIVELES, BIBLIOTECA, nivelDe, plan} from '../src/app/data/fisico.js';
 
 const banco = JSON.parse(readFileSync(new URL('../src/app/data/banco.json', import.meta.url), 'utf8'));
 const todas = [...banco.M, ...banco.F, ...INGLES];
@@ -39,4 +40,20 @@ test('cada tema tiene teoría ampliada, método, ejemplo resuelto y fuente', () 
     assert.ok(FUENTES_TEMA[x.src], t.id);
   }
   assert.equal(Object.keys(PLUS).length, banco.T.length);
+});
+
+test('preparación física: cinco pruebas, niveles y planes con sesiones únicas', () => {
+  assert.equal(PRUEBAS_FIS.length, 5);
+  for (const p of PRUEBAS_FIS) assert.ok(p.marca.H > 0 && p.marca.M > 0 && p.como.length && p.nulos.length, p.id);
+  const flex = PRUEBAS_FIS.find(p => p.id === 'flex'), carrera = PRUEBAS_FIS.find(p => p.id === 'carrera');
+  assert.equal(nivelDe(flex, 5, 'H').nivel, 'principiante');
+  assert.equal(nivelDe(flex, 9, 'H').nivel, 'avanzado');
+  assert.equal(nivelDe(carrera, 760, 'H').nivel, 'intermedio');
+  assert.equal(nivelDe(carrera, 690, 'H').nivel, 'avanzado');
+  for (const n of NIVELES) {
+    const p = plan(n.id), ids = p.flatMap(s => s.s.map(x => x.id));
+    assert.equal(p.length, n.semanas, n.id);
+    assert.equal(new Set(ids).size, ids.length, n.id);
+  }
+  assert.ok(BIBLIOTECA.length >= 10);
 });

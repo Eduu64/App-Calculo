@@ -1,13 +1,15 @@
 import '../ui/main.js'; // Laboratorio de cálculo: se engancha a su propio marcado.
 import {inicio, oposicion, temario, problemas, progreso} from './vistas.js';
 import {entrenar, simulacroVista, teclasEntreno, simEnCurso} from './entrenar.js';
+import {fisico} from './fisico.js';
+import {pararTodas} from './fisico-anim.js';
 import {$, $$, transicion, revelar, ondas} from './ui.js';
 
-const VISTAS = {inicio, oposicion, temario, entrenar, simulacro: simulacroVista, problemas, progreso, laboratorio: null};
-const TITULOS = {inicio: 'Entrenamiento para la oposición', oposicion: 'La oposición', temario: 'Temario', entrenar: 'Entrenar', simulacro: 'Simulacro', problemas: 'Problemas resueltos', progreso: 'Mi progreso', laboratorio: 'Laboratorio de cálculo'};
+const VISTAS = {inicio, oposicion, temario, entrenar, simulacro: simulacroVista, problemas, fisico, progreso, laboratorio: null};
+const TITULOS = {inicio: 'Entrenamiento para la oposición', oposicion: 'La oposición', temario: 'Temario', entrenar: 'Entrenar', simulacro: 'Simulacro', problemas: 'Problemas resueltos', fisico: 'Preparación física', progreso: 'Mi progreso', laboratorio: 'Laboratorio de cálculo'};
 let actual = null, actualT = null;
 // Vistas de contenido donde los bloques aparecen al hacer scroll.
-const REVELA = new Set(['inicio', 'oposicion', 'temario', 'problemas', 'progreso']);
+const REVELA = new Set(['inicio', 'oposicion', 'temario', 'problemas', 'progreso', 'fisico']);
 
 function leer() {
   const [ruta, qs] = location.hash.replace(/^#\/?/, '').split('?');
@@ -19,6 +21,7 @@ function navegar(primera = false) {
   const {nombre, params} = leer();
   const nueva = nombre !== actual || (nombre === 'temario' && (params.t ?? null) !== actualT);
   const cambiar = () => {
+    if (nueva) pararTodas();
     for (const el of $$('.vista')) el.hidden = el.dataset.view !== nombre;
     const v = $(`[data-view="${nombre}"]`);
     if (VISTAS[nombre]) VISTAS[nombre](v, params);
