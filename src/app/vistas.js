@@ -1,8 +1,10 @@
 import {heroe, personaje, ICONO} from './arte.js';
 import {CIFRAS, CONVOCATORIAS, REQUISITOS, FASES, PRUEBAS, NO_VERIFICADO, FUENTES, ESTADO} from './data/oposicion.js';
-import {DATA, TOP, PDF, FRECUENCIA, AREAS, area, debiles, BANCO} from './banco.js';
-import {datos, racha, borrar, exportar, importar} from './store.js';
-import {$, $$, esc, fmt, mates, prioridad} from './ui.js';
+import {DATA, TOP, PDF, FRECUENCIA, AREAS, area, debiles, BANCO, encaja, barajar, preparar} from './banco.js';
+import {PLUS, FUENTES_TEMA} from './data/temario-plus.js';
+import {ESQUEMAS} from './esquemas.js';
+import {datos, racha, borrar, exportar, importar, registrar} from './store.js';
+import {$, $$, esc, fmt, mates, prioridad, reducido, revelar, carruselHTML, carruseles} from './ui.js';
 
 // La copia publicada como artefacto no lleva los PDF: lo indica una meta en su HTML.
 const HAY_PDF = !document.querySelector('meta[name="cipet-sin-pdf"]');
@@ -78,6 +80,11 @@ export function inicio(v) {
     </ol>
   </section>
 
+  ${carruselHTML('car-trucos', 'Trucos que dan puntos', DATA.T.filter(t => t.p !== 'C').map(t => `<article class="truco-card truco-${t.a}">
+      <p class="tc-tema">${esc(TOP[t.id === 'f-mec' ? 'f-din' : t.id]?.[0] ?? t.n)} ${prioridad(t.p)}</p>
+      <p class="tc-txt">${t.tr[0]}</p>
+      <a class="enlace" href="#/temario?t=${t.id}">Ver el tema completo</a></article>`), '<p class="car-sub">Uno por tema, sacados del temario. Desliza o usa las flechas.</p>')}
+
   <section class="bloque estrategia">
     <div class="est-txt">
       <h2>¿Contestar o dejar en blanco?</h2>
@@ -93,6 +100,7 @@ export function inicio(v) {
     <p>EDO, integrales y funciones suman el 68 % del test de Matemáticas. En Física, mecánica, campo eléctrico y termodinámica.</p>
     <div class="cta"><a class="btn btn-main" href="#/entrenar?f=A">Entrenar los temas de prioridad A</a></div>
   </section>`;
+  carruseles(v);
   mates(v);
 }
 
@@ -141,30 +149,142 @@ export function oposicion(v) {
 }
 
 let filtroTemario = 'all';
-export function temario(v) {
+const AREA_N = {mat: 'Matemáticas', fis: 'Física'};
+const LETRAS = ['A', 'B', 'C', 'D'];
+let espia = null, testActual = [];
+
+function aciertoTema(id) {
+  let n = 0, ok = 0;
+  for (const [t, r] of Object.entries(datos().temas)) if (TOP[t]?.[2] === id) { n += r.n; ok += r.ok; }
+  return n ? {n, pc: ok / n} : null;
+}
+const barraAcierto = a => a ? `<span class="t-acierto" title="${fmt(a.pc * 100, 0)} % de acierto en ${a.n} preguntas"><span style="--w:${(a.pc * 100).toFixed(0)}%"></span></span>` : '';
+
+export function temario(v, params = {}) {
+  espia?.disconnect(); espia = null;
+  const t = params.t && DATA.T.find(x => x.id === params.t);
+  if (t) temaVista(v, t); else temarioIndice(v);
+  revelar(v);
+}
+
+function temarioIndice(v) {
   const chips = [['all', 'Todo'], ['mat', 'Matemáticas'], ['fis', 'Física'], ['A', 'Prioridad A'], ['B', 'Prioridad B'], ['C', 'Prioridad C']];
   const items = DATA.T.filter(t => filtroTemario === 'all' || t.a === filtroTemario || t.p === filtroTemario);
+  const destacados = DATA.T.filter(t => t.p === 'A').map(t => `<a class="t-dest t-dest-${t.a}" href="#/temario?t=${t.id}">
+      <span class="t-dest-area">${AREA_N[t.a]}</span>
+      <h3>${esc(t.n)}</h3>
+      <p class="t-dest-frec">${t.f}</p>
+      <p class="t-dest-res">${PLUS[t.id]?.res ?? ''}</p>
+      <span class="t-dest-ir">Abrir el tema</span></a>`);
+  const tarjeta = (t, i) => `<a class="t-card" href="#/temario?t=${t.id}" data-revela style="--d:${i % 6}">
+      <span class="t-num">${i + 1}</span>
+      <span class="t-txt"><span class="t-nom">${esc(t.n)}</span><span class="t-frec">${t.f}</span></span>
+      <span class="t-meta">${prioridad(t.p)}${PLUS[t.id]?.esq ? '<span class="t-tag">Con esquema</span>' : ''}${barraAcierto(aciertoTema(t.id))}</span></a>`;
+  const grupo = a => { const lista = items.filter(t => t.a === a); return lista.length ? `<section class="t-grupo" data-revela><h2>${AREA_N[a]} <small>${lista.length} temas, en orden de estudio</small></h2><div class="t-cards">${lista.map(tarjeta).join('')}</div></section>` : ''; };
   v.innerHTML = `
-  <header class="cab"><h1>Temario con trucos</h1>
-  <p class="lead">Ordenado por lo que más cae. En cada tema: lo esencial, las fórmulas de memoria, los trucos para ir rápido y las trampas típicas.</p>
-  ${HAY_PDF ? '<p><a class="enlace" href="pdfs/00-Indice-y-orden-de-estudio.pdf" download>Descargar el índice y orden de estudio (PDF)</a></p>' : ''}</header>
-  <div class="chips" role="group" aria-label="Filtrar temas">${chips.map(([k, l]) => `<button type="button" class="chip" aria-pressed="${filtroTemario === k}" data-f="${k}">${l}</button>`).join('')}</div>
-  <div class="temas">${items.map(t => `<details class="tema" id="tema-${t.id}">
-    <summary><span class="t-nom">${esc(t.n)}</span>${prioridad(t.p)}<span class="t-area">${t.a === 'mat' ? 'Matemáticas' : 'Física'}</span></summary>
-    <div class="t-cuerpo">
-      <p class="t-frec"><b>Frecuencia:</b> ${t.f}</p>
-      <div class="caja"><h4>Lo esencial</h4><ul>${t.ideas.map(x => `<li>${x}</li>`).join('')}</ul></div>
-      <div class="caja"><h4>Fórmulas clave</h4><div class="formulas">${t.form.map(x => `<div>$$${x}$$</div>`).join('')}</div></div>
-      <div class="caja truco"><h4>Trucos</h4><ul>${t.tr.map(x => `<li>${x}</li>`).join('')}</ul></div>
-      <div class="caja trampa"><h4>Trampas típicas</h4><ul>${t.tp.map(x => `<li>${x}</li>`).join('')}</ul></div>
-      <div class="t-acc"><a class="btn btn-main" href="#/entrenar?f=tema:${t.id}">Entrenar este tema</a>${HAY_PDF && PDF[t.id] ? `<a class="btn btn-sec" href="pdfs/${PDF[t.id]}.pdf" download>Descargar PDF</a>` : ''}</div>
-    </div></details>`).join('')}</div>`;
-  $$('[data-f]', v).forEach(b => b.onclick = () => { filtroTemario = b.dataset.f; temario(v); });
-  // KaTeX se aplica al abrir cada tema para no renderizar 25 temas de golpe.
-  $$('details.tema', v).forEach(d => d.addEventListener('toggle', () => { if (d.open && !d.dataset.m) { d.dataset.m = 1; mates(d); } }));
-  const ancla = location.hash.split('?t=')[1];
-  const abrir = ancla ? $(`#tema-${CSS.escape(ancla)}`, v) : $('details.tema', v);
-  if (abrir) abrir.open = true;
+  <header class="cab t-portada" data-revela>
+    <h1>Temario con trucos</h1>
+    <p class="lead">Cada tema tiene teoría explicada, fórmulas de memoria, un método paso a paso, un ejemplo resuelto, trucos, trampas y tres preguntas para comprobar que lo has entendido.</p>
+    <p class="t-orig">Teoría ampliada con el temario de la Academia Guerrero de tu carpeta de Drive «ejercito», redactada con palabras propias.</p>
+    ${HAY_PDF ? '<p><a class="enlace" href="pdfs/00-Indice-y-orden-de-estudio.pdf" download>Descargar el índice y orden de estudio (PDF)</a></p>' : ''}
+  </header>
+  ${carruselHTML('car-temario', 'Empieza por aquí: prioridad A', destacados, '<p class="car-sub">Los siete temas que más puntos dan.</p>')}
+  <div class="chips t-filtros" role="group" aria-label="Filtrar temas">${chips.map(([k, l]) => `<button type="button" class="chip" aria-pressed="${filtroTemario === k}" data-f="${k}">${l}</button>`).join('')}</div>
+  ${grupo('mat')}${grupo('fis')}`;
+  $$('[data-f]', v).forEach(b => b.onclick = () => { filtroTemario = b.dataset.f; temarioIndice(v); revelar(v); });
+  carruseles(v);
+  mates(v);
+}
+
+function miniTest(t) {
+  const pool = testActual = barajar(BANCO.filter(q => encaja(q.t, 'tema:' + t.id))).slice(0, 3).map(preparar);
+  return pool.map((q, i) => `<div class="mt-preg" data-i="${i}">
+    <p class="mt-q"><span class="mt-n">${i + 1}</span>${q.q}</p>
+    <div class="mt-ops">${q.perm.map((oi, pos) => `<button type="button" class="opcion mt-op" data-ok="${oi === 0}"><span class="o-letra">${LETRAS[pos]}</span><span class="o-txt">${q.o[oi]}</span></button>`).join('')}</div>
+    <div class="mt-sol" hidden>${q.s}</div></div>`).join('') || '<p>Aún no hay preguntas de este tema en el banco.</p>';
+}
+
+function temaVista(v, t) {
+  const x = PLUS[t.id] ?? {}, orden = DATA.T, i = orden.indexOf(t), ant = orden[i - 1], sig = orden[i + 1];
+  const ac = aciertoTema(t.id), esq = x.esq && ESQUEMAS[x.esq];
+  const secciones = [
+    ['s-esencial', 'Lo esencial'], x.sec && ['s-teoria', 'Teoría'], esq && ['s-esquema', 'Esquema'], ['s-formulas', 'Fórmulas'],
+    x.met && ['s-metodo', 'Método'], x.ej && ['s-ejemplo', 'Ejemplo resuelto'], ['s-trucos', 'Trucos y trampas'], ['s-test', 'Ponte a prueba']
+  ].filter(Boolean);
+  const nav = (o, rot) => o ? `<a class="t-paso t-paso-${rot}" href="#/temario?t=${o.id}"><span class="t-paso-l">${rot === 'ant' ? 'Tema anterior' : 'Tema siguiente'}</span><span class="t-paso-n">${esc(o.n)}</span></a>` : '<span></span>';
+  v.innerHTML = `
+  <nav class="migas" aria-label="Estás en"><a href="#/temario">Temario</a><span aria-hidden="true">/</span><span>${AREA_N[t.a]}</span></nav>
+  <header class="tema-cab tema-cab-${t.a}">
+    <div class="tema-cab-txt">
+      <p class="tema-chapa">${prioridad(t.p)}<span class="t-tag">${AREA_N[t.a]}</span><span class="t-tag">Tema ${i + 1} de ${orden.length}</span></p>
+      <h1>${esc(t.n)}</h1>
+      ${x.res ? `<p class="lead">${x.res}</p>` : ''}
+      <p class="tema-frec"><b>Cuánto cae:</b> ${t.f}</p>
+      <div class="cta"><a class="btn btn-main" href="#/entrenar?f=tema:${t.id}">Entrenar este tema</a>${HAY_PDF && PDF[t.id] ? `<a class="btn btn-sec" href="pdfs/${PDF[t.id]}.pdf" download>Descargar PDF</a>` : ''}</div>
+    </div>
+    ${ac ? `<div class="tema-ac"><span class="k-n">${fmt(ac.pc * 100, 0)} %</span><span class="k-l">de acierto en ${ac.n} preguntas</span>${barraAcierto(ac)}</div>` : ''}
+  </header>
+  <div class="tema-grid">
+    <aside class="tema-indice"><p class="ti-tit">En este tema</p><ol>${secciones.map(([id, l]) => `<li><a href="#/temario?t=${t.id}" data-ir="${id}">${l}</a></li>`).join('')}</ol></aside>
+    <article class="tema-cuerpo">
+      <section id="s-esencial" class="ts" data-revela><h2>Lo esencial</h2><ul class="t-ideas">${t.ideas.map(y => `<li>${y}</li>`).join('')}</ul></section>
+      ${x.sec ? `<section id="s-teoria" class="ts" data-revela><h2>Teoría</h2>${x.sec.map(s => `<div class="t-sec"><h3>${s.t}</h3><p>${s.p}</p>${s.f ? `<div class="t-sec-f">${s.f.map(f => `<div>$$${f}$$</div>`).join('')}</div>` : ''}</div>`).join('')}</section>` : ''}
+      ${esq ? `<section id="s-esquema" class="ts" data-revela><h2>Esquema</h2><figure class="t-esq">${esq()}</figure></section>` : ''}
+      <section id="s-formulas" class="ts" data-revela><h2>Fórmulas de memoria</h2><div class="t-forms">${t.form.map(f => `<div class="t-form">$$${f}$$</div>`).join('')}</div></section>
+      ${x.met ? `<section id="s-metodo" class="ts" data-revela><h2>Método paso a paso</h2><ol class="t-metodo">${x.met.map(m => `<li>${m}</li>`).join('')}</ol></section>` : ''}
+      ${x.ej ? `<section id="s-ejemplo" class="ts t-ej" data-revela><h2>Ejemplo resuelto</h2><p class="t-ej-e">${x.ej.e}</p>
+        <ol class="t-ej-pasos">${x.ej.pasos.map(p => `<li hidden>${p}</li>`).join('')}</ol>
+        <p class="t-ej-sol" hidden><b>Solución:</b> ${x.ej.sol}</p>
+        <div class="cta"><button type="button" class="btn btn-main" data-paso>Ver el primer paso</button><button type="button" class="btn btn-sec" data-todo>Ver la solución completa</button></div></section>` : ''}
+      <section id="s-trucos" class="ts" data-revela><h2>Trucos y trampas</h2><div class="t-tt">
+        <div class="caja truco"><h3>Trucos que ahorran tiempo</h3><ul>${t.tr.map(y => `<li>${y}</li>`).join('')}</ul></div>
+        <div class="caja trampa"><h3>Trampas típicas</h3><ul>${t.tp.map(y => `<li>${y}</li>`).join('')}</ul></div></div></section>
+      <section id="s-test" class="ts" data-revela><h2>Ponte a prueba</h2><p class="nota-graf">Tres preguntas del banco sobre este tema. Cuentan para tu progreso.</p><div class="mt">${miniTest(t)}</div>
+        <div class="cta"><button type="button" class="btn btn-sec" data-otras>Otras tres preguntas</button><a class="btn btn-main" href="#/entrenar?f=tema:${t.id}">Seguir entrenando este tema</a></div></section>
+      ${x.src ? `<p class="t-fuente"><b>Fuente:</b> ${FUENTES_TEMA[x.src]}</p>` : ''}
+    </article>
+  </div>
+  <nav class="t-pasos" aria-label="Otros temas">${nav(ant, 'ant')}${nav(sig, 'sig')}</nav>`;
+
+  // Índice: desplaza sin cambiar la ruta y marca la sección visible.
+  const enlaces = $$('[data-ir]', v);
+  enlaces.forEach(a => a.onclick = e => { e.preventDefault(); $('#' + a.dataset.ir, v)?.scrollIntoView({behavior: reducido() ? 'auto' : 'smooth', block: 'start'}); });
+  if ('IntersectionObserver' in window) {
+    espia = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) enlaces.forEach(a => a.toggleAttribute('aria-current', a.dataset.ir === e.target.id));
+    }), {rootMargin: '-25% 0px -65% 0px'});
+    $$('.ts', v).forEach(s => espia.observe(s));
+  }
+
+  // Ejemplo resuelto paso a paso.
+  const ej = $('.t-ej', v);
+  if (ej) {
+    const pasos = $$('.t-ej-pasos li', ej), sol = $('.t-ej-sol', ej), bp = $('[data-paso]', ej), bt = $('[data-todo]', ej);
+    const fin = () => { sol.hidden = false; sol.classList.add('aparece'); bp.hidden = bt.hidden = true; };
+    bp.onclick = () => {
+      const s = pasos.find(li => li.hidden);
+      if (s) { s.hidden = false; s.classList.add('aparece'); }
+      const quedan = pasos.filter(li => li.hidden).length;
+      if (!quedan) fin(); else bp.textContent = `Ver el siguiente paso (${quedan})`;
+    };
+    bt.onclick = () => { pasos.forEach(li => li.hidden = false); fin(); };
+  }
+
+  // Mini test con corrección en el momento.
+  const enganchar = () => $$('.mt-preg', v).forEach(p => $$('.mt-op', p).forEach(b => b.onclick = () => {
+    if (p.dataset.hecha) return;
+    p.dataset.hecha = 1;
+    const ok = b.dataset.ok === 'true';
+    $$('.mt-op', p).forEach(o => { o.setAttribute('aria-disabled', 'true'); if (o.dataset.ok === 'true') o.dataset.estado = 'ok'; });
+    if (!ok) b.dataset.estado = 'ko';
+    const sol = $('.mt-sol', p); sol.hidden = false; sol.classList.add('aparece', ok ? 'bien' : 'mal');
+    const q = testActual[+p.dataset.i];
+    if (q) registrar(q, ok);
+  }));
+  const pintarTest = () => { $('.mt', v).innerHTML = miniTest(t); mates($('.mt', v)); enganchar(); };
+  $('[data-otras]', v).onclick = pintarTest;
+  enganchar();
+  mates(v);
 }
 
 let filtroProb = 'all';

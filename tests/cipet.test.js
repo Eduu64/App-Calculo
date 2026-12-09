@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {INGLES} from '../src/app/data/ingles.js';
 import {GEN} from '../src/app/generadores.js';
+import {PLUS, FUENTES_TEMA} from '../src/app/data/temario-plus.js';
 
 const banco = JSON.parse(readFileSync(new URL('../src/app/data/banco.json', import.meta.url), 'utf8'));
 const todas = [...banco.M, ...banco.F, ...INGLES];
@@ -27,4 +28,15 @@ test('los generadores producen preguntas con 4 opciones', () => {
     assert.equal(r.o.length, 4, t);
     assert.ok(r.q && r.s, t);
   }
+});
+
+test('cada tema tiene teoría ampliada, método, ejemplo resuelto y fuente', () => {
+  for (const t of banco.T) {
+    const x = PLUS[t.id];
+    assert.ok(x, t.id);
+    assert.ok(x.res && x.sec.length >= 2 && x.met.length >= 2, t.id);
+    assert.ok(x.ej.e && x.ej.pasos.length && x.ej.sol, t.id);
+    assert.ok(FUENTES_TEMA[x.src], t.id);
+  }
+  assert.equal(Object.keys(PLUS).length, banco.T.length);
 });
