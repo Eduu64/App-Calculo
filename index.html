@@ -4,13 +4,42 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="Práctica de cálculo con ejercicios generados y verificados en el propio navegador.">
-<title>Cálculo intensivo</title>
-<link rel="stylesheet" href="/APP_CSS">
-<script type="module" src="/APP_JS"></script>
-<a class="skip-link" href="#exercise">Ir al ejercicio</a>
-<header><div><h1>Cálculo intensivo</h1><span id="streak"></span></div><button id="theme" type="button">Cambiar tema</button></header>
-<main>
+<meta name="description" content="Plataforma de entrenamiento para la oposición al Cuerpo de Ingenieros Politécnicos del Ejército de Tierra (CIPET): temario, tests de Matemáticas, Física e Inglés, simulacros y progreso.">
+<title>CIPET · Entrenamiento para la oposición</title>
+<meta name="claude:search" content="Plataforma de estudio para la oposición al Cuerpo de Ingenieros Politécnicos del Ejército de Tierra. Tests de Matemáticas, Física e Inglés con corrección al momento, simulacros cronometrados, temario con trucos y problemas resueltos. Estética de plano topográfico militar con personajes ilustrados.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="APP_CSS">
+<script type="module" src="APP_JS"></script>
+<a class="skip-link" href="#contenido">Ir al contenido</a>
+<header class="sitio">
+  <a class="marca" href="#/" aria-label="CIPET Entrenamiento, inicio">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="9" fill="var(--olive)"/><path d="M10 28 Q20 4 30 26" fill="none" stroke="var(--signal)" stroke-width="3.5" stroke-linecap="round"/><circle cx="30" cy="26" r="3" fill="var(--paper-hi)"/></svg>
+    <span>CIPET<small>Entrenamiento</small></span>
+  </a>
+  <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav">Menú</button>
+  <nav id="nav" aria-label="Secciones">
+    <a href="#/oposicion">La oposición</a>
+    <a href="#/temario">Temario</a>
+    <a href="#/entrenar">Entrenar</a>
+    <a href="#/simulacro">Simulacro</a>
+    <a href="#/problemas">Problemas</a>
+    <a href="#/laboratorio">Laboratorio de cálculo</a>
+    <a href="#/progreso">Mi progreso</a>
+  </nav>
+  <button id="theme" type="button" class="tema-btn" aria-label="Cambiar entre tema claro y oscuro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+</header>
+<main id="contenido" tabindex="-1">
+  <div class="vista" data-view="inicio"></div>
+  <div class="vista" data-view="oposicion" hidden></div>
+  <div class="vista" data-view="temario" hidden></div>
+  <div class="vista" data-view="entrenar" hidden></div>
+  <div class="vista" data-view="simulacro" hidden></div>
+  <div class="vista" data-view="problemas" hidden></div>
+  <div class="vista" data-view="progreso" hidden></div>
+  <div class="vista" data-view="laboratorio" hidden>
+    <header class="cab"><h1>Laboratorio de cálculo</h1>
+      <p class="lead">El generador de ejercicios de cálculo original de la app: matrices, integrales, EDO, series, vectorial y métodos numéricos, con niveles, examen, repaso de fallos y ejercicios propios. Cada respuesta se verifica numéricamente. <span id="streak"></span></p></header>
+    <div id="lab">
   <section class="controls" id="setup" aria-labelledby="setup-title">
     <h2 id="setup-title">Configurar práctica</h2>
     <label>Tema<select id="topic"><option value="">Mezcla ponderada</option></select></label>
@@ -58,5 +87,11 @@
     <p id="seen-count" class="hint"></p>
     <div class="actions"><button type="button" id="export">Exportar JSON</button><button type="button" id="forget">Olvidar ejercicios vistos</button><label>Importar y reemplazar progreso <input id="import" type="file" accept="application/json,.json"></label></div>
   </details>
+</div>
+  </div>
 </main>
+<footer class="pie">
+  <p>CIPET Entrenamiento es un recurso de estudio independiente. No pertenece al Ministerio de Defensa ni al Ejército de Tierra. Consulta siempre la convocatoria vigente en el <a href="https://www.boe.es" rel="noopener noreferrer" target="_blank">BOE</a> y en el <a href="https://reclutamiento.defensa.gob.es/" rel="noopener noreferrer" target="_blank">portal de reclutamiento</a>.</p>
+  <p>Tu progreso se guarda solo en este navegador. Fórmulas con <a href="KATEX-LICENSE">KaTeX</a>.</p>
+</footer>
 </html>

@@ -326,6 +326,8 @@ $('sheet-print').onclick=()=>{
 
 // --- Atajos de teclado -------------------------------------------------------
 document.addEventListener('keydown',e=>{
+  // Los atajos solo actúan cuando el laboratorio está a la vista.
+  if(document.querySelector('[data-view=laboratorio]')?.hidden!==false) return;
   if(e.altKey&&e.key.toLowerCase()==='n'){e.preventDefault();$('next').click();return;}
   if(e.altKey&&e.key.toLowerCase()==='p'){e.preventDefault();$('hint').click();return;}
   if(e.altKey||e.ctrlKey||e.metaKey||$('choices').disabled) return;
