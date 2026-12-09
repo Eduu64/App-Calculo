@@ -140,7 +140,7 @@ main{width:min(100% - 2rem,78rem);margin:0 auto;padding:clamp(1.5rem,4vw,3rem) 0
 .estado-est{color:var(--muted)}
 
 /* Pruebas y personajes */
-.pruebas{display:grid;gap:1.4rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));margin-top:1.5rem}
+.pruebas{display:grid;gap:1.4rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));margin:1.5rem 0 2rem;padding-right:8px}
 .prueba{position:relative;background:var(--paper-hi);border-radius:var(--r-l);padding:1.4rem 1.5rem 1.6rem;border:2px solid var(--ink)}
 .prueba .pj{width:130px;height:auto;display:block;margin:-.5rem 0 .4rem -.4rem}
 .prueba h3{font-size:2rem}
