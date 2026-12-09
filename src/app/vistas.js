@@ -4,6 +4,9 @@ import {DATA, TOP, PDF, FRECUENCIA, AREAS, area, debiles, BANCO} from './banco.j
 import {datos, racha, borrar, exportar, importar} from './store.js';
 import {$, $$, esc, fmt, mates, prioridad} from './ui.js';
 
+// La copia publicada como artefacto no lleva los PDF: lo indica una meta en su HTML.
+const HAY_PDF = !document.querySelector('meta[name="cipet-sin-pdf"]');
+
 const fuente = (k, s) => {
   const f = FUENTES[k], e = ESTADO[s];
   return `<span class="fuente"><span class="estado estado-${e.cls}" title="${e.txt}">${e.txt}</span> <a href="${f.url}" rel="noopener noreferrer" target="_blank">${esc(f.ref)}</a></span>`;
@@ -68,7 +71,7 @@ export function inicio(v) {
   <section class="bloque">
     <h2>Cómo se entrena aquí</h2>
     <ol class="pasos">
-      <li>${ICONO.estudia}<h3>Estudia el tema</h3><p>Ideas, fórmulas, trucos y trampas típicas de los ${DATA.T.length} temas, con su PDF descargable.</p><a href="#/temario">Abrir el temario</a></li>
+      <li>${ICONO.estudia}<h3>Estudia el tema</h3><p>Ideas, fórmulas, trucos y trampas típicas de los ${DATA.T.length} temas, con ${HAY_PDF ? 'su PDF descargable' : 'sus fórmulas en KaTeX'}.</p><a href="#/temario">Abrir el temario</a></li>
       <li>${ICONO.entrena}<h3>Entrena por tema</h3><p>${BANCO.length} preguntas explicadas y otras generadas con números nuevos cada vez.</p><a href="#/entrenar">Entrenar</a></li>
       <li>${ICONO.simula}<h3>Haz un simulacro</h3><p>Con el reloj del examen, el reparto real de temas y la nota aciertos − fallos/3.</p><a href="#/simulacro">Hacer un simulacro</a></li>
       <li>${ICONO.corrige}<h3>Corrige tus puntos débiles</h3><p>La plataforma detecta los temas donde fallas y te los vuelve a proponer.</p><a href="#/progreso">Ver mis puntos débiles</a></li>
@@ -144,7 +147,7 @@ export function temario(v) {
   v.innerHTML = `
   <header class="cab"><h1>Temario con trucos</h1>
   <p class="lead">Ordenado por lo que más cae. En cada tema: lo esencial, las fórmulas de memoria, los trucos para ir rápido y las trampas típicas.</p>
-  <p><a class="enlace" href="/pdfs/00-Indice-y-orden-de-estudio.pdf" download>Descargar el índice y orden de estudio (PDF)</a></p></header>
+  ${HAY_PDF ? '<p><a class="enlace" href="pdfs/00-Indice-y-orden-de-estudio.pdf" download>Descargar el índice y orden de estudio (PDF)</a></p>' : ''}</header>
   <div class="chips" role="group" aria-label="Filtrar temas">${chips.map(([k, l]) => `<button type="button" class="chip" aria-pressed="${filtroTemario === k}" data-f="${k}">${l}</button>`).join('')}</div>
   <div class="temas">${items.map(t => `<details class="tema" id="tema-${t.id}">
     <summary><span class="t-nom">${esc(t.n)}</span>${prioridad(t.p)}<span class="t-area">${t.a === 'mat' ? 'Matemáticas' : 'Física'}</span></summary>
@@ -154,7 +157,7 @@ export function temario(v) {
       <div class="caja"><h4>Fórmulas clave</h4><div class="formulas">${t.form.map(x => `<div>$$${x}$$</div>`).join('')}</div></div>
       <div class="caja truco"><h4>Trucos</h4><ul>${t.tr.map(x => `<li>${x}</li>`).join('')}</ul></div>
       <div class="caja trampa"><h4>Trampas típicas</h4><ul>${t.tp.map(x => `<li>${x}</li>`).join('')}</ul></div>
-      <div class="t-acc"><a class="btn btn-main" href="#/entrenar?f=tema:${t.id}">Entrenar este tema</a>${PDF[t.id] ? `<a class="btn btn-sec" href="/pdfs/${PDF[t.id]}.pdf" download>Descargar PDF</a>` : ''}</div>
+      <div class="t-acc"><a class="btn btn-main" href="#/entrenar?f=tema:${t.id}">Entrenar este tema</a>${HAY_PDF && PDF[t.id] ? `<a class="btn btn-sec" href="pdfs/${PDF[t.id]}.pdf" download>Descargar PDF</a>` : ''}</div>
     </div></details>`).join('')}</div>`;
   $$('[data-f]', v).forEach(b => b.onclick = () => { filtroTemario = b.dataset.f; temario(v); });
   // KaTeX se aplica al abrir cada tema para no renderizar 25 temas de golpe.
