@@ -54,3 +54,41 @@ header,main{width:min(100% - 2rem,75rem)}
   #start-exam{grid-column:1/-1}
   .card,.progress{grid-column:2;margin:0}
 }
+
+/* Herramientas: creador de ejercicios y hoja imprimible. */
+.tool{min-width:0}
+.hint{color:var(--muted);font-size:.92rem;margin:.4rem 0}
+.meta-end{display:flex;align-items:center;gap:.6rem}
+.badge{font-size:.78rem;font-weight:700;letter-spacing:.02em;padding:.15rem .55rem;border:1px solid var(--accent);border-radius:999px;color:var(--accent)}
+.shortcuts{color:var(--muted);font-size:.82rem;margin:.6rem 0 0}
+kbd{font:600 .78rem/1 ui-monospace,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:.1rem .3rem}
+code{font:.9em ui-monospace,monospace}
+.creator-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;margin-top:.6rem}
+.creator-grid .wide{grid-column:1/-1}
+.creator-grid input,.creator-grid select{min-height:44px;width:100%}
+#c-expr{font-family:ui-monospace,monospace}
+.preview{min-height:3rem;overflow:auto;border:1px dashed var(--line);border-radius:8px;padding:.4rem .7rem;color:var(--muted)}
+#c-status:not(:empty){border:1px solid var(--line);border-radius:8px;padding:.5rem .75rem}
+#c-status[data-state=ok]{border-color:var(--accent)}
+#c-status[data-state=review]{border-color:#b97727}
+.own-title{font:700 1rem/1.2 Georgia,serif;margin:1rem 0 .4rem}
+.own-list,.sheet-list{padding:0;margin:0;display:grid;gap:.5rem}
+.own-list{list-style:none}
+.own-list li{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;padding:.4rem .6rem}
+.own-list .actions{margin:0}
+.own-math{overflow:auto;min-width:0;flex:1}
+.sheet-list{padding-inline-start:1.6rem;gap:1rem;margin-top:1rem}
+.sheet-list>li{border-bottom:1px solid var(--line);padding-bottom:.8rem}
+.sheet-label{margin:0;color:var(--muted);font-size:.85rem}
+.sheet-prompt,.sheet-options li{overflow:auto}
+.sheet-options{display:grid;gap:.2rem;list-style:none;padding-inline-start:.5rem}
+.sheet-list details{border:0;background:transparent;padding:0;margin:.4rem 0 0}
+@media(max-width:30rem){.creator-grid{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:57rem){.tool{grid-column:2;margin:0}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+@media print{
+  body.printing-sheet header,body.printing-sheet main>:not(#sheet),body.printing-sheet #sheet>:not(.sheet-list),body.printing-sheet .skip-link{display:none!important}
+  body.printing-sheet main{display:block}
+  body.printing-sheet #sheet{border:0;box-shadow:none;padding:0}
+  body.printing-sheet .sheet-list>li{break-inside:avoid}
+}

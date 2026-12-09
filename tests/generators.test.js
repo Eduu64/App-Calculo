@@ -76,3 +76,42 @@ test('Resultados de referencia de las nuevas técnicas',()=>{
   assert.deepEqual(structuralFamilies[15].bisection.generate(rng,1).answer,[1,3]);
 });
 
+
+import {randomFunction,simplify,substitute} from '../src/core/compose.js';
+import {latex,plain} from '../src/core/expr.js';
+import {random} from '../src/core/rng.js';
+import {buildCustom} from '../src/generators/custom.js';
+
+test('La simplificación y la sintaxis mínima conservan el valor de la función',()=>{
+  for(let i=0;i<400;i++){
+    const tree=randomFunction(random('s'+i),1+i%5), clean=simplify(tree), round=parse(plain(clean));
+    for(const x of [-0.9,-0.3,0.4,0.8]){
+      const expected=evaluate(tree,{x});
+      if(!Number.isFinite(expected)) continue;
+      assert.ok(Math.abs(evaluate(clean,{x})-expected)<=1e-9*(1+Math.abs(expected)),plain(tree));
+      assert.ok(Math.abs(evaluate(round,{x})-expected)<=1e-9*(1+Math.abs(expected)),plain(clean));
+    }
+  }
+  assert.equal(latex(parse('x+(-3)*x')),'x-3x');
+  assert.equal(simplify(substitute(parse('sin(x)+cos(x)'),'x',0)),1);
+});
+
+test('Los ejercicios inéditos casi nunca se repiten',()=>{
+  const index=topics.findIndex(t=>t.name==='Ejercicios inéditos');
+  const keys=Object.keys(topics[index].variants), prompts=new Set();
+  for(let i=0;i<800;i++) prompts.add(generate('nuevo-'+i,1+i%5,index,keys[i%keys.length]).prompt);
+  assert.ok(prompts.size>=790,`solo ${prompts.size} enunciados distintos`);
+});
+
+test('Ejercicios propios: solución verificada y errores claros',()=>{
+  const point=buildCustom({expr:'x^3-2*x',kind:'point',a:'2'});
+  assert.equal(point.answer,10);
+  assert.equal(point.options.filter(o=>o.correct).length,1);
+  assert.equal(buildCustom({expr:'sin(x)/x',kind:'limit',a:'0'}).answer,1);
+  assert.ok(Math.abs(buildCustom({expr:'x^2',kind:'definite',a:'0',b:'3'}).answer-9)<1e-9);
+  assert.equal(buildCustom({expr:'cos(x)',kind:'taylor',a:'0',n:'2'}).answer,-0.5);
+  assert.ok(grade(buildCustom({expr:'x*log(x)',kind:'primitive'}),'x*log(x)+C'));
+  assert.throws(()=>buildCustom({expr:'1/x',kind:'limit',a:'0'}),/límite/);
+  assert.throws(()=>buildCustom({expr:'alert(1)',kind:'point',a:'1'}),/No entiendo/);
+  assert.throws(()=>buildCustom({expr:'x',kind:'__proto__'}),/desconocido/);
+});

@@ -2,6 +2,9 @@
 <html lang="es">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Práctica de cálculo con ejercicios generados y verificados en el propio navegador.">
 <title>Cálculo intensivo</title>
 <link rel="stylesheet" href="/APP_CSS">
 <script type="module" src="/APP_JS"></script>
@@ -17,7 +20,7 @@
     <div id="exam-options" hidden><label>Ejercicios <input id="count" type="number" min="1" max="100" value="10"></label><label>Minutos <input id="minutes" type="number" min="1" max="180" value="20"></label><button type="button" id="start-exam">Iniciar examen</button></div>
   </section>
   <section class="card" id="exercise" tabindex="-1" aria-label="Ejercicio">
-    <div class="meta"><span id="topic-label"></span><span id="clock"></span></div>
+    <div class="meta"><span id="topic-label"></span><span class="meta-end"><span id="novelty" class="badge" hidden></span><span id="clock"></span></span></div>
     <div id="prompt" role="region" aria-label="Enunciado"></div>
     <form id="practice">
       <fieldset id="choices">
@@ -25,13 +28,35 @@
         <div id="options"></div>
       </fieldset>
       <div class="actions"><button id="check" class="primary">Comprobar</button><button type="button" id="hint" title="Alt+P">Pista</button><button type="button" id="next" title="Alt+N">Siguiente</button></div>
+      <p class="shortcuts">Atajos: <kbd>1</kbd>–<kbd>4</kbd> eligen respuesta, <kbd>Intro</kbd> comprueba, <kbd>Alt</kbd>+<kbd>N</kbd> siguiente, <kbd>Alt</kbd>+<kbd>P</kbd> pista.</p>
     </form>
     <p id="feedback" role="status" aria-atomic="true"></p><ol id="steps"></ol>
     <details class="replay"><summary>Repetir un ejercicio por código</summary><div class="actions"><label>Código del ejercicio <input id="code" maxlength="128" spellcheck="false"></label><button type="button" id="replay">Cargar código</button></div></details>
   </section>
+  <details class="tool" id="creator"><summary>Crear un ejercicio propio</summary>
+    <p class="hint">Escribe una función de <var>x</var> y elige qué preguntar. La app calcula la solución, la verifica numéricamente y construye el test. Usa <code>*</code> para multiplicar y <code>^</code> para potencias. Funciones: <code>sin cos tan exp log sqrt atan sinh cosh abs</code> (<code>log</code> es el neperiano). Constantes: <code>pi</code> y <code>e</code>.</p>
+    <form id="creator-form" class="creator-grid" novalidate>
+      <label class="wide">f(x) <input id="c-expr" maxlength="200" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="x^2*sin(x)" required></label>
+      <div id="c-preview" class="preview wide" aria-live="polite"></div>
+      <label class="wide">Pregunta <select id="c-kind"></select></label>
+      <label data-param="a">a <input id="c-a" maxlength="40" value="0" spellcheck="false" autocomplete="off"></label>
+      <label data-param="b">b <input id="c-b" maxlength="40" value="1" spellcheck="false" autocomplete="off"></label>
+      <label data-param="n">n <input id="c-n" maxlength="40" value="2" inputmode="numeric" autocomplete="off"></label>
+      <div class="actions wide"><button class="primary" id="c-practice">Practicar</button><button type="button" id="c-save">Guardar</button><button type="button" id="c-random">Función sorpresa</button></div>
+    </form>
+    <p id="c-status" role="status"></p>
+    <h3 class="own-title">Mis ejercicios <small id="own-count"></small></h3>
+    <ul id="own-list" class="own-list"></ul>
+  </details>
+  <details class="tool" id="sheet"><summary>Hoja de ejercicios inéditos</summary>
+    <p class="hint">Genera ejercicios que no has visto con el tema, el subapartado y el nivel elegidos. Las soluciones quedan plegadas y puedes imprimir la hoja.</p>
+    <div class="actions"><label>Ejercicios <input id="sheet-count" type="number" min="1" max="12" value="6"></label><button type="button" id="sheet-make" class="primary">Generar hoja</button><button type="button" id="sheet-print" disabled>Imprimir</button></div>
+    <ol id="sheet-list" class="sheet-list"></ol>
+  </details>
   <details class="progress"><summary>Estadísticas y progreso</summary>
     <div class="table"><table><thead><tr><th>Tema</th><th>Aciertos</th><th>Tiempo medio</th><th>Últimos 10</th></tr></thead><tbody id="stats"></tbody></table></div>
-    <div class="actions"><button type="button" id="export">Exportar JSON</button><label>Importar y reemplazar progreso <input id="import" type="file" accept="application/json,.json"></label></div>
+    <p id="seen-count" class="hint"></p>
+    <div class="actions"><button type="button" id="export">Exportar JSON</button><button type="button" id="forget">Olvidar ejercicios vistos</button><label>Importar y reemplazar progreso <input id="import" type="file" accept="application/json,.json"></label></div>
   </details>
 </main>
 </html>

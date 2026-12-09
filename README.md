@@ -1,6 +1,14 @@
 # Cálculo intensivo
 
-Aplicación estática en español para practicar cálculo directo con preguntas tipo test. Elige una de cuatro respuestas y pulsa Comprobar. La aplicación corrige, señala la respuesta válida y muestra la resolución. La distribución de 16 temas es provisional y se define en `src/generators/index.js`.
+Aplicación estática en español para practicar cálculo directo con preguntas tipo test. Elige una de cuatro respuestas y pulsa Comprobar. La aplicación corrige, señala la respuesta válida y muestra la resolución. La distribución de 17 temas es provisional y se define en `src/generators/index.js`.
+
+## Ejercicios inéditos y ejercicios propios
+
+- **Tema 17, Ejercicios inéditos.** No usa plantillas fijas: cada ejercicio parte de una función construida por composición aleatoria (`src/core/compose.js`) de polinomios, trigonométricas, exponenciales, logaritmos, raíces y cocientes. Sobre ella se plantean ocho tipos de pregunta: derivada en un punto, recta tangente, límite 0/0 con L’Hôpital, coeficiente de Maclaurin, derivación implícita, integral con límites variables, paso de Newton e integral definida por reconocimiento. Cada respuesta simbólica se contrasta con un cálculo numérico independiente antes de mostrarse. En 800 semillas de prueba no se repite prácticamente ningún enunciado.
+- **Memoria de vistos.** El navegador guarda una huella de 32 bits de cada enunciado mostrado (hasta 5.000, unos 35 KB) y el generador evita repetirlos entre sesiones. La etiqueta del ejercicio indica si es «Inédito para ti». Se puede vaciar desde Estadísticas.
+- **Crear un ejercicio propio.** Escribe cualquier f(x) y elige qué preguntar: derivada, derivada en un punto, tangente, coeficiente de Taylor, límite, integral definida, primitiva o paso de Newton. La app calcula y verifica la solución, genera las cuatro opciones y permite guardar hasta 40 ejercicios en «Mis ejercicios». «Función sorpresa» propone una función aleatoria nueva.
+- **Hoja de ejercicios.** Genera hasta 12 ejercicios no vistos del tema y nivel elegidos, con soluciones plegadas y versión imprimible.
+- Atajos: teclas 1–4 (o A–D) para elegir respuesta, Intro para comprobar, Alt+N siguiente y Alt+P pista.
 
 ## Ejecutar en la LAN con Docker
 
@@ -67,11 +75,12 @@ Node 24 es la versión usada en construcción y pruebas. `npm run build` genera 
 - La cobertura de series, EDO, EDP y vectores es parcial. Quedan pendientes sucesiones como subapartado propio, criterios de cociente y raíz, EDO exactas con factor integrante, variación de constantes, sistemas reales y repetidos, contornos arbitrarios de EDP y reducción de sistemas de vectores deslizantes. Tampoco hay un motor general de resolución simbólica.
 - Algunos pasos explican el algoritmo aplicable, con resultados intermedios para derivación, operaciones de fila y métodos iterativos. La cobertura de pistas de tres niveles y desarrollos numéricos intermedios varía por familia.
 - KaTeX es la única dependencia directa del navegador. esbuild se usa en construcción, y el servidor final recibe únicamente los recursos estáticos. Se conservan originales y copias gzip de HTML, CSS y JavaScript para atender también clientes sin gzip. Se eliminan variantes TTF/WOFF y familias de fuentes ajenas a la notación usada.
+- Nginx solo acepta GET y HEAD y envía CSP sin `unsafe-inline` para hojas de estilo (solo se permite el atributo `style` que necesita KaTeX), además de COOP, CORP, `X-Frame-Options` y `nosniff`. La construcción instala dependencias con `--ignore-scripts` y la CI ejecuta `npm audit`.
 - El servidor usa un worker, omite logs de acceso y sirve los recursos con hash con caché anual. Compose aplica UID sin privilegios, raíz de solo lectura, tmpfs pequeño y límites de memoria, CPU y procesos. Los límites son configuración y su consumo efectivo requiere medición.
 - La interfaz aplica foco visible en los controles, conforme al objetivo del criterio [WCAG 2.2 2.4.7](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible). Una auditoría completa de accesibilidad queda pendiente.
 
 ## Resultados verificados
 
-- `npm ci`, `npm test` y `npm run build` se ejecutaron correctamente. Pasaron las 18 pruebas, incluidas 32.000 generaciones con corrección de la solución y comprobaciones de reproducción.
+- `npm ci --ignore-scripts`, `npm test` y `npm run build` se ejecutaron correctamente. Pasan las 25 pruebas, entre ellas la conservación del valor al simplificar, la tasa de enunciados distintos y los ejercicios propios. Antes pasaban las 18 pruebas, incluidas 32.000 generaciones con corrección de la solución y comprobaciones de reproducción.
 - Chromium con viewport móvil validó renderizado KaTeX, reproducción y corrección en los 62 subapartados, con todas las peticiones externas bloqueadas. También se verificaron la distinción visual de una respuesta incorrecta y la opción válida, y el cierre de un examen.
 - La verificación previa se realizó sin Docker. Comprueba en tu servidor la compilación del contenedor, el estado del servicio y el acceso desde redes distintas.

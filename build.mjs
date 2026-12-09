@@ -12,7 +12,7 @@ const out=await build({
     api.onLoad({filter:/src[\\/]ui[\\/]style\.css$/},async args=>{
       const dir=new URL('./node_modules/katex/dist/',import.meta.url);
       const css=(await readFile(new URL('katex.min.css',dir),'utf8'))
-        .replace(/@font-face\{[^}]*font-family:KaTeX_(?:Caligraphic|Fraktur|SansSerif|Script|Typewriter)[^}]*\}/g,'')
+        .replace(/@font-face\{[^}]*font-family:"?KaTeX_(?:Caligraphic|Fraktur|SansSerif|Script|Typewriter)[^}]*\}/g,'')
         .replace(/,url\([^)]*\) format\("(?:woff|truetype)"\)/g,'')
         .replaceAll('url(fonts/','url(../../node_modules/katex/dist/fonts/');
       return {contents:css+'\n'+await readFile(args.path,'utf8'),loader:'css'};

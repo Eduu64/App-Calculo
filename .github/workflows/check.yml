@@ -10,6 +10,7 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
+      - run: npm audit --audit-level=high --omit=dev
       - run: npm test
       - run: npm run build
