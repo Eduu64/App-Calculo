@@ -134,7 +134,7 @@ export function oposicion(v) {
   <section class="bloque">
     <h2>Las pruebas de conocimientos</h2>
     <div class="pruebas">${PRUEBAS.map(p => `<article class="prueba prueba-${p.k}">${personaje(p.pj, 'firme')}<h3>${p.t}</h3><ul>${p.items.map(i => `<li>${i}</li>`).join('')}</ul></article>`).join('')}</div>
-    <p class="nota-graf">Formato de Matemáticas y Física: ${fuente('guia', 'v')}. Penalización de los fallos e Inglés: ${fuente('boe2025', 'p')}. Normas de las pruebas: ${fuente('orden420', 'p')}</p>
+    <p class="nota-graf">Formato de Matemáticas y Física: ${fuente('guia', 'v')}. Fórmula del test, P = A − E/3, y preguntas en blanco: ${fuente('orden420', 'v')} (normas octava y novena). Inglés: ${fuente('boe2025', 'p')}.</p>
   </section>
 
   <section class="bloque">
