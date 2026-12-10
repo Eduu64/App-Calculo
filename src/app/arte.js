@@ -30,15 +30,18 @@ function cuerpo(color = 'var(--olive)') {
 const cabeza = `<circle cx="58" cy="104" r="9" fill="var(--skin)" ${S}/><circle cx="142" cy="104" r="9" fill="var(--skin)" ${S}/><circle cx="100" cy="100" r="42" fill="var(--skin)" ${S}/>`;
 
 const PJ = {
-  // La teniente Integral: Matemáticas. Boina, gafas y un puntero con forma de integral.
+  // La teniente Integral: Matemáticas. Boina, gafas y unos prismáticos colgados al cuello.
   integral: mood => `${cuerpo()}${cabeza}
     <path d="M62 82 Q60 52 100 50 Q140 52 140 78 Q122 66 100 68 Q80 70 62 82 Z" fill="#2b2a24" ${S}/>
     <path d="M58 74 Q92 40 146 62 Q150 72 138 74 Q100 58 62 84 Z" fill="var(--olive-dark)" ${S}/>
     <circle cx="128" cy="62" r="5" fill="var(--signal)" ${S}/>
     ${cara(mood, true)}
-    <path d="M150 210 Q176 200 172 150 Q170 112 186 96 Q196 88 192 80" fill="none" stroke="var(--signal)" stroke-width="7" stroke-linecap="round"/>
-    <path d="M150 210 Q176 200 172 150 Q170 112 186 96 Q196 88 192 80" fill="none" ${S} stroke-width="2" opacity=".6"/>
-    <circle cx="150" cy="212" r="10" fill="var(--skin)" ${S}/>`,
+    <path d="M84 156 Q80 170 84 182M116 156 Q120 170 116 182" fill="none" stroke="#2b2a24" stroke-width="3.5" stroke-linecap="round"/>
+    <rect x="74" y="178" width="22" height="32" rx="7" fill="#2b2a24" ${S}/><rect x="104" y="178" width="22" height="32" rx="7" fill="#2b2a24" ${S}/>
+    <rect x="92" y="186" width="16" height="12" rx="3" fill="var(--olive-dark)" ${S}/><circle cx="100" cy="183" r="4" fill="var(--signal)" ${S}/>
+    <rect x="76" y="198" width="18" height="10" rx="4" fill="var(--olive)" ${S}/><rect x="106" y="198" width="18" height="10" rx="4" fill="var(--olive)" ${S}/>
+    <path d="M80 184 Q85 181 90 184M110 184 Q115 181 120 184" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".45"/>
+    <circle cx="70" cy="204" r="10" fill="var(--skin)" ${S}/><circle cx="130" cy="204" r="10" fill="var(--skin)" ${S}/>`,
   // El sargento Newton: Física. Casco con manzana y bigote.
   newton: mood => `${cuerpo()}${cabeza}
     <path d="M54 92 Q54 46 100 44 Q146 46 146 92 Z" fill="var(--olive-dark)" ${S}/>

@@ -167,7 +167,7 @@ function perfil(e, ex) {
     brazo(b1, false);
 }
 
-function frente(e, nadador) {
+function frente(e, nadador, delante = '') {
   const {x, ys, H} = e;
   const [hx, hy] = H;
   const piel = C.piel, ropa = nadador ? C.piel : C.verde;
@@ -207,18 +207,21 @@ function frente(e, nadador) {
       `<path d="M${n1(hx - 17)} ${n1(hy + 2.5)}C${n1(hx - 17)} ${n1(hy - 21.5)} ${n1(hx + 17)} ${n1(hy - 21.5)} ${n1(hx + 17)} ${n1(hy + 2.5)}Q${n1(hx)} ${n1(hy - 1.6)} ${n1(hx - 17)} ${n1(hy + 2.5)}Z" fill="${C.casco}" stroke="${C.tinta}" stroke-width="2.1" stroke-linejoin="round"/>` +
       `<path d="M${n1(hx - 9)} ${n1(hy - 13)}q8-4.5 15-1" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".35"/>`;
   }
-  const brazos = e.brazos.map(b => trazo([b.r, b.j, b.f], ANCHO.brazo, nadador ? piel : C.verde, 3) + mano(b.f, false)).join('');
-  return piernas + torso + cabeza + brazos;
+  // Lo que va «delante» (la barra de dominadas) se pinta sobre el cuerpo y bajo las manos, que la agarran.
+  const brazos = e.brazos.map(b => trazo([b.r, b.j, b.f], ANCHO.brazo, nadador ? piel : C.verde, 3)).join('');
+  return piernas + torso + cabeza + brazos + delante + e.brazos.map(b => mano(b.f, false)).join('');
 }
 
 // ---------- Escenarios ----------
 const SUELO = `<path d="M8 150H232" stroke="${C.tinta}" stroke-width="2.5" stroke-linecap="round"/>`;
 // Almohadilla de las flexiones: bajo la barbilla en la posición de abajo.
 export const PAD = {x: 133, y: 131, w: 20, h: 19};
+// La barra de dominadas va delante del cuerpo: al subir, la cabeza pasa por detrás.
+const BARRA = `<path d="M52 36H188" stroke="${C.tinta}" stroke-width="5" stroke-linecap="round"/><path d="M54 35H186" stroke="#8a968d" stroke-width="1.3" stroke-linecap="round"/>`;
 const ATREZO = {
   suelo: SUELO,
   almohadilla: SUELO + `<rect x="${PAD.x}" y="${PAD.y}" width="${PAD.w}" height="${PAD.h}" rx="3" fill="#f2b33d" stroke="${C.tinta}" stroke-width="1.8"/><path d="M${PAD.x + 3} ${PAD.y + 5}H${PAD.x + PAD.w - 3}" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".5"/>`,
-  barra: SUELO + `<path d="M58 150V30M182 150V30" stroke="#55655a" stroke-width="5" stroke-linecap="round"/><path d="M52 36H188" stroke="${C.tinta}" stroke-width="5" stroke-linecap="round"/>`,
+  barra: SUELO + `<path d="M58 150V30M182 150V30" stroke="#55655a" stroke-width="5" stroke-linecap="round"/>`,
   pista: SUELO + `<g class="f-desliza"><path d="M0 159H60M90 159H150M180 159H240M270 159H330" stroke="#c2412d" stroke-width="3"/></g>`,
   conos: SUELO + `<g class="f-desliza"><path d="M20 150l6-16 6 16zM110 150l6-16 6 16zM200 150l6-16 6 16zM290 150l6-16 6 16z" fill="#f2b33d" stroke="${C.tinta}" stroke-width="1.5" stroke-linejoin="round"/></g>`,
   piscina: `<rect x="0" y="0" width="240" height="170" fill="#7fb7c9"/><path d="M0 22H240M0 148H240" stroke="#f2f2ea" stroke-width="3" stroke-dasharray="10 8"/>` +
@@ -366,7 +369,7 @@ export const esqueletoDe = (ex, pose) => ex.vista === 'frente' ? esqueletoFrente
 export function dibujo(clave, ms) {
   const ex = EJERCICIOS[clave], e = esqueletoDe(ex, poseEn(ex, ms));
   if (e.vista !== 'frente') return perfil(e, ex);
-  const svg = frente(e, ex.nadador);
+  const svg = frente(e, ex.nadador, ex.atrezo === 'barra' ? BARRA : '');
   return ex.giro ? `<g transform="rotate(${ex.giro} 120 85)">${svg}</g>` : svg;
 }
 
