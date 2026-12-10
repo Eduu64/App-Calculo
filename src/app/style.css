@@ -501,28 +501,8 @@ main{width:min(100% - 2rem,78rem);margin:0 auto;padding:clamp(1.5rem,4vw,3rem) 0
 
 /* Preparación física: soldado animado (colores fijos de los personajes) */
 .f-anim{display:block;width:100%;height:auto;overflow:hidden;border-radius:inherit}
-.f-anim path,.f-anim rect,.f-anim circle{stroke-linecap:round;stroke-linejoin:round}
-.f-pierna{fill:none;stroke:#4e6131;stroke-width:10}
-.f-lejos.f-pierna{stroke:#36451f}
-.f-bota{fill:none;stroke:#17241c;stroke-width:9}
-.f-tronco{fill:none;stroke:#4e6131;stroke-width:19}
-.f-brazo{fill:none;stroke:#5d7340;stroke-width:8}
-.f-lejos.f-brazo{stroke:#36451f}
-.f-mano{fill:#edbb93;stroke:#17241c;stroke-width:1.5}
-.f-cuello{fill:none;stroke:#edbb93;stroke-width:7}
-.f-cara{fill:#edbb93;stroke:#17241c;stroke-width:2}
-.f-casco{fill:#4e6131;stroke:#17241c;stroke-width:2}
-.f-ojo{fill:#17241c}.f-moflete{fill:#e98c74;opacity:.6}.f-boca{stroke:#17241c;stroke-width:1.6;fill:none}
-.f-mochila{fill:#c9bc8e;stroke:#17241c;stroke-width:2}
-.f-suelo{stroke:#17241c;stroke-width:2.5}
-.f-pad{fill:#f2b33d;stroke:#17241c;stroke-width:1.5}
-.f-poste{stroke:#4c5b50;stroke-width:4}.f-barra{stroke:#17241c;stroke-width:5}
-.f-calle{stroke:#c2412d;stroke-width:3;stroke-dasharray:none}
-.f-cono{fill:#f2b33d;stroke:#17241c;stroke-width:1.5}
-.f-agua{fill:#2f6f8633}.f-ola{fill:none;stroke:#2f6f86;stroke-width:2.5}
-.f-piedra{fill:none;stroke:#4c5b50;stroke-width:2}
-.f-visera{stroke:#17241c;stroke-width:3.5;fill:none}
 .f-desliza{animation:desliza 1.4s linear infinite}
+.f-anim .f-quieto{animation:none}
 .f-sprint .f-desliza{animation-duration:.8s}
 .f-marcha .f-desliza{animation-duration:2.6s}
 .f-natacion .f-desliza{animation-duration:2s}
