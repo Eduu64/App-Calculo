@@ -121,7 +121,12 @@ main{width:min(100% - 2rem,78rem);margin:0 auto;padding:clamp(1.5rem,4vw,3rem) 0
   .tray-sombra,.cota{opacity:0;animation:aparece .6s ease 1.9s forwards}
   .bandera{transform-origin:412px 288px;transform:scale(0);animation:bandera .5s cubic-bezier(.3,1.6,.5,1) 2.15s forwards}
   .formula{opacity:0;animation:aparece .6s ease 2.4s forwards}
+  /* El cañón retrocede y suelta humo justo cuando sale la trayectoria. */
+  .canon{animation:retroceso .35s ease-out 1.05s}
+  .humo{opacity:0;transform-box:fill-box;transform-origin:center;animation:humo 1.2s ease-out 1.05s forwards}
 }
+@keyframes retroceso{30%{transform:translate(-4px,5px)}}
+@keyframes humo{0%{opacity:0;transform:scale(.3)}25%{opacity:.85}100%{opacity:.55;transform:scale(1.15)}}
 @keyframes trazo{to{stroke-dashoffset:0}}
 @keyframes aparece{to{opacity:1}}
 @keyframes bandera{to{transform:scale(1)}}
