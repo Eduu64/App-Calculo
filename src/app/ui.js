@@ -47,9 +47,12 @@ export function carruseles(raiz = document) {
     const ir = i => { i = Math.max(0, Math.min(items.length - 1, i)); pista.scrollTo({left: items[i].offsetLeft - items[0].offsetLeft, behavior: suave()}); };
     const indice = () => { const x = pista.scrollLeft; let m = 0; items.forEach((it, i) => { if (Math.abs(it.offsetLeft - items[0].offsetLeft - x) < Math.abs(items[m].offsetLeft - items[0].offsetLeft - x)) m = i; }); return m; };
     const pinta = () => {
-      const i = indice(), fin = pista.scrollLeft + pista.clientWidth >= pista.scrollWidth - 4;
+      const fin = pista.scrollLeft + pista.clientWidth >= pista.scrollWidth - 4, inicio = pista.scrollLeft <= 4;
+      // Al llegar al final se marca el último punto aunque la primera tarjeta visible sea otra.
+      const i = fin && !inicio ? items.length - 1 : indice();
       puntos.forEach((p, j) => p.setAttribute('aria-current', String(j === i)));
-      prev.disabled = pista.scrollLeft <= 4; next.disabled = fin;
+      prev.disabled = inicio; next.disabled = fin;
+      pista.classList.toggle('hay-izq', !inicio); pista.classList.toggle('hay-der', !fin);
       el.classList.toggle('sin-scroll', pista.scrollWidth <= pista.clientWidth + 4);
     };
     prev.onclick = () => ir(indice() - 1);
