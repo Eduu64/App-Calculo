@@ -84,14 +84,29 @@ export function heroe() {
   for (let y = 40; y < 460; y += 80) rejilla.push(`<path d="M0 ${y} H560"/>`);
   const coords = 'ABCDEFG'.split('').map((c, i) => `<text x="${80 * i + 44}" y="16">${c}</text>`).join('')
     + [1, 2, 3, 4, 5, 6].map((n, i) => `<text x="6" y="${80 * i + 56}">${n}</text>`).join('');
-  return `<svg class="hero-art" viewBox="0 0 560 460" role="img" aria-label="Plano topográfico con una trayectoria parabólica que termina en una bandera sobre la cota más alta; la teniente Integral señala el objetivo">
+  return `<svg class="hero-art" viewBox="0 0 560 460" role="img" aria-label="Plano topográfico con una pieza de artillería que dispara una trayectoria parabólica hasta una bandera sobre la cota más alta; la teniente Integral observa con prismáticos">
     <rect x="0" y="0" width="560" height="460" rx="18" fill="var(--map)"/>
     <g class="rejilla" stroke="var(--grid)" stroke-width="1">${rejilla.join('')}</g>
     <g class="coords" fill="var(--muted)" font-family="var(--display)" font-size="13">${coords}</g>
     <g class="curvas" fill="none" stroke="var(--contour)" stroke-width="2">${curvas.map((d, i) => `<path pathLength="1" style="--i:${i}" d="${d}"/>`).join('')}</g>
     <text x="396" y="336" class="cota" font-family="var(--display)" font-size="14" fill="var(--contour)">cota 412</text>
-    <path class="tray" pathLength="1" d="M222 296 Q320 40 412 286" fill="none" stroke="var(--signal)" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 0"/>
-    <path class="tray-sombra" d="M222 296 Q320 40 412 286" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 8" opacity=".5"/>
+    <g class="canon">
+      <ellipse cx="232" cy="362" rx="44" ry="7" fill="var(--ink)" opacity=".14"/>
+      <path d="M236 344 L196 364 M240 346 L214 368" stroke="${INK}" stroke-width="11" stroke-linecap="round"/>
+      <path d="M236 344 L196 364 M240 346 L214 368" stroke="var(--olive-dark)" stroke-width="6" stroke-linecap="round"/>
+      <g transform="translate(250 290) rotate(-72)">
+        <rect x="-44" y="6" width="28" height="9" rx="3" fill="var(--olive)" ${S} stroke-width="2.4"/>
+        <rect x="-56" y="-7" width="56" height="14" rx="4" fill="var(--olive-dark)" ${S} stroke-width="2.8"/>
+        <rect x="-62" y="-11" width="16" height="22" rx="4" fill="var(--olive)" ${S} stroke-width="2.6"/>
+        <rect x="-6" y="-10" width="12" height="20" rx="3" fill="var(--olive)" ${S} stroke-width="2.6"/>
+        <path d="M-42 -3 H-12" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".3"/>
+      </g>
+      <circle cx="238" cy="342" r="18" fill="#2b2a24" ${S}/><circle cx="238" cy="342" r="12" fill="none" stroke="var(--olive)" stroke-width="2.5"/>
+      <path d="M238 330 V354 M226 342 H250" stroke="var(--olive)" stroke-width="2.5"/><circle cx="238" cy="342" r="4.5" fill="var(--signal)" ${S} stroke-width="2"/>
+      <g class="humo" fill="var(--paper-hi)" stroke="var(--muted)" stroke-width="1"><circle cx="258" cy="276" r="7"/><circle cx="268" cy="266" r="5"/><circle cx="246" cy="270" r="4.5"/></g>
+    </g>
+    <path class="tray" pathLength="1" d="M250 290 Q332 40 412 286" fill="none" stroke="var(--signal)" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 0"/>
+    <path class="tray-sombra" d="M250 290 Q332 40 412 286" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 8" opacity=".5"/>
     <g class="bandera"><path d="M412 288 V236" ${S}/><path d="M412 238 L446 248 L412 260 Z" fill="var(--alert)" ${S}/></g>
     <g class="formula" font-family="var(--display)" fill="var(--ink)">
       <rect x="220" y="64" width="210" height="44" rx="10" fill="var(--paper-hi)" ${S} stroke-width="2"/>
