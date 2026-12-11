@@ -87,6 +87,8 @@ button{cursor:pointer}
 #nav a[aria-current]{background:var(--ink);color:var(--paper)}
 .tema-btn{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--paper-hi)}
 .tema-btn svg{width:22px;height:22px}
+.tema-btn g{display:none}
+.tema-btn[data-tema=auto] .i-auto,.tema-btn[data-tema=light] .i-light,.tema-btn[data-tema=dark] .i-dark,.tema-btn:not([data-tema]) .i-auto{display:inline}
 .menu-btn{display:none;min-height:44px;padding:.4rem 1rem;border-radius:999px;border:1.5px solid var(--ink);background:transparent;font-weight:700}
 @media(max-width:68rem){
   .menu-btn{display:block}
