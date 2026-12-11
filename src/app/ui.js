@@ -41,30 +41,44 @@ export function carruselHTML(id, titulo, items, extra = '') {
 }
 export function carruseles(raiz = document) {
   for (const el of $$('[data-carrusel]', raiz)) {
-    const pista = $('.car-pista', el), items = $$('.car-item', pista), puntos = $$('.car-puntos button', el);
+    const pista = $('.car-pista', el), items = $$('.car-item', pista), cajaPuntos = $('.car-puntos', el);
     const prev = $('[data-car=prev]', el), next = $('[data-car=next]', el);
-    const suave = () => reducido() ? 'auto' : 'smooth';
-    const ir = i => { i = Math.max(0, Math.min(items.length - 1, i)); pista.scrollTo({left: items[i].offsetLeft - items[0].offsetLeft, behavior: suave()}); };
-    const indice = () => { const x = pista.scrollLeft; let m = 0; items.forEach((it, i) => { if (Math.abs(it.offsetLeft - items[0].offsetLeft - x) < Math.abs(items[m].offsetLeft - items[0].offsetLeft - x)) m = i; }); return m; };
+    const suave = () => reducido() ? 'instant' : 'smooth';
+    // Paradas reales del scroll: si caben varias tarjetas, las últimas comparten la posición
+    // final. Hay un punto por parada, no por tarjeta, y se recalculan al redimensionar.
+    const paradas = () => {
+      const max = Math.max(0, pista.scrollWidth - pista.clientWidth), out = [];
+      for (const it of items) {
+        const x = Math.min(max, it.offsetLeft - items[0].offsetLeft);
+        if (!out.length || x - out.at(-1) > 4) out.push(x);
+      }
+      if (max - out.at(-1) > 4) out.push(max);
+      return out;
+    };
+    const ir = i => { const p = paradas(); pista.scrollTo({left: p[Math.max(0, Math.min(p.length - 1, i))], behavior: suave()}); };
+    const indice = () => { const p = paradas(), x = pista.scrollLeft; return p.reduce((m, v, i) => Math.abs(v - x) < Math.abs(p[m] - x) ? i : m, 0); };
     const pinta = () => {
-      const fin = pista.scrollLeft + pista.clientWidth >= pista.scrollWidth - 4, inicio = pista.scrollLeft <= 4;
-      // Al llegar al final se marca el último punto aunque la primera tarjeta visible sea otra.
-      const i = fin && !inicio ? items.length - 1 : indice();
-      puntos.forEach((p, j) => p.setAttribute('aria-current', String(j === i)));
+      const p = paradas(), fin = pista.scrollLeft + pista.clientWidth >= pista.scrollWidth - 4, inicio = pista.scrollLeft <= 4;
+      if (cajaPuntos.children.length !== p.length) {
+        cajaPuntos.innerHTML = p.map((_, j) => `<button type="button" aria-label="Ir a la posición ${j + 1} de ${p.length}"></button>`).join('');
+      }
+      const i = indice();
+      $$('button', cajaPuntos).forEach((b, j) => b.setAttribute('aria-current', String(j === i)));
       prev.disabled = inicio; next.disabled = fin;
       pista.classList.toggle('hay-izq', !inicio); pista.classList.toggle('hay-der', !fin);
       el.classList.toggle('sin-scroll', pista.scrollWidth <= pista.clientWidth + 4);
     };
+    // Delegado: la plantilla ya puede traer botones con el mismo número de paradas.
+    cajaPuntos.onclick = e => { const b = e.target.closest('button'); if (b) ir($$('button', cajaPuntos).indexOf(b)); };
     prev.onclick = () => ir(indice() - 1);
-    next.onclick = () => { const i = indice(); ir(i + 1 >= items.length ? i : i + 1); };
-    puntos.forEach((p, j) => p.onclick = () => ir(j));
+    next.onclick = () => ir(indice() + 1);
     pista.addEventListener('keydown', e => {
       if (e.key === 'ArrowRight') { e.preventDefault(); next.click(); }
       if (e.key === 'ArrowLeft') { e.preventDefault(); prev.click(); }
     });
     let pend = 0;
     pista.addEventListener('scroll', () => { cancelAnimationFrame(pend); pend = requestAnimationFrame(pinta); }, {passive: true});
-    addEventListener('resize', pinta, {passive: true});
+    new ResizeObserver(() => pinta()).observe(pista);
     pinta();
   }
 }

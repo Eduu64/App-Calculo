@@ -23,6 +23,10 @@
 #lab .answer-option input{margin:0;accent-color:var(--olive)}
 #lab .option-letter{font:800 1.1rem/1 var(--display);color:var(--muted)}
 #lab .option-content{overflow:auto;min-width:0;padding:.15rem 0}
+/* Un fieldset crece hasta el ancho mínimo de su contenido: sin esto, una matriz larga ensancha toda la página en móvil */
+#lab fieldset{min-inline-size:0;min-width:0}
+#lab #options{grid-template-columns:minmax(0,1fr)}
+#lab .answer-option{min-width:0}
 #lab .option-mark{margin-left:auto;font-size:.85rem;font-weight:700}
 #lab .answer-option[data-result=correct]{border-color:var(--good);background:var(--good-wash)}
 #lab .answer-option[data-result=incorrect]{border-color:var(--alert);background:var(--alert-wash)}
