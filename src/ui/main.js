@@ -200,12 +200,7 @@ setInterval(()=>{
   $('clock').textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')} · ${exam.done}/${exam.total}`;
 },1000);
 $('replay').onclick=()=>{if(!exam) next($('code').value);};
-$('theme').onclick=()=>{
-  const value=(document.documentElement.dataset.theme??(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))==='dark'?'light':'dark';
-  document.documentElement.dataset.theme=value;
-  try{localStorage.setItem('calculo-tema',value);}catch{}
-};
-try{const value=localStorage.getItem('calculo-tema');if(value==='dark'||value==='light')document.documentElement.dataset.theme=value;}catch{}
+// El botón de tema (Sistema → Claro → Oscuro) lo gestiona public/tema.js, cargado en <head>.
 $('export').onclick=()=>{
   const url=URL.createObjectURL(new Blob([JSON.stringify({version:1,attempts:records})],{type:'application/json'}));
   const a=el('a',{href:url,download:'progreso-calculo.json'});a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
