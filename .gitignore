@@ -5,3 +5,8 @@ dist/
 .env
 .env.*
 !.env.example
+
+# Temario y preguntas de ITA: no se publican (ver tools/importar-ita.py)
+src/app/data/ita.json
+node_modules/
+dist/

@@ -18,7 +18,7 @@ export const ESTADO = {
 
 export const CIFRAS = [
   {n: '184', l: 'plazas en la convocatoria 2026 para todos los Cuerpos de Ingenieros', f: 'boe2026', s: 'v'},
-  {n: '3', l: 'pruebas de conocimientos: Matemáticas, Física e Inglés', f: 'guia', s: 'v'},
+  {n: '3', l: 'pruebas comunes a los tres ejércitos: Matemáticas, Física e Inglés', f: 'guia', s: 'v'},
   {n: '72 s', l: 'por pregunta si el test tiene 100 preguntas en 2 horas', f: 'guia', s: 'v'},
   {n: '0', l: 'límite de edad para militar de carrera (30 años como complemento)', f: 'boe2026', s: 'v'}
 ];
@@ -43,9 +43,10 @@ export const FASES = [
   {t: 'Concurso de méritos', d: 'Se valoran méritos académicos, militares e idiomas existentes al cierre del plazo. La titulación exigida en plazas con requisito específico pondera con un coeficiente 1,8.', f: 'boe2025', s: 'p'},
   {t: 'Matemáticas y Física', d: 'En cada materia, un test de hasta 100 preguntas en 2 horas y un ejercicio de problemas en 3 horas. La nota del test es P = A − E/3: cada fallo resta un tercio de punto, sin agrupar ni redondear a fallos completos, y las preguntas en blanco no cuentan.', f: 'orden420', s: 'v'},
   {t: 'Inglés B1', d: 'Dos partes de 30 preguntas (comprensión escrita; gramática y vocabulario), 50 minutos cada una. Los errores no restan y es apto quien llega a 30 aciertos.', f: 'boe2025', s: 'p'},
+  {t: 'Prueba específica', d: 'Cada cuerpo examina sobre sus propios cometidos. Es la única prueba de conocimientos que cambia entre Tierra, Armada y Aire.', f: 'boe2026', s: 'v'},
   {t: 'Corte estadístico', d: 'Queda eliminado quien no alcance la media menos una desviación típica de los aspirantes en las pruebas de conocimientos.', f: 'guia', s: 'v'},
   {t: 'Aptitud psicofísica', d: 'Pruebas físicas, psicológicas y reconocimiento médico, con resultado apto o no apto. En 2026 el certificado médico menciona flexo-extensiones, plancha isométrica, circuito de agilidad-velocidad, 2.000 m y 50 m de natación.', f: 'boe2026', s: 'v'},
-  {t: 'Formación', d: 'En el Ejército de Tierra, un año académico: primer semestre en la Academia General Militar (Zaragoza) y segundo en la Escuela Politécnica Superior del Ejército (Madrid).', f: 'guia', s: 'v'}
+  {t: 'Formación', d: 'Según el ejército: Academia General Militar (Zaragoza), Escuela Naval Militar (Marín) o Academia General del Aire y del Espacio (San Javier).', f: 'boe2026', s: 'v'}
 ];
 
 export const PRUEBAS = [
@@ -55,7 +56,7 @@ export const PRUEBAS = [
 ];
 
 export const NO_VERIFICADO = [
-  'El reparto de plazas del Ejército de Tierra por especialidad (anexos I y II): los resúmenes disponibles no cuadran con los totales oficiales.',
+  'El reparto de plazas por cuerpo y especialidad (anexos I y II): los resúmenes disponibles no cuadran con los totales oficiales.',
   'La puntuación máxima del concurso y de la oposición, y el importe de la tasa.',
   'Las fechas de los exámenes, que se publican aparte en el portal de reclutamiento.',
   'La convocatoria de 2027: no está publicada. Por las anteriores (mayo de 2025, abril de 2026), cabe esperarla en primavera.'

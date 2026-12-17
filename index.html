@@ -4,34 +4,37 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="Plataforma de entrenamiento para la oposición al Cuerpo de Ingenieros Politécnicos del Ejército de Tierra (CIPET): temario, tests de Matemáticas, Física e Inglés, simulacros y progreso.">
-<title>CIPET · Entrenamiento para la oposición</title>
-<meta name="claude:search" content="Plataforma de estudio para la oposición al Cuerpo de Ingenieros Politécnicos del Ejército de Tierra. Tests de Matemáticas, Física e Inglés con corrección al momento, simulacros cronometrados, temario con trucos y problemas resueltos. Estética de plano topográfico militar con personajes ilustrados.">
+<meta name="description" content="Academia para estudiar por tu cuenta las oposiciones a los Cuerpos de Ingenieros de las Fuerzas Armadas y a Ingenieros Técnicos de Arsenales: temario, preguntas y ejercicios sin límite.">
+<title>Academia Defensa</title>
+<meta name="claude:search" content="Academia para estudiar por tu cuenta las oposiciones a los Cuerpos de Ingenieros de las Fuerzas Armadas y a Ingenieros Técnicos de Arsenales: temario, preguntas y ejercicios sin límite.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script src="tema.js"></script>
 <link rel="stylesheet" href="APP_CSS">
 <script type="module" src="APP_JS"></script>
 <a class="skip-link" href="#contenido">Ir al contenido</a>
 <header class="sitio">
-  <a class="marca" href="#/" aria-label="CIPET Entrenamiento, inicio">
+  <a class="marca" href="#/" aria-label="Academia Defensa, inicio">
     <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="9" fill="var(--olive)"/><path d="M10 28 Q20 4 30 26" fill="none" stroke="var(--signal)" stroke-width="3.5" stroke-linecap="round"/><circle cx="30" cy="26" r="3" fill="var(--paper-hi)"/></svg>
-    <span>CIPET<small>Entrenamiento</small></span>
+    <span>Academia<small>Defensa</small></span>
   </a>
   <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav">Menú</button>
-  <nav id="nav" aria-label="Secciones">
-    <a href="#/oposicion">La oposición</a>
-    <a href="#/temario">Temario</a>
-    <a href="#/entrenar">Entrenar</a>
-    <a href="#/simulacro">Simulacro</a>
-    <a href="#/problemas">Problemas</a>
-    <a href="#/fisico">Preparación física</a>
-    <a href="#/laboratorio">Laboratorio de cálculo</a>
-    <a href="#/progreso">Mi progreso</a>
+  <nav id="nav" aria-label="Principal">
+    <a href="#/">Inicio</a><a href="#/ingenieros">Ingenieros</a><a href="#/ita">ITA Armada</a><a href="#/metodo">Método</a><a href="#/faq">Preguntas</a>
+    <a id="quiz" class="quiz-link" href="https://192.168.1.94:8080/" target="_blank" rel="noopener noreferrer">Abrir QUIZES</a>
   </nav>
   <button id="theme" type="button" class="tema-btn" data-tema-btn aria-label="Cambiar el tema"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g class="i-auto"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></g><g class="i-light"><circle cx="12" cy="12" r="5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></g><g class="i-dark"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></g></svg></button>
 </header>
+<nav class="sub sub-cipet" aria-label="Secciones de Ingenieros"><a href="#/ingenieros">Portada</a><a href="#/oposicion">La oposición</a><a href="#/temario">Temario</a><a href="#/entrenar">Entrenar</a><a href="#/simulacro">Simulacro</a><a href="#/problemas">Problemas</a><a href="#/fisico">Preparación física</a><a href="#/laboratorio">Laboratorio de cálculo</a><a href="#/progreso">Mi progreso</a></nav>
+<nav class="sub sub-ita" aria-label="Secciones de ITA"><a href="#/ita">Portada</a><a href="#/ita-temario">Temario</a><a href="#/ita-entrenar">Entrenar</a><a href="#/ita-ilimitados">Ejercicios sin límite</a><a href="#/ita-simulacro">Simulacro</a><a href="#/ita-progreso">Mi progreso</a></nav>
 <main id="contenido" tabindex="-1">
   <div class="vista" data-view="inicio"></div>
+  <div class="vista" data-view="ingenieros" hidden></div>
+  <div class="vista" data-view="ita" hidden></div>
+  <div class="vista" data-view="ita-temario" hidden></div>
+  <div class="vista" data-view="ita-entrenar" hidden></div>
+  <div class="vista" data-view="ita-ilimitados" hidden></div>
+  <div class="vista" data-view="ita-simulacro" hidden></div>
+  <div class="vista" data-view="ita-progreso" hidden></div>
   <div class="vista" data-view="oposicion" hidden></div>
   <div class="vista" data-view="temario" hidden></div>
   <div class="vista" data-view="entrenar" hidden></div>
@@ -94,7 +97,7 @@
   </div>
 </main>
 <footer class="pie">
-  <p>CIPET Entrenamiento es un recurso de estudio independiente. No pertenece al Ministerio de Defensa ni al Ejército de Tierra. Consulta siempre la convocatoria vigente en el <a href="https://www.boe.es" rel="noopener noreferrer" target="_blank">BOE</a> y en el <a href="https://reclutamiento.defensa.gob.es/" rel="noopener noreferrer" target="_blank">portal de reclutamiento</a>.</p>
+  <p>Academia Defensa es un recurso de estudio independiente. No pertenece al Ministerio de Defensa ni a las Fuerzas Armadas. Consulta siempre la convocatoria vigente en el <a href="https://www.boe.es" rel="noopener noreferrer" target="_blank">BOE</a> y en el <a href="https://reclutamiento.defensa.gob.es/" rel="noopener noreferrer" target="_blank">portal de reclutamiento</a>.</p>
   <p>Tu progreso se guarda solo en este navegador. Fórmulas con <a href="KATEX-LICENSE">KaTeX</a>.</p>
 </footer>
 </html>

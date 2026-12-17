@@ -1,3 +1,4 @@
+import {dotacionSVG, SUELO, TIRO} from './academia/dotacion.js';
 // Ilustraciones propias en SVG. Un único estilo: trazo de tinta de 3 px con
 // remates redondos, rellenos planos de la paleta y cabezas grandes de caricatura.
 const INK = 'var(--ink)';
@@ -30,6 +31,28 @@ function cuerpo(color = 'var(--olive)') {
 const cabeza = `<circle cx="58" cy="104" r="9" fill="var(--skin)" ${S}/><circle cx="142" cy="104" r="9" fill="var(--skin)" ${S}/><circle cx="100" cy="100" r="42" fill="var(--skin)" ${S}/>`;
 
 const PJ = {
+  // La ingeniera Ada: guía de ITA (Arsenales). Casco blanco y acreditación.
+  ada: mood => `${cuerpo('var(--contour)')}
+    <path d="M56 78 Q44 120 56 146 Q66 160 84 148 L116 148 Q134 160 144 146 Q156 120 144 78 Z" fill="#5b3b25" ${S}/>
+    ${cabeza}
+    <path d="M62 86 Q72 76 96 82 M104 82 Q128 76 138 86" fill="none" stroke="#5b3b25" stroke-width="8" stroke-linecap="round"/>
+    <path d="M84 156 L100 196 L116 156" fill="none" stroke="var(--signal)" stroke-width="5"/>
+    <rect x="88" y="192" width="24" height="18" rx="3" fill="#f7f9f4" ${S}/>
+    <path d="M56 80 Q58 38 100 38 Q142 38 144 80 Z" fill="#f7f9f4" ${S}/>
+    <path d="M92 40 h16 v34 h-16 z" fill="var(--signal)" ${S}/>
+    <rect x="48" y="76" width="104" height="12" rx="6" fill="#f7f9f4" ${S}/>
+    ${cara(mood, true)}`,
+  // El búho Teo: la mascota de la academia. No pertenece a ningún cuerpo: estudia contigo.
+  teo: mood => `<path d="M52 92 Q48 40 72 46 L86 62 Q100 56 114 62 L128 46 Q152 40 148 92 Q166 130 152 178 Q140 214 100 214 Q60 214 48 178 Q34 130 52 92 Z" fill="#8a5a36" ${S}/>
+    <ellipse cx="100" cy="170" rx="34" ry="38" fill="#e8cf9f" ${S}/>
+    <path d="M80 160 q7 8 14 0 q7 8 14 0 q7 8 14 0 M88 180 q6 7 12 0 q6 7 12 0" fill="none" ${S} stroke-width="2"/>
+    <path d="M50 124 Q24 160 50 190 Q66 168 60 132 Z M150 124 Q176 160 150 190 Q134 168 140 132 Z" fill="#6e4527" ${S}/>
+    <circle cx="78" cy="100" r="24" fill="#fff" ${S}/><circle cx="122" cy="100" r="24" fill="#fff" ${S}/>
+    ${mood === 'firme' ? `<path d="M56 84 L98 96 M144 84 L102 96" ${S} stroke-width="5"/>` : ''}
+    <circle cx="81" cy="102" r="9" fill="${INK}"/><circle cx="119" cy="102" r="9" fill="${INK}"/><circle cx="84" cy="99" r="3" fill="#fff"/><circle cx="122" cy="99" r="3" fill="#fff"/>
+    <path d="M91 118 L100 136 L109 118 Q100 113 91 118 Z" fill="var(--signal)" ${S}/>
+    <path d="M100 22 L162 44 L100 66 L38 44 Z" fill="#19314b" ${S}/><path d="M162 44 v30" ${S}/><circle cx="162" cy="78" r="6" fill="var(--signal)" ${S}/>
+    <path d="M84 214 l-6 10 M84 214 v10 M84 214 l6 10 M116 214 l-6 10 M116 214 v10 M116 214 l6 10" ${S}/>`,
   // La teniente Integral: Matemáticas. Boina, gafas y unos prismáticos colgados al cuello.
   integral: mood => `${cuerpo()}${cabeza}
     <path d="M62 82 Q60 52 100 50 Q140 52 140 78 Q122 66 100 68 Q80 70 62 82 Z" fill="#2b2a24" ${S}/>
@@ -68,51 +91,27 @@ export function personaje(nombre, mood = 'feliz', etiqueta = '') {
   return `<svg class="pj pj-${nombre}" viewBox="0 0 210 226" ${label}>${PJ[nombre](mood)}</svg>`;
 }
 
-// Escena del héroe: plano topográfico, trayectoria parabólica y objetivo en la cota.
+// Escena del héroe: plano cartesiano, fórmula del tiro parabólico, la teniente y su dotación.
 export function heroe() {
-  const curvas = [
-    'M318 330 C300 260 352 214 420 220 C492 226 520 290 488 336 C456 380 340 392 318 330 Z',
-    'M340 324 C328 274 368 244 420 248 C474 252 492 296 470 328 C448 360 352 364 340 324 Z',
-    'M362 318 C356 288 384 270 418 274 C454 278 466 304 452 322 C436 342 368 344 362 318 Z',
-    'M384 312 C382 296 400 288 418 290 C438 292 444 306 436 316 C426 326 388 328 384 312 Z',
-    'M30 140 C90 100 160 130 210 110 C260 90 300 40 380 50',
-    'M20 190 C100 150 170 180 230 160 C290 140 330 96 420 100',
-    'M60 420 C140 380 220 410 280 400'
-  ];
   const rejilla = [];
   for (let x = 40; x < 560; x += 80) rejilla.push(`<path d="M${x} 0 V460"/>`);
   for (let y = 40; y < 460; y += 80) rejilla.push(`<path d="M0 ${y} H560"/>`);
   const coords = 'ABCDEFG'.split('').map((c, i) => `<text x="${80 * i + 44}" y="16">${c}</text>`).join('')
     + [1, 2, 3, 4, 5, 6].map((n, i) => `<text x="6" y="${80 * i + 56}">${n}</text>`).join('');
-  return `<svg class="hero-art" viewBox="0 0 560 460" role="img" aria-label="Plano topográfico con una pieza de artillería que dispara una trayectoria parabólica hasta una bandera sobre la cota más alta; la teniente Integral observa con prismáticos">
+  return `<svg class="hero-art" viewBox="0 0 560 460" role="img" aria-label="Plano cartesiano en el que tres artilleros cargan una pieza, se tapan los oídos y disparan hacia una bandera; la teniente Integral observa">
     <rect x="0" y="0" width="560" height="460" rx="18" fill="var(--map)"/>
     <g class="rejilla" stroke="var(--grid)" stroke-width="1">${rejilla.join('')}</g>
     <g class="coords" fill="var(--muted)" font-family="var(--display)" font-size="13">${coords}</g>
-    <g class="curvas" fill="none" stroke="var(--contour)" stroke-width="2">${curvas.map((d, i) => `<path pathLength="1" style="--i:${i}" d="${d}"/>`).join('')}</g>
-    <text x="396" y="336" class="cota" font-family="var(--display)" font-size="14" fill="var(--contour)">cota 412</text>
-    <g class="canon">
-      <ellipse cx="232" cy="362" rx="44" ry="7" fill="var(--ink)" opacity=".14"/>
-      <path d="M236 344 L196 364 M240 346 L214 368" stroke="${INK}" stroke-width="11" stroke-linecap="round"/>
-      <path d="M236 344 L196 364 M240 346 L214 368" stroke="var(--olive-dark)" stroke-width="6" stroke-linecap="round"/>
-      <g transform="translate(250 290) rotate(-72)">
-        <rect x="-44" y="6" width="28" height="9" rx="3" fill="var(--olive)" ${S} stroke-width="2.4"/>
-        <rect x="-56" y="-7" width="56" height="14" rx="4" fill="var(--olive-dark)" ${S} stroke-width="2.8"/>
-        <rect x="-62" y="-11" width="16" height="22" rx="4" fill="var(--olive)" ${S} stroke-width="2.6"/>
-        <rect x="-6" y="-10" width="12" height="20" rx="3" fill="var(--olive)" ${S} stroke-width="2.6"/>
-        <path d="M-42 -3 H-12" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".3"/>
-      </g>
-      <circle cx="238" cy="342" r="18" fill="#2b2a24" ${S}/><circle cx="238" cy="342" r="12" fill="none" stroke="var(--olive)" stroke-width="2.5"/>
-      <path d="M238 330 V354 M226 342 H250" stroke="var(--olive)" stroke-width="2.5"/><circle cx="238" cy="342" r="4.5" fill="var(--signal)" ${S} stroke-width="2"/>
-      <g class="humo" fill="var(--paper-hi)" stroke="var(--muted)" stroke-width="1"><circle cx="258" cy="276" r="7"/><circle cx="268" cy="266" r="5"/><circle cx="246" cy="270" r="4.5"/></g>
-    </g>
-    <path class="tray" pathLength="1" d="M250 290 Q332 40 412 286" fill="none" stroke="var(--signal)" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 0"/>
-    <path class="tray-sombra" d="M250 290 Q332 40 412 286" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 8" opacity=".5"/>
-    <g class="bandera"><path d="M412 288 V236" ${S}/><path d="M412 238 L446 248 L412 260 Z" fill="var(--alert)" ${S}/></g>
+    <g class="ejes" stroke="var(--contour)" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M40 ${SUELO} H544 M40 ${SUELO} V30"/><path d="M536 ${SUELO - 6} L545 ${SUELO} L536 ${SUELO + 6} M34 39 L40 30 L46 39"/></g>
+    <g fill="var(--contour)" font-family="var(--display)" font-size="16" font-weight="700"><text x="538" y="${SUELO + 24}">x</text><text x="50" y="34">y</text></g>
+    <path d="${TIRO}" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 8"/>
+    <g class="bandera"><path d="M510 ${SUELO} V292" ${S}/><path d="M510 294 L544 304 L510 316 Z" fill="var(--alert)" ${S}/><circle cx="510" cy="338" r="5" fill="var(--signal)" ${S}/></g>
     <g class="formula" font-family="var(--display)" fill="var(--ink)">
-      <rect x="220" y="64" width="210" height="44" rx="10" fill="var(--paper-hi)" ${S} stroke-width="2"/>
-      <text x="325" y="93" text-anchor="middle" font-size="19" font-weight="700">y = x·tan θ − g·x² ⁄ (2v₀²cos²θ)</text>
+      <rect x="150" y="56" width="250" height="44" rx="10" fill="var(--paper-hi)" ${S} stroke-width="2"/>
+      <text x="275" y="85" text-anchor="middle" font-size="19" font-weight="700">y = x·tan θ − g·x² ⁄ (2v₀²cos²θ)</text>
     </g>
-    <g class="pj-g" transform="translate(18 214) scale(1.05)">${PJ.integral('feliz')}</g>
+    <g class="pj-g" transform="translate(2 279) scale(.78)">${PJ.integral('feliz')}</g>
+    <g class="pj-g">${dotacionSVG()}</g>
   </svg>`;
 }
 

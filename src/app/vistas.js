@@ -31,8 +31,8 @@ export function inicio(v) {
   v.innerHTML = `
   <section class="hero">
     <div class="hero-txt">
-      <h1>Ensaya el CIPET hasta que el examen te resulte familiar</h1>
-      <p class="lead">Matemáticas, Física e Inglés para la oposición al Cuerpo de Ingenieros Politécnicos del Ejército de Tierra. Temario ordenado por lo que más cae, tests corregidos al momento y simulacros con la penalización real.</p>
+      <h1>Ensaya el examen de Ingenieros hasta que te resulte familiar</h1>
+      <p class="lead">Matemáticas, Física e Inglés para las oposiciones a los Cuerpos de Ingenieros del Ejército de Tierra, la Armada y el Ejército del Aire y del Espacio. Temario ordenado por lo que más cae, tests corregidos al momento y simulacros con la penalización real.</p>
       <div class="cta"><a class="btn btn-main" href="#/entrenar">Empezar a entrenar</a><a class="btn btn-sec" href="#/oposicion">Cómo es la oposición</a></div>
       ${resp ? `<p class="hero-prog">Llevas <b>${resp}</b> preguntas contestadas${racha() ? ` y <b>${racha()}</b> días seguidos` : ''}. <a href="#/progreso">Ver tu progreso</a></p>` : ''}
     </div>
@@ -107,8 +107,8 @@ export function inicio(v) {
 export function oposicion(v) {
   v.innerHTML = `
   <header class="cab">
-    <h1>La oposición al Cuerpo de Ingenieros Politécnicos</h1>
-    <p class="lead">Ingreso en las escalas de oficiales y técnicas del Cuerpo de Ingenieros Politécnicos del Ejército de Tierra por concurso-oposición. Cada dato indica su fuente y si lo hemos leído en el texto oficial.</p>
+    <h1>La oposición a los Cuerpos de Ingenieros</h1>
+    <p class="lead">Ingreso en las escalas de oficiales y técnicas de los Cuerpos de Ingenieros de Tierra, Armada y Aire por concurso-oposición. Matemáticas, Física, Inglés y las pruebas físicas son comunes; la prueba específica cambia según el cuerpo. Cada dato indica su fuente y si lo hemos leído en el texto oficial.</p>
     <p class="aviso">Esta plataforma es un recurso de estudio independiente: no pertenece al Ministerio de Defensa. Antes de presentarte, comprueba siempre la convocatoria vigente en el BOE.</p>
   </header>
 

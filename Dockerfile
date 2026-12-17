@@ -6,7 +6,8 @@ COPY index.html build.mjs KATEX-LICENSE ./
 COPY public ./public
 COPY src ./src
 COPY tests ./tests
-RUN npm test && npm run build
+COPY tools ./tools
+RUN npm test && SIN_COPIA_LOCAL=1 npm run build
 
 FROM nginx:stable-alpine
 COPY nginx.conf /etc/nginx/nginx.conf

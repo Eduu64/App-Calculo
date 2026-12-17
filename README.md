@@ -1,5 +1,7 @@
 # CIPET Entrenamiento
 
+> **Academia Defensa:** portada con dos cursos (Cuerpos de Ingenieros e ITA Armada). El temario de ITA no está en el repositorio: se importa con `python tools/importar-ita.py ITA-Lectura.html` antes de construir.
+
 Plataforma estática en español para preparar la oposición al Cuerpo de Ingenieros Politécnicos del Ejército de Tierra: Matemáticas, Física e Inglés. Funciona sin servidor de aplicación y guarda el progreso en el navegador.
 
 | Sección | Qué ofrece |
