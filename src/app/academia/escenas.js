@@ -72,8 +72,8 @@ export const escenaPanorama = () => svg('e-panorama', 1200, 520, '#12324f', `
   <circle cx="1040" cy="96" r="40" fill="#f2b33d" opacity=".9"/>
   <path d="M0 330Q240 280 470 326T900 300T1200 318V520H0Z" fill="#1b4a68"/>
   ${mar(388, 1200, 520)}
-  <path d="M520 388H790V520H520Z" fill="#8b929a" ${S}/><path d="M520 404H790" stroke="#fff" stroke-opacity=".25" stroke-width="3" stroke-dasharray="26 18"/>
-  ${gruaPortico(560, 388)}
+  <path d="M420 388H706V520H420Z" fill="#8b929a" ${S}/><path d="M420 404H706" stroke="#fff" stroke-opacity=".25" stroke-width="3" stroke-dasharray="26 18"/>
+  ${gruaPortico(440, 388)}
   ${barco(930, 396, 1.45)}
   ${radarAnimado(939, 242)}
   <path d="M40 440H340M180 476H470M900 462H1150" stroke="#9fd0ea" stroke-opacity=".45" stroke-width="4" stroke-linecap="round"/>`,

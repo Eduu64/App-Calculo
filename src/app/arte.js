@@ -33,8 +33,8 @@ const cabeza = `<circle cx="58" cy="104" r="9" fill="var(--skin)" ${S}/><circle 
 
 const PJ = {
   // La ingeniera Ada: guía de ITA (Arsenales). Casco blanco y acreditación.
-  ada: mood => `${cuerpo('var(--contour)')}
-    <path d="M56 78 Q44 120 56 146 Q66 160 84 148 L116 148 Q134 160 144 146 Q156 120 144 78 Z" fill="#5b3b25" ${S}/>
+  ada: mood => `<path d="M54 78 Q38 124 52 160 Q66 176 92 160 L108 160 Q134 176 148 160 Q162 124 146 78 Z" fill="#5b3b25" ${S}/>
+    ${cuerpo('var(--contour)')}
     ${cabeza}
     <path d="M62 86 Q72 76 96 82 M104 82 Q128 76 138 86" fill="none" stroke="#5b3b25" stroke-width="8" stroke-linecap="round"/>
     <path d="M84 156 L100 196 L116 156" fill="none" stroke="var(--signal)" stroke-width="5"/>
@@ -105,8 +105,11 @@ export function heroe() {
     <g class="coords" fill="var(--muted)" font-family="var(--display)" font-size="13">${coords}</g>
     <g class="ejes" stroke="var(--contour)" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M40 ${SUELO} H544 M40 ${SUELO} V30"/><path d="M536 ${SUELO - 6} L545 ${SUELO} L536 ${SUELO + 6} M34 39 L40 30 L46 39"/></g>
     <g fill="var(--contour)" font-family="var(--display)" font-size="16" font-weight="700"><text x="538" y="${SUELO + 24}">x</text><text x="50" y="34">y</text></g>
-    <g class="curvas" fill="none" stroke="var(--contour)" stroke-width="2">${[[62, 74], [42, 50], [22, 26]].map(([rx, ry], i) => `<path pathLength="1" style="--i:${i}" d="M${476 - rx} ${SUELO} A${rx} ${ry} 0 0 1 ${476 + rx} ${SUELO}"/>`).join('')}</g>
-    <text x="498" y="${SUELO + 22}" text-anchor="middle" class="cota" font-family="var(--display)" font-size="14" fill="var(--contour)">cota 412</text>
+    <g class="montana">
+      <g class="curvas" fill="none" stroke="var(--contour)" stroke-width="2">${[[84, 56], [56, 38], [28, 19]].map(([rx, ry], i) => `<ellipse pathLength="1" style="--i:${i}" cx="466" cy="128" rx="${rx}" ry="${ry}"/>`).join('')}</g>
+      <path d="M466 118 L474 134 H458 Z" fill="var(--contour)"/>
+      <text x="466" y="160" text-anchor="middle" class="cota" font-family="var(--display)" font-size="14" fill="var(--contour)">cota 412</text>
+    </g>
     <path d="${TIRO}" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 8"/>
     <g class="bandera"><path d="M510 ${SUELO} V292" ${S}/><path d="M510 294 L544 304 L510 316 Z" fill="var(--alert)" ${S}/><circle cx="510" cy="338" r="5" fill="var(--signal)" ${S}/></g>
     <g class="pj-g" transform="translate(6 300) scale(.62)">${PJ.integral('feliz')}</g>

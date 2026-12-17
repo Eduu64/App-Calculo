@@ -270,3 +270,9 @@ body.bajado .sitio{padding-block:.35rem;box-shadow:0 6px 20px #0000001f}
   .pasos::before{display:none}
   .pasos li:not(:last-child)::after{content:"";position:absolute;top:1.7rem;left:6.4rem;right:-.9rem;border-top:2px dashed var(--khaki)}
 }
+
+/* Pasos: el icono pegado a su número */
+.pasos svg{left:2.2rem}
+@media(min-width:62rem){.pasos li:not(:last-child)::after{left:5.5rem}}
+.curvas ellipse{stroke-dasharray:1;stroke-dashoffset:0}
+@media(prefers-reduced-motion:no-preference){.curvas ellipse{stroke-dashoffset:1;animation:trazo 1.6s cubic-bezier(.6,.1,.3,1) forwards;animation-delay:calc(var(--i) * 110ms)}}
