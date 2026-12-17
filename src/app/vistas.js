@@ -2,6 +2,8 @@ import {heroe, personaje, ICONO} from './arte.js';
 import {CIFRAS, CONVOCATORIAS, REQUISITOS, FASES, PRUEBAS, NO_VERIFICADO, FUENTES, ESTADO} from './data/oposicion.js';
 import {DATA, TOP, PDF, FRECUENCIA, AREAS, area, debiles, BANCO, encaja, barajar, preparar} from './banco.js';
 import {PLUS, FUENTES_TEMA} from './data/temario-plus.js';
+import {BLOQUES, ORDEN_FICHAS, BOE_PROGRAMA, oficiales} from './data/programa.js';
+import {indiceLateral} from './academia/detalles.js';
 import {ESQUEMAS} from './esquemas.js';
 import {datos, racha, borrar, exportar, importar, registrar} from './store.js';
 import {$, $$, esc, fmt, mates, prioridad, reducido, revelar, carruselHTML, carruseles} from './ui.js';
@@ -169,30 +171,29 @@ export function temario(v, params = {}) {
 
 function temarioIndice(v) {
   const chips = [['all', 'Todo'], ['mat', 'Matemáticas'], ['fis', 'Física'], ['A', 'Prioridad A'], ['B', 'Prioridad B'], ['C', 'Prioridad C']];
-  const items = DATA.T.filter(t => filtroTemario === 'all' || t.a === filtroTemario || t.p === filtroTemario);
-  const destacados = DATA.T.filter(t => t.p === 'A').map(t => `<a class="t-dest t-dest-${t.a}" href="#/temario?t=${t.id}">
-      <span class="t-dest-area">${AREA_N[t.a]}</span>
-      <h3>${esc(t.n)}</h3>
-      <p class="t-dest-frec">${t.f}</p>
-      <p class="t-dest-res">${PLUS[t.id]?.res ?? ''}</p>
-      <span class="t-dest-ir">Abrir el tema</span></a>`);
-  const tarjeta = (t, i) => `<a class="t-card" href="#/temario?t=${t.id}" data-revela style="--d:${i % 6}">
-      <span class="t-num">${i + 1}</span>
-      <span class="t-txt"><span class="t-nom">${esc(t.n)}</span><span class="t-frec">${t.f}</span></span>
-      <span class="t-meta">${prioridad(t.p)}${PLUS[t.id]?.esq ? '<span class="t-tag">Con esquema</span>' : ''}${barraAcierto(aciertoTema(t.id))}</span></a>`;
-  const grupo = a => { const lista = items.filter(t => t.a === a); return lista.length ? `<section class="t-grupo" data-revela><h2>${AREA_N[a]} <small>${lista.length} temas, en orden de estudio</small></h2><div class="t-cards">${lista.map(tarjeta).join('')}</div></section>` : ''; };
+  const ficha = id => DATA.T.find(x => x.id === id);
+  const vale = (o, b) => filtroTemario === 'all' || b.area === filtroTemario || o.fichas.some(id => ficha(id).p === filtroTemario);
+  const fila = o => {
+    const f = ficha(o.fichas[0]);
+    return `<li class="pg-tema" data-revela><a href="#/temario?t=${f.id}"><span class="pg-n">${o.n}</span>
+      <span class="pg-txt"><b>${o.titulo}</b><span>${o.epigrafes}</span></span>
+      <span class="pg-meta">${prioridad(f.p)}${PLUS[f.id]?.esq ? '<span class="t-tag">Con esquema</span>' : ''}${barraAcierto(aciertoTema(f.id))}</span></a></li>`;
+  };
+  const bloques = BLOQUES.map(b => ({...b, lista: b.temas.filter(o => vale(o, b))})).filter(b => b.lista.length);
   v.innerHTML = `
   <header class="cab t-portada" data-revela>
-    <h1>Temario con trucos</h1>
-    <p class="lead">Cada tema tiene teoría explicada, fórmulas de memoria, un método paso a paso, un ejemplo resuelto, trucos, trampas y tres preguntas para comprobar que lo has entendido.</p>
-    <p class="t-orig">Teoría ampliada con el temario de la Academia Guerrero de tu carpeta de Drive «ejercito», redactada con palabras propias.</p>
+    <h1>Temario oficial de Matemáticas y Física</h1>
+    <p class="lead">Los 30 temas del programa, con su número oficial y agrupados por bloques. Cada ficha trae teoría, fórmulas, método, ejemplo resuelto, trucos y preguntas.</p>
+    <p class="t-orig">Programa: <a href="${BOE_PROGRAMA}" rel="noopener noreferrer" target="_blank">anexo III de la Orden DEF/420/2020</a>. Teoría redactada con palabras propias a partir de tus apuntes de la carpeta «ejercito».</p>
     ${HAY_PDF ? '<p><a class="enlace" href="pdfs/00-Indice-y-orden-de-estudio.pdf" download>Descargar el índice y orden de estudio (PDF)</a></p>' : ''}
   </header>
-  ${carruselHTML('car-temario', 'Empieza por aquí: prioridad A', destacados, '<p class="car-sub">Los siete temas que más puntos dan.</p>')}
   <div class="chips t-filtros" role="group" aria-label="Filtrar temas">${chips.map(([k, l]) => `<button type="button" class="chip" aria-pressed="${filtroTemario === k}" data-f="${k}">${l}</button>`).join('')}</div>
-  ${grupo('mat')}${grupo('fis')}`;
+  <div class="tema-grid">
+    <aside class="tema-indice"><p class="ti-tit">Bloques</p><ol>${bloques.map(b => `<li><a href="#/temario" data-ir="pg-${b.id}">${b.titulo}</a></li>`).join('')}</ol></aside>
+    <div class="tema-cuerpo">${bloques.map(b => `<section class="ts pg-bloque pg-${b.area}" id="pg-${b.id}"><h2>${b.titulo} <small>${AREA_N[b.area]}</small></h2><ol class="pg-lista">${b.lista.map(fila).join('')}</ol></section>`).join('')}</div>
+  </div>`;
   $$('[data-f]', v).forEach(b => b.onclick = () => { filtroTemario = b.dataset.f; temarioIndice(v); revelar(v); });
-  carruseles(v);
+  espia?.disconnect(); espia = indiceLateral(v);
   mates(v);
 }
 
@@ -205,10 +206,10 @@ function miniTest(t) {
 }
 
 function temaVista(v, t) {
-  const x = PLUS[t.id] ?? {}, orden = DATA.T, i = orden.indexOf(t), ant = orden[i - 1], sig = orden[i + 1];
+  const x = PLUS[t.id] ?? {}, orden = ORDEN_FICHAS.map(id => DATA.T.find(f => f.id === id)), i = orden.indexOf(t), prog = oficiales(t.id), ant = orden[i - 1], sig = orden[i + 1];
   const ac = aciertoTema(t.id), esq = x.esq && ESQUEMAS[x.esq];
   const secciones = [
-    ['s-esencial', 'Lo esencial'], x.sec && ['s-teoria', 'Teoría'], esq && ['s-esquema', 'Esquema'], ['s-formulas', 'Fórmulas'],
+    ['s-programa', 'Qué pide el programa'], ['s-esencial', 'Lo esencial'], x.sec && ['s-teoria', 'Teoría'], esq && ['s-esquema', 'Esquema'], ['s-formulas', 'Fórmulas'],
     x.met && ['s-metodo', 'Método'], x.ej && ['s-ejemplo', 'Ejemplo resuelto'], ['s-trucos', 'Trucos y trampas'], ['s-test', 'Ponte a prueba']
   ].filter(Boolean);
   const nav = (o, rot) => o ? `<a class="t-paso t-paso-${rot}" href="#/temario?t=${o.id}"><span class="t-paso-l">${rot === 'ant' ? 'Tema anterior' : 'Tema siguiente'}</span><span class="t-paso-n">${esc(o.n)}</span></a>` : '<span></span>';
@@ -216,7 +217,7 @@ function temaVista(v, t) {
   <nav class="migas" aria-label="Estás en"><a href="#/temario">Temario</a><span aria-hidden="true">/</span><span>${AREA_N[t.a]}</span></nav>
   <header class="tema-cab tema-cab-${t.a}">
     <div class="tema-cab-txt">
-      <p class="tema-chapa">${prioridad(t.p)}<span class="t-tag">${AREA_N[t.a]}</span><span class="t-tag">Tema ${i + 1} de ${orden.length}</span></p>
+      <p class="tema-chapa">${prioridad(t.p)}<span class="t-tag">${AREA_N[t.a]}</span><span class="t-tag">${prog.length > 1 ? 'Temas oficiales' : 'Tema oficial'} ${prog.map(o => o.n).join(' y ')}</span></p>
       <h1>${esc(t.n)}</h1>
       ${x.res ? `<p class="lead">${x.res}</p>` : ''}
       <p class="tema-frec"><b>Cuánto cae:</b> ${t.f}</p>
@@ -227,6 +228,7 @@ function temaVista(v, t) {
   <div class="tema-grid">
     <aside class="tema-indice"><p class="ti-tit">En este tema</p><ol>${secciones.map(([id, l]) => `<li><a href="#/temario?t=${t.id}" data-ir="${id}">${l}</a></li>`).join('')}</ol></aside>
     <article class="tema-cuerpo">
+      <section id="s-programa" class="ts" data-revela><h2>Qué pide el programa</h2><ul class="t-ideas">${prog.map(o => `<li><b>Tema ${o.n}. ${o.titulo}.</b> ${o.epigrafes}</li>`).join('')}</ul></section>
       <section id="s-esencial" class="ts" data-revela><h2>Lo esencial</h2><ul class="t-ideas">${t.ideas.map(y => `<li>${y}</li>`).join('')}</ul></section>
       ${x.sec ? `<section id="s-teoria" class="ts" data-revela><h2>Teoría</h2>${x.sec.map(s => `<div class="t-sec"><h3>${s.t}</h3><p>${s.p}</p>${s.f ? `<div class="t-sec-f">${s.f.map(f => `<div>$$${f}$$</div>`).join('')}</div>` : ''}</div>`).join('')}</section>` : ''}
       ${esq ? `<section id="s-esquema" class="ts" data-revela><h2>Esquema</h2><figure class="t-esq">${esq()}</figure></section>` : ''}
@@ -246,15 +248,7 @@ function temaVista(v, t) {
   </div>
   <nav class="t-pasos" aria-label="Otros temas">${nav(ant, 'ant')}${nav(sig, 'sig')}</nav>`;
 
-  // Índice: desplaza sin cambiar la ruta y marca la sección visible.
-  const enlaces = $$('[data-ir]', v);
-  enlaces.forEach(a => a.onclick = e => { e.preventDefault(); $('#' + a.dataset.ir, v)?.scrollIntoView({behavior: reducido() ? 'auto' : 'smooth', block: 'start'}); });
-  if ('IntersectionObserver' in window) {
-    espia = new IntersectionObserver(es => es.forEach(e => {
-      if (e.isIntersecting) enlaces.forEach(a => a.toggleAttribute('aria-current', a.dataset.ir === e.target.id));
-    }), {rootMargin: '-25% 0px -65% 0px'});
-    $$('.ts', v).forEach(s => espia.observe(s));
-  }
+  espia = indiceLateral(v);
 
   // Ejemplo resuelto paso a paso.
   const ej = $('.t-ej', v);

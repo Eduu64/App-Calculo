@@ -492,8 +492,7 @@ main{width:min(100% - 2rem,78rem);margin:0 auto;padding:clamp(1.5rem,4vw,3rem) 0
 .acciones{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center}
 
 /* Pie */
-.pie{border-top:1px solid var(--line);padding:2rem max(1rem,calc((100vw - 78rem)/2)) 3rem;color:var(--muted);font-size:.92rem}
-.pie p{max-width:80ch}
+
 
 /* Transiciones de vista */
 @media(prefers-reduced-motion:no-preference){

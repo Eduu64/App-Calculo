@@ -4,8 +4,11 @@ import {personaje} from '../arte.js';
 import {$, $$, esc, fmt, reducido, reloj} from '../ui.js';
 import {generar, GENERADORES} from './ita-gen.js';
 import {escenaPanorama} from './escenas.js';
-import {rutaHTML, ruta, notaHTML, nota} from './guia.js';
+import {rutaHTML, ruta} from './guia.js';
 import {sonar, contadores} from './fx.js';
+import {indiceLateral} from './detalles.js';
+
+let espia;
 
 export const TEMAS = ITA.temas, PREG = ITA.preguntas;
 const porId = new Map(PREG.map(q => [q.id, q]));
@@ -40,7 +43,6 @@ export const PASOS = [
   {t: 'Supuestos', d: 'Cinco supuestos teórico-prácticos en 90 minutos. Máximo 45 puntos, 9 por supuesto. Hay que llegar a 22,5.'},
   {t: 'Inglés', d: '50 preguntas en 60 minutos, de 0 a 5 puntos, y no elimina. Con un B2 o superior de los últimos cinco años puedes acreditarlo en vez de examinarte: B2 suma 2,5, C1 3,75 y C2 5.'}
 ];
-const NOTA = {total: 70, resta: 1 / 4, max: 35, corte: 17.5, texto: 'Primer ejercicio: cada fallo resta un cuarto del valor de una pregunta. Se supera con 17,5 sobre 35.'};
 
 const barras = temas => `<ol class="cae">${temas.map(t => `<li><a href="#/ita-temario?t=${t.n}">${esc(t.titulo)}</a><i style="width:${(POR_TEMA[t.n]?.length || 0) / MAX * 100}%"></i><b>${POR_TEMA[t.n]?.length || 0}</b></li>`).join('')}</ol>`;
 
@@ -55,10 +57,8 @@ export function itaInicio(v) {
     <div class="mar-pj">${personaje('ada', 'feliz')}</div></section>
   <section class="numeros" aria-label="Contenido del curso"><p><b data-cuenta="${TEMAS.length}">${TEMAS.length}</b> temas con teoría y chuleta</p><p><b data-cuenta="${PREG.length}">${PREG.length}</b> preguntas reales</p><p><b data-cuenta="${EXAMENES}">${EXAMENES}</b> exámenes, de 2019 a 2025</p></section>
   ${rutaHTML({guia: 'ada', quien: 'La ingeniera Ada', pasos: PASOS, fuente: 'Resolución BOE-A-2025-24968. Comprueba siempre la convocatoria vigente.'})}
-  <section class="bloque"><h2>Lo que más cae</h2><p class="lead">Preguntas por tema en los ${EXAMENES} exámenes. Pulsa un tema para estudiarlo.</p>${barras(top)}</section>
-  ${notaHTML(NOTA)}`;
+  <section class="bloque"><h2>Lo que más cae</h2><p class="lead">Preguntas por tema en los ${EXAMENES} exámenes. Pulsa un tema para estudiarlo.</p>${barras(top)}</section>`;
   ruta(v, PASOS);
-  nota(v, NOTA);
   sonar($('.mar', v));
   contadores(v);
 }
@@ -93,8 +93,15 @@ function tema(v, n, parte) {
       <a class="chip" href="#/ita-entrenar?f=${t.n}">Test (${qs.length})</a>
       <button type="button" class="chip" data-imprimir>Imprimir</button>
       <button type="button" class="chip" data-hecho aria-pressed="${hecho}">${hecho ? 'Estudiado' : 'Marcar como estudiado'}</button></div></header>
-    <article class="apunte">${parte === 'chuleta' ? t.chuleta : t.teoria}</article>
+    <div class="tema-grid"><aside class="tema-indice"><p class="ti-tit">En este tema</p><ol></ol></aside>
+      <div class="tema-cuerpo"><article class="apunte">${parte === 'chuleta' ? t.chuleta : t.teoria}</article></div></div>
     <div class="pasar">${paso(TEMAS[i - 1], 'Anterior')}${paso(TEMAS[i + 1], 'Siguiente')}</div>`;
+  // La barra lateral sale de los apartados del propio tema.
+  const titulos = $$('.apunte h3', v);
+  titulos.forEach((h, j) => { h.id = `ap-${j}`; h.classList.add('ts'); });
+  if (titulos.length > 1) $('.tema-indice ol', v).innerHTML = titulos.map(h => `<li><a href="#/ita-temario?t=${t.n}" data-ir="${h.id}">${esc(h.textContent)}</a></li>`).join('');
+  else { $('.tema-indice', v).remove(); $('.tema-grid', v).classList.add('sin-indice'); }
+  espia?.disconnect(); espia = indiceLateral(v);
   $('[data-hecho]', v).onclick = () => {
     const d = datosIta(); d.hechos = hecho ? d.hechos.filter(x => x !== t.n) : [...d.hechos, t.n]; guardar(); tema(v, t.n, parte);
   };
