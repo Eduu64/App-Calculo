@@ -107,11 +107,10 @@ export function heroe() {
     <g fill="var(--contour)" font-family="var(--display)" font-size="16" font-weight="700"><text x="538" y="${SUELO + 24}">x</text><text x="50" y="34">y</text></g>
     <g class="montana">
       <g class="curvas" fill="none" stroke="var(--contour)" stroke-width="2">${[[84, 56], [56, 38], [28, 19]].map(([rx, ry], i) => `<ellipse pathLength="1" style="--i:${i}" cx="466" cy="128" rx="${rx}" ry="${ry}"/>`).join('')}</g>
-      <path d="M466 118 L474 134 H458 Z" fill="var(--contour)"/>
-      <text x="466" y="160" text-anchor="middle" class="cota" font-family="var(--display)" font-size="14" fill="var(--contour)">cota 412</text>
+      <text x="466" y="176" text-anchor="middle" class="cota" font-family="var(--display)" font-size="14" fill="var(--contour)">cota 412</text>
     </g>
     <path d="${TIRO}" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 8"/>
-    <g class="bandera"><path d="M510 ${SUELO} V292" ${S}/><path d="M510 294 L544 304 L510 316 Z" fill="var(--alert)" ${S}/><circle cx="510" cy="338" r="5" fill="var(--signal)" ${S}/></g>
+    <g class="bandera"><path d="M466 128 V78" ${S}/><path d="M466 80 L500 90 L466 102 Z" fill="var(--alert)" ${S}/><circle cx="466" cy="128" r="5" fill="var(--signal)" ${S}/></g>
     <g class="pj-g" transform="translate(6 300) scale(.62)">${PJ.integral('feliz')}</g>
     <g class="pj-g">${dotacionSVG()}</g>
   </svg>`;

@@ -27,7 +27,7 @@ const OIDOS = `<g class="b-oidos">${brazo('M-11 -40 L-24 -44 L-14 -58')}${brazo(
 const bocadillo = (clase, texto, x) => `<g class="${clase}" transform="translate(${x} 0)"><path d="M-34 -122 h68 a8 8 0 0 1 8 8 v12 a8 8 0 0 1 -8 8 h-28 l-7 9 -1 -9 h-32 a8 8 0 0 1 -8 -8 v-12 a8 8 0 0 1 8 -8 z" fill="var(--paper-hi)" ${S} stroke-width="1.8"/><text y="-103" text-anchor="middle" font-family="var(--display)" font-weight="800" font-size="15" fill="${INK}">${texto}</text></g>`;
 
 export const SUELO = 398;
-export const TIRO = 'M309 262 Q403 86 510 338';
+export const TIRO = 'M309 262 Q388 14 466 128';
 
 export function dotacionSVG() {
   return `<g class="pieza">
@@ -49,7 +49,7 @@ export function dotacionSVG() {
   <g transform="translate(336 ${SUELO})">${bocadillo('dice-oidos', '¡Oídos!', 6)}</g>
   <g class="proyectil"><ellipse rx="9" ry="6" fill="var(--signal)" ${S}/></g>
   <g class="nube" fill="var(--paper-hi)" stroke="var(--muted)" stroke-width="1.5">${[[0, 0, 12], [16, -12, 9], [-10, -16, 8], [8, -30, 10], [26, -26, 7]].map(([x, y, r]) => `<circle cx="${309 + x}" cy="${262 + y}" r="${r}"/>`).join('')}</g>
-  <g class="impacto" fill="none" stroke="var(--alert)" stroke-width="3.5"><circle cx="510" cy="338" r="10"/><circle cx="510" cy="338" r="10"/></g>`;
+  <g class="impacto" fill="none" stroke="var(--alert)" stroke-width="3.5"><circle cx="466" cy="128" r="10"/><circle cx="466" cy="128" r="10"/></g>`;
 }
 
 const PERIODO = 7000;
