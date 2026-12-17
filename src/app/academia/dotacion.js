@@ -46,9 +46,8 @@ export function dotacionSVG() {
   <path class="estela" pathLength="1" d="${TIRO}" fill="none" stroke="var(--signal)" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 1"/>
   <g class="cargador" transform="translate(196 ${SUELO})">${artillero('fig', `<g class="b-lleva">${brazo('M-9 -40 L4 -30 L18 -38')}${brazo('M9 -40 L18 -31 L24 -40')}${mano(19, -39)}${mano(25, -41)}</g><g class="b-reposo">${brazo('M-11 -40 L-17 -22')}${brazo('M11 -40 L17 -22')}${mano(-17, -20)}${mano(17, -20)}</g>${OIDOS}`)}</g>
   <g class="tirador" transform="translate(336 ${SUELO})">${artillero('fig', `<g class="b-cuerda">${brazo('M-11 -40 L-27 -34')}${mano(-28, -34)}${brazo('M11 -40 L22 -28')}${mano(23, -27)}</g>${OIDOS}`)}<path class="cuerda" d="M-28 -34 Q-52 -30 -76 -40" fill="none" stroke="${INK}" stroke-width="1.8"/></g>
-  <g class="jefe" transform="translate(430 ${SUELO})">${artillero('fig', `<g class="b-reposo">${brazo('M-11 -40 L-17 -22')}${brazo('M11 -40 L17 -22')}${mano(-17, -20)}${mano(17, -20)}</g><g class="b-orden">${brazo('M-11 -40 L-17 -22')}${mano(-17, -20)}${brazo('M11 -40 L26 -56 L27 -78')}${mano(27, -80)}</g>${OIDOS}`)}${bocadillo('dice-oidos', '¡Oídos!', 6)}${bocadillo('dice-fuego', '¡Fuego!', 6)}</g>
+  <g class="jefe" transform="translate(430 ${SUELO})">${artillero('fig', `<g class="b-reposo">${brazo('M-11 -40 L-17 -22')}${brazo('M11 -40 L17 -22')}${mano(-17, -20)}${mano(17, -20)}</g><g class="b-orden">${brazo('M-11 -40 L-17 -22')}${mano(-17, -20)}${brazo('M11 -40 L26 -56 L27 -78')}${mano(27, -80)}</g>${OIDOS}`)}${bocadillo('dice-oidos', '¡Oídos!', 6)}</g>
   <g class="proyectil"><ellipse rx="9" ry="6" fill="var(--signal)" ${S}/></g>
-  <g class="fogonazo" transform="translate(309 262)"><path d="M0 -34 L9 -12 L32 -20 L18 0 L34 16 L10 12 L4 34 L-6 12 L-28 22 L-16 2 L-32 -14 L-9 -10 Z" fill="var(--signal)" ${S}/><circle r="10" fill="#fff6d8"/></g>
   <g class="nube" fill="var(--paper-hi)" stroke="var(--muted)" stroke-width="1.5">${[[0, 0, 12], [16, -12, 9], [-10, -16, 8], [8, -30, 10], [26, -26, 7]].map(([x, y, r]) => `<circle cx="${309 + x}" cy="${262 + y}" r="${r}"/>`).join('')}</g>
   <g class="impacto" fill="none" stroke="var(--alert)" stroke-width="3.5"><circle cx="510" cy="338" r="10"/><circle cx="510" cy="338" r="10"/></g>`;
 }
@@ -77,7 +76,6 @@ function pose(svg, el, k) {
   for (const g of svg.querySelectorAll('.b-oidos')) ver(g, oidos);
   ver(el.cuerda, !oidos);
   ver(el.diceOidos, k >= .48 && k < .58);
-  ver(el.diceFuego, k >= .60 && k < .72);
   // Proyectil: en las manos, dentro del tubo, en el aire.
   const vuelo = tramo(k, .66, .84);
   let bala = null;
@@ -91,9 +89,7 @@ function pose(svg, el, k) {
   if (bala) el.proyectil.setAttribute('transform', `translate(${bala[0]} ${bala[1]}) rotate(${bala[2]})`);
   el.estela.style.strokeDashoffset = 1 - vuelo;
   el.estela.style.opacity = k < .66 ? 0 : 1 - tramo(k, .88, .98);
-  // Disparo: fogonazo, retroceso, humo e impacto.
-  const tiro = k >= .66 && k < .70;
-  ver(el.fogonazo, tiro);
+  // Disparo: retroceso, humo e impacto.
   const atras = k >= .66 && k < .80 ? 16 * (1 - tramo(k, .66, .80)) : 0;
   el.tubo.setAttribute('transform', `translate(${-atras} 0)`);
   const h = tramo(k, .66, .92);
@@ -109,8 +105,8 @@ export function dotacion(v) {
   if (!svg || svg.dataset.viva) return;
   svg.dataset.viva = 1;
   const $ = s => svg.querySelector(s);
-  const el = {cargador: $('.cargador'), tirador: $('.tirador'), jefe: $('.jefe'), cuerda: $('.cuerda'), diceOidos: $('.dice-oidos'), diceFuego: $('.dice-fuego'),
-    proyectil: $('.proyectil'), estela: $('.estela'), fogonazo: $('.fogonazo'), tubo: $('.tubo'), humo: $('.nube'), impacto: $('.impacto')};
+  const el = {cargador: $('.cargador'), tirador: $('.tirador'), jefe: $('.jefe'), cuerda: $('.cuerda'), diceOidos: $('.dice-oidos'),
+    proyectil: $('.proyectil'), estela: $('.estela'), tubo: $('.tubo'), humo: $('.nube'), impacto: $('.impacto')};
   el.largo = el.estela.getTotalLength();
   if (reducido()) { pose(svg, el, .2); el.estela.style.opacity = 1; el.estela.style.strokeDashoffset = 0; return; }
   let visible = false, id = 0;

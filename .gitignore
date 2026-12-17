@@ -10,3 +10,5 @@ dist/
 src/app/data/ita.json
 node_modules/
 dist/
+
+public/fotos/ingenieros.webp

@@ -23,12 +23,13 @@ function cara(mood = 'feliz', gafas = false) {
 }
 
 function cuerpo(color = 'var(--olive)') {
-  return `<path d="M52 222 Q52 158 100 152 Q148 158 148 222 Z" fill="${color}" ${S}/>
-  <path d="M84 154 L100 176 L116 154" fill="var(--khaki)" ${S}/>
-  <path d="M100 176 L100 222" ${S}/><circle cx="100" cy="190" r="2.5" fill="${INK}"/><circle cx="100" cy="206" r="2.5" fill="${INK}"/>
-  <rect x="64" y="186" width="20" height="14" rx="2" fill="none" ${S}/><rect x="116" y="186" width="20" height="14" rx="2" fill="none" ${S}/>`;
+  return `<path d="M52 230 Q52 152 100 146 Q148 152 148 230 Z" fill="${color}" ${S}/>
+  <path d="M89 130 H111 V152 Q100 158 89 152 Z" fill="var(--skin)" ${S}/>
+  <path d="M82 149 Q91 156 100 168 Q109 156 118 149 L112 147 Q100 154 88 147 Z" fill="var(--khaki)" ${S}/>
+  <path d="M100 168 L100 230" ${S}/><circle cx="100" cy="184" r="2.5" fill="${INK}"/><circle cx="100" cy="200" r="2.5" fill="${INK}"/>
+  <rect x="64" y="182" width="20" height="14" rx="2" fill="none" ${S}/><rect x="116" y="182" width="20" height="14" rx="2" fill="none" ${S}/>`;
 }
-const cabeza = `<circle cx="58" cy="104" r="9" fill="var(--skin)" ${S}/><circle cx="142" cy="104" r="9" fill="var(--skin)" ${S}/><circle cx="100" cy="100" r="42" fill="var(--skin)" ${S}/>`;
+const cabeza = `<circle cx="58" cy="104" r="9" fill="var(--skin)" ${S}/><circle cx="142" cy="104" r="9" fill="var(--skin)" ${S}/><circle cx="100" cy="98" r="40" fill="var(--skin)" ${S}/>`;
 
 const PJ = {
   // La ingeniera Ada: guía de ITA (Arsenales). Casco blanco y acreditación.
@@ -51,7 +52,7 @@ const PJ = {
     ${mood === 'firme' ? `<path d="M56 84 L98 96 M144 84 L102 96" ${S} stroke-width="5"/>` : ''}
     <circle cx="81" cy="102" r="9" fill="${INK}"/><circle cx="119" cy="102" r="9" fill="${INK}"/><circle cx="84" cy="99" r="3" fill="#fff"/><circle cx="122" cy="99" r="3" fill="#fff"/>
     <path d="M91 118 L100 136 L109 118 Q100 113 91 118 Z" fill="var(--signal)" ${S}/>
-    <path d="M100 22 L162 44 L100 66 L38 44 Z" fill="#19314b" ${S}/><path d="M162 44 v30" ${S}/><circle cx="162" cy="78" r="6" fill="var(--signal)" ${S}/>
+    <path d="M72 52 V66 Q100 78 128 66 V52 Z" fill="#19314b" ${S}/><path d="M100 28 L152 46 L100 64 L48 46 Z" fill="#19314b" ${S}/><path d="M100 46 L146 48 V70" fill="none" stroke="var(--signal)" stroke-width="3" stroke-linecap="round"/><circle cx="146" cy="73" r="5" fill="var(--signal)" ${S}/>
     <path d="M84 214 l-6 10 M84 214 v10 M84 214 l6 10 M116 214 l-6 10 M116 214 v10 M116 214 l6 10" ${S}/>`,
   // La teniente Integral: Matemáticas. Boina, gafas y unos prismáticos colgados al cuello.
   integral: mood => `${cuerpo()}${cabeza}
@@ -104,13 +105,11 @@ export function heroe() {
     <g class="coords" fill="var(--muted)" font-family="var(--display)" font-size="13">${coords}</g>
     <g class="ejes" stroke="var(--contour)" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M40 ${SUELO} H544 M40 ${SUELO} V30"/><path d="M536 ${SUELO - 6} L545 ${SUELO} L536 ${SUELO + 6} M34 39 L40 30 L46 39"/></g>
     <g fill="var(--contour)" font-family="var(--display)" font-size="16" font-weight="700"><text x="538" y="${SUELO + 24}">x</text><text x="50" y="34">y</text></g>
+    <g class="curvas" fill="none" stroke="var(--contour)" stroke-width="2">${[[62, 74], [42, 50], [22, 26]].map(([rx, ry], i) => `<path pathLength="1" style="--i:${i}" d="M${476 - rx} ${SUELO} A${rx} ${ry} 0 0 1 ${476 + rx} ${SUELO}"/>`).join('')}</g>
+    <text x="498" y="${SUELO + 22}" text-anchor="middle" class="cota" font-family="var(--display)" font-size="14" fill="var(--contour)">cota 412</text>
     <path d="${TIRO}" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 8"/>
     <g class="bandera"><path d="M510 ${SUELO} V292" ${S}/><path d="M510 294 L544 304 L510 316 Z" fill="var(--alert)" ${S}/><circle cx="510" cy="338" r="5" fill="var(--signal)" ${S}/></g>
-    <g class="formula" font-family="var(--display)" fill="var(--ink)">
-      <rect x="150" y="56" width="250" height="44" rx="10" fill="var(--paper-hi)" ${S} stroke-width="2"/>
-      <text x="275" y="85" text-anchor="middle" font-size="19" font-weight="700">y = x·tan θ − g·x² ⁄ (2v₀²cos²θ)</text>
-    </g>
-    <g class="pj-g" transform="translate(2 279) scale(.78)">${PJ.integral('feliz')}</g>
+    <g class="pj-g" transform="translate(6 300) scale(.62)">${PJ.integral('feliz')}</g>
     <g class="pj-g">${dotacionSVG()}</g>
   </svg>`;
 }

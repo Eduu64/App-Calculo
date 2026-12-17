@@ -55,14 +55,26 @@ export const escenaArsenal = () => svg('e-ita', 600, 480, '#d3e0ea', `
   ${figura(248, 300, '#f7f9f4', '#2f6f86')}</g><path d="M0 390H600V480H0Z" fill="#14324f"/>`,
   'Ilustración: un buque en el arsenal, una grúa, un armario de servidores y una ingeniera');
 
-// Cabecera de ITA: panorámica, con el texto a la izquierda.
+// Cabecera de ITA: el buque amarrado junto a una grúa pórtico, con el radar girando en su mástil.
+// El radar del mástil está en (939 242): de ahí salen el haz y los anillos.
+const gruaPortico = (x, y) => `<g transform="translate(${x} ${y})">
+  <path d="M0 0H230" ${S} stroke-width="7"/>
+  <path d="M14 0L34 -176M196 0L176 -176" fill="none" ${S} stroke-width="6"/>
+  <path d="M20 -34H190M25 -78H185M30 -122H180M14 0L190 -78M196 0L20 -78M20 -78L180 -122M190 -78L30 -122" fill="none" ${S} stroke-width="3"/>
+  <rect x="-34" y="-196" width="360" height="20" rx="3" fill="#f2b33d" ${S}/>
+  <path d="M-34 -196L-4 -224H300L326 -196M40 -224V-196M260 -224V-196" fill="none" ${S} stroke-width="3"/>
+  <rect x="40" y="-246" width="52" height="30" rx="4" fill="#dfe7ee" ${S}/><rect x="50" y="-238" width="14" height="12" fill="#2f6f86"/>
+  <g class="carro"><rect x="244" y="-186" width="34" height="12" rx="3" fill="#c2412d" ${S}/><path d="M261 -174V-92" ${S} stroke-width="2.5"/>
+  <path d="M261 -92V-84" ${S} stroke-width="5"/><rect x="238" y="-84" width="46" height="30" rx="2" fill="#c2412d" ${S}/><path d="M250 -84V-54M261 -84V-54M272 -84V-54" ${S} stroke-width="2"/></g></g>`;
+const radarAnimado = (x, y) => `<g class="radar-giro" style="transform-origin:${x}px ${y}px"><path d="M${x} ${y} L${x - 430} ${y - 70} L${x - 430} ${y + 30} Z" fill="#74c8e8" fill-opacity=".16"/></g>
+  <g fill="none" stroke="#74c8e8" stroke-width="2.5">${[0, 1, 2].map(i => `<circle class="radar-anillo" style="--i:${i};transform-origin:${x}px ${y}px" cx="${x}" cy="${y}" r="22"/>`).join('')}</g>`;
 export const escenaPanorama = () => svg('e-panorama', 1200, 520, '#12324f', `
   <circle cx="1040" cy="96" r="40" fill="#f2b33d" opacity=".9"/>
   <path d="M0 330Q240 280 470 326T900 300T1200 318V520H0Z" fill="#1b4a68"/>
-  ${grua(720, 392)}
   ${mar(388, 1200, 520)}
+  <path d="M520 388H790V520H520Z" fill="#8b929a" ${S}/><path d="M520 404H790" stroke="#fff" stroke-opacity=".25" stroke-width="3" stroke-dasharray="26 18"/>
+  ${gruaPortico(560, 388)}
   ${barco(930, 396, 1.45)}
-  <path d="M600 388H760V520H600Z" fill="#8b929a" ${S}/>
-  ${figura(634, 388, '#f7f9f4', '#2f6f86')}${figura(684, 388, '#f2b33d', '#19314b')}
+  ${radarAnimado(939, 242)}
   <path d="M40 440H340M180 476H470M900 462H1150" stroke="#9fd0ea" stroke-opacity=".45" stroke-width="4" stroke-linecap="round"/>`,
-  'Ilustración: el arsenal al atardecer, con un buque, una grúa y dos ingenieros');
+  'Ilustración: un buque en el arsenal con el radar girando y una grúa pórtico en el muelle');

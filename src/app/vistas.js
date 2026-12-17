@@ -87,15 +87,6 @@ export function inicio(v) {
       <p class="tc-txt">${t.tr[0]}</p>
       <a class="enlace" href="#/temario?t=${t.id}">Ver el tema completo</a></article>`), '<p class="car-sub">Uno por tema, sacados del temario. Desliza o usa las flechas.</p>')}
 
-  <section class="bloque estrategia">
-    <div class="est-txt">
-      <h2>¿Contestar o dejar en blanco?</h2>
-      <p>En Matemáticas y Física cada fallo resta un tercio. Contestar al azar entre cuatro opciones vale de media $\\tfrac14-\\tfrac34\\cdot\\tfrac13=0$: no ganas nada.</p>
-      <p>Si descartas una opción, la cuenta cambia: $\\tfrac13-\\tfrac23\\cdot\\tfrac13=+\\tfrac19$ por pregunta. Si descartas dos, $+\\tfrac13$. <b>En cuanto puedas tachar una opción, contesta.</b></p>
-      <p>En Inglés los errores no restan: no dejes ninguna en blanco.</p>
-    </div>
-    ${personaje('newton', 'sorpresa')}
-  </section>
 
   <section class="bloque final">
     <h2>Empieza por lo que más puntúa</h2>

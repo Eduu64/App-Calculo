@@ -254,3 +254,19 @@ body.bajado .sitio{padding-block:.35rem;box-shadow:0 6px 20px #0000001f}
 .puerta img.escena{height:74%;object-position:45% 50%}
 .puerta.p-ita{background:#07111e}
 @media(max-width:40rem){.diana text{font-size:52px;text-anchor:end;transform:translateX(70px)}}
+
+/* Lista «Lo que más cae»: solo texto */
+.cae li span{overflow-wrap:anywhere}
+/* Radar del buque */
+.radar-giro{animation:radar-giro 6s linear infinite}
+.radar-anillo{animation:radar-anillo 4.2s ease-out infinite;animation-delay:calc(var(--i)*1.4s);opacity:0}
+@keyframes radar-giro{to{transform:rotate(360deg)}}
+@keyframes radar-anillo{from{transform:scale(1);opacity:.5}to{transform:scale(12);opacity:0}}
+.carro{animation:carro 9s ease-in-out infinite alternate}
+@keyframes carro{to{transform:translateX(-90px)}}
+@media(prefers-reduced-motion:reduce){.radar-giro,.radar-anillo,.carro{animation:none}.radar-anillo{opacity:.3}}
+/* Cómo se entrena: cada paso lleva su propio conector, sin cruzar números ni iconos */
+@media(min-width:62rem){
+  .pasos::before{display:none}
+  .pasos li:not(:last-child)::after{content:"";position:absolute;top:1.7rem;left:6.4rem;right:-.9rem;border-top:2px dashed var(--khaki)}
+}

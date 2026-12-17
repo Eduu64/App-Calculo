@@ -36,7 +36,7 @@ export function portada(v, seccion) {
       <div class="ap-txt"><h1>Prepara tu plaza en Defensa a tu ritmo</h1>
         <p>Temario, exámenes reales y ejercicios sin límite para estudiar por tu cuenta. Elige tu oposición.</p></div>
       <div class="puertas">
-        ${[['ingenieros', escenaIngenieros(), 'Ingenieros', 'Cuerpos de Ingenieros de Tierra, Armada y Aire', 'Matemáticas, Física e Inglés'],
+        ${[['ingenieros', '<img class="escena" src="fotos/ingenieros.webp" alt="Antenas y radar sobre un monte" width="1270" height="950" fetchpriority="high" data-respaldo>', 'Ingenieros', 'Cuerpos de Ingenieros de Tierra, Armada y Aire', 'Matemáticas, Física e Inglés'],
            ['ita', '<img class="escena" src="fotos/l61.jpg" alt="El buque Juan Carlos I navegando" width="1920" height="1280" fetchpriority="high">', 'ITA Armada', 'Ingenieros Técnicos de Arsenales', 'Informática, supuestos e Inglés']].map(([k, imagen, n, cuerpo, que]) => `
         <a class="puerta p-${k}" href="#/${k}">${imagen}
           <span class="p-txt"><span class="p-nombre">${n}</span><span>${cuerpo}</span><span class="p-que">${que}</span><span class="btn btn-main">Estudiar ${n}</span></span></a>`).join('')}
@@ -71,6 +71,8 @@ export function portada(v, seccion) {
 
     <section class="bloque cierre"><div>${personaje('teo', 'firme')}</div><div><h2>Hoy también se estudia</h2><p>Veinte preguntas al día valen más que un atracón el último mes.</p><div class="cta"><a class="btn btn-main" href="#/entrenar">Entrenar Ingenieros</a><a class="btn btn-claro" href="#/ita-entrenar">Entrenar ITA</a></div></div></section>`;
     reto(v);
+    // Si la foto no está (no va en el repositorio), vuelve la ilustración propia.
+    $('[data-respaldo]', v)?.addEventListener('error', e => e.target.replaceWith(Object.assign(document.createElement('div'), {innerHTML: escenaIngenieros()}).firstElementChild), {once: true});
     chispas($('.apertura', v));
     contadores(v);
     parallax($('.apertura', v));

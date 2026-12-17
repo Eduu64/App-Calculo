@@ -5,7 +5,7 @@ import {$, $$, esc, fmt, reducido, reloj} from '../ui.js';
 import {generar, GENERADORES} from './ita-gen.js';
 import {escenaPanorama} from './escenas.js';
 import {rutaHTML, ruta} from './guia.js';
-import {sonar, contadores} from './fx.js';
+import {contadores} from './fx.js';
 import {indiceLateral} from './detalles.js';
 
 let espia;
@@ -44,7 +44,7 @@ export const PASOS = [
   {t: 'Inglés', d: '50 preguntas en 60 minutos, de 0 a 5 puntos, y no elimina. Con un B2 o superior de los últimos cinco años puedes acreditarlo en vez de examinarte: B2 suma 2,5, C1 3,75 y C2 5.'}
 ];
 
-const barras = temas => `<ol class="cae">${temas.map(t => `<li><a href="#/ita-temario?t=${t.n}">${esc(t.titulo)}</a><i style="width:${(POR_TEMA[t.n]?.length || 0) / MAX * 100}%"></i><b>${POR_TEMA[t.n]?.length || 0}</b></li>`).join('')}</ol>`;
+const barras = temas => `<ol class="cae">${temas.map(t => `<li><span>${esc(t.titulo)}</span><i style="width:${(POR_TEMA[t.n]?.length || 0) / MAX * 100}%"></i><b>${POR_TEMA[t.n]?.length || 0}</b></li>`).join('')}</ol>`;
 
 export function itaInicio(v) {
   if (v.dataset.listo) return;
@@ -57,9 +57,8 @@ export function itaInicio(v) {
     <div class="mar-pj">${personaje('ada', 'feliz')}</div></section>
   <section class="numeros" aria-label="Contenido del curso"><p><b data-cuenta="${TEMAS.length}">${TEMAS.length}</b> temas con teoría y chuleta</p><p><b data-cuenta="${PREG.length}">${PREG.length}</b> preguntas reales</p><p><b data-cuenta="${EXAMENES}">${EXAMENES}</b> exámenes, de 2019 a 2025</p></section>
   ${rutaHTML({guia: 'ada', quien: 'La ingeniera Ada', pasos: PASOS, fuente: 'Resolución BOE-A-2025-24968. Comprueba siempre la convocatoria vigente.'})}
-  <section class="bloque"><h2>Lo que más cae</h2><p class="lead">Preguntas por tema en los ${EXAMENES} exámenes. Pulsa un tema para estudiarlo.</p>${barras(top)}</section>`;
+  <section class="bloque"><h2>Lo que más cae</h2><p class="lead">Preguntas por tema en los ${EXAMENES} exámenes.</p>${barras(top)}</section>`;
   ruta(v, PASOS);
-  sonar($('.mar', v));
   contadores(v);
 }
 
