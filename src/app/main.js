@@ -14,7 +14,7 @@ import {FASES} from './data/oposicion.js';
 // La portada de CIPET es la de siempre, más el guía del proceso y la dotación animada.
 function cipet(v) {
   inicio(v);
-  $('.hero', v).insertAdjacentHTML('afterend', '<div class="extra">' + rutaHTML({guia: 'integral', quien: 'La teniente Integral', pasos: FASES, fuente: 'Datos de la sección «La oposición», con sus fuentes.'}) + '</div>');
+  $('.hero', v).insertAdjacentHTML('afterend', '<div class="extra">' + rutaHTML({guia: 'integral', quien: 'El teniente Integral', pasos: FASES, fuente: 'Datos de la sección «La oposición», con sus fuentes.'}) + '</div>');
   ruta(v, FASES);
   dotacion(v);
 }

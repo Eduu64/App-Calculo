@@ -8,8 +8,8 @@
 export const LON = {hombro: 31, cuello: 34, cabeza: 18, radio: 14, muslo: 25, pierna: 25, brazo: 19, antebrazo: 18, mano: 5};
 const ANCHO = {muslo: 11, pierna: 10, brazo: 8.5, antebrazo: 8, borde: 3.2};
 const C = {
-  tinta: '#1d2a22', verde: '#5f7d3d', verdeOsc: '#3f5528', piel: '#f2c49d', pielOsc: '#d6a07a', bota: '#2b2724',
-  suela: '#6d6156', casco: '#506832', cinto: '#2f3b22', hebilla: '#e5b93c', mochila: '#b9a46c', mochilaOsc: '#8f7d4c', moflete: '#ea8a72'
+  tinta: '#142d37', verde: '#39644c', verdeOsc: '#264d43', piel: '#ecaa74', pielOsc: '#bc7c55', bota: '#304757',
+  suela: '#6d6156', casco: '#355748', cinto: '#2f3b22', hebilla: '#e5b93c', mochila: '#b9a46c', mochilaOsc: '#8f7d4c', moflete: '#ea8a72'
 };
 const rad = g => g * Math.PI / 180;
 const deg = r => r * 180 / Math.PI;
@@ -139,32 +139,46 @@ function tronco(mochila) {
     (mochila ? `<path d="M-8.5 -36Q-2 -30 -1 -6" fill="none" stroke="${C.mochilaOsc}" stroke-width="3" stroke-linecap="round"/>` : '');
 }
 
+// Equipación de entrenamiento. Se oscurece el lado lejano para distinguir el apoyo.
 function cabezaPerfil(esf) {
-  const ojos = esf
-    ? `<path d="M5.4 4.4L7.6 2.5L9.8 4.4" fill="none" stroke="${C.tinta}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`
-    : `<ellipse cx="7.5" cy="3.6" rx="1.9" ry="2.3" fill="${C.tinta}"/><circle cx="8.1" cy="2.8" r=".7" fill="#fff"/>`;
-  const boca = esf ? `<path d="M8.4 10.6H12.6" stroke="${C.tinta}" stroke-width="1.7" stroke-linecap="round"/>`
-    : `<path d="M8.2 10Q10.6 11.8 12.8 9.8" fill="none" stroke="${C.tinta}" stroke-width="1.6" stroke-linecap="round"/>`;
-  return `<circle r="${LON.radio}" fill="${C.piel}" stroke="${C.tinta}" stroke-width="2.2"/>` +
-    `<path d="M13.2 1Q17.6 3.6 13.4 6.2" fill="${C.piel}" stroke="${C.tinta}" stroke-width="1.8" stroke-linecap="round"/>` +
-    `<path d="M-14 1.5Q-9.5 4.5 -7 1.8L-7 -2Z" fill="#6b4a33"/>` +
-    `<ellipse cx="5" cy="8.2" rx="2.7" ry="1.6" fill="${C.moflete}" opacity=".6"/>` + ojos + boca +
-    `<path d="M-4 8Q-0.5 13.6 6.5 13.8" fill="none" stroke="${C.cinto}" stroke-width="1.5"/>` +
-    `<path d="M-17 2.8C-18 -18 -3 -20.5 3.5 -19.6C13 -18.2 17 -11 17.2 -5.2L21.6 -3.7Q22.6 -1.5 20 -1L-16 4.4Z" fill="${C.casco}" stroke="${C.tinta}" stroke-width="2.1" stroke-linejoin="round"/>` +
-    `<path d="M-15.6 -1.2Q0 -6.4 17 -5.4" fill="none" stroke="${C.verdeOsc}" stroke-width="1.6"/>` +
-    `<path d="M-8 -14Q-1 -17.8 6 -16.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".35"/>`;
+  return `<g stroke="#162b35" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M-12 -3Q-7 -16 7 -10L13 -3L13 2L16 5L13 6Q13 14 5 14Q-9 13 -12 4Z" fill="#edaa75"/>
+    <path d="M-11 -3Q-7 -14 0 -12L-1 6L5 12Q-10 10 -11 -3" stroke="none" fill="#c47b58"/>
+    <path d="M-12 5Q-19 -9 -7 -12Q6 -16 13 -7L9 -4L0 -3L-2 4H-7Z" fill="#433630"/>
+    <path d="M-6 7Q-12 4 -8 1Q-5 -1 -4 3" fill="#eaa272" stroke-width="1.35"/>
+    <path d="M-4 4L2 8L6 7L13 7L11 12Q9 15 3 14L-4 10Z" fill="#4a3730" stroke-width="1"/>
+    <path d="M8 10L11 ${esf?10:9}" stroke="#ffe0ac" stroke-width="1.3"/>
+    <path d="M4 -1L10 0" fill="none" stroke-width="2.1"/>
+    ${esf?'<path d="M5 4L7 2L9 4" fill="none"/>':'<ellipse cx="8" cy="3.1" rx="1.7" ry="2.3" stroke="none" fill="#162435"/><circle cx="8.6" cy="2.5" r=".55" fill="white" stroke="none"/>'}
+    <path d="M-15 0Q-16 -15 -3 -17Q11 -18 14 -6L-1 -4Z" fill="#355748"/>
+    <path d="M-10 -9Q-6 -15 2 -14" stroke="#799174" fill="none"/>
+    <path d="M1 -5L14 -7L21 -4L9 -3Z" fill="#486852"/>
+    <path d="M7 -12L10 -9" stroke="#ffca59"/>
+  </g>`;
 }
-
+const unir = (a,b,t) => a.map((q,i)=>q+(b[i]-q)*t);
+function manga(b,lejos) {
+  const tono=lejos?'#c88058':'#f0ab73';
+  return trazo([b.r,b.j,b.f],8,tono,3) +
+    trazo([b.r,unir(b.r,b.j,.46)],10,lejos?'#21453d':'#3e7054') +
+    grupo(unir(b.r,b.j,.51),-angulo(b.r,b.j),'<path d="M-4.8 0H4.8" stroke="#efb24b" stroke-width="2.5"/>') +
+    (lejos?'':trazo([unir(b.j,b.f,.68),unir(b.j,b.f,.78)],8,'#213d46')) + mano(b.f,lejos);
+}
+function atletaPierna(s,lejos,marcha) {
+  const fin=unir(s.r,s.j,.52);
+  return trazo([s.r,s.j,s.f],9.2,marcha?'#475d44':lejos?'#b96c46':'#e69b68',3)
+    + trazo([s.r,fin],12,lejos?'#172e38':'#234555')
+    + trazo([unir(s.j,s.f,.58),s.f],8.3,lejos?'#aabdb5':'#eaf3db',3)
+    + grupo(s.f,s.pie,BOTA_SVG(lejos)+`<path d="M-5 3H12" stroke="${lejos?'#7b907b':'#f6ba43'}" stroke-width="2.3"/><path d="M2 -1L5 0" stroke="#d3ddce" stroke-width="1.5"/>`);
+}
 function perfil(e, ex) {
-  const [b1, b2] = e.brazos, [p1, p2] = e.piernas;
-  const brazo = (b, lejos) => trazo([b.r, b.j, b.f], ANCHO.brazo, lejos ? C.verdeOsc : C.verde, 3) + mano(b.f, lejos);
-  const pierna = (s, lejos) => trazo([s.r, s.j, s.f], ANCHO.muslo, lejos ? C.verdeOsc : C.verde, 4) + grupo(s.f, s.pie, BOTA_SVG(lejos));
-  return brazo(b2, true) + pierna(p2, true) +
-    trazo([mas(e.P, 30, 180 - e.t), e.H], 8, C.piel) +
-    grupo(e.P, e.t, tronco(ex.mochila)) +
-    pierna(p1, false) +
-    grupo(e.H, e.giro, cabezaPerfil(e.e > .5)) +
-    brazo(b1, false);
+  const [b1,b2]=e.brazos, [p1,p2]=e.piernas;
+  return manga(b2,true)+atletaPierna(p2,true,ex.mochila)
+    + trazo([mas(e.P,30,180-e.t),e.H],8,C.piel)
+    + grupo(e.P,e.t,tronco(ex.mochila)+`<path d="M-10 -26L-4 -9L10 -6L-10 -6Z" fill="#244637"/><path d="M-10 -5H11" stroke="#eabc62" stroke-width="1.6"/>`)
+    + atletaPierna(p1,false,ex.mochila)
+    + grupo(e.H,e.giro,cabezaPerfil(e.e>.64))
+    + manga(b1,false);
 }
 
 function frente(e, nadador, delante = '') {
@@ -176,7 +190,7 @@ function frente(e, nadador, delante = '') {
     const pie = nadador
       ? `<ellipse cx="${n1(f[0])}" cy="${n1(f[1] + 3)}" rx="4.6" ry="6.4" fill="${piel}" stroke="${C.tinta}" stroke-width="1.8"/>`
       : `<path d="M${n1(f[0] - 6)} ${n1(f[1] - 1)}h12q2.5 0 2.5 6h-17q0-6 2.5-6z" fill="${C.bota}" stroke="${C.tinta}" stroke-width="1.8"/>`;
-    return trazo([c, rod, f], ANCHO.muslo, ropa, 3) + pie;
+    return trazo([c,rod,f],10,piel,3)+trazo([c,unir(c,rod,.56)],11,'#214454')+pie;
   }).join('');
   const torso = `<path d="M${x - 16} ${ys - 2}Q${x} ${ys - 9} ${x + 16} ${ys - 2}L${x + 13.5} ${ys + 33}Q${x} ${ys + 37} ${x - 13.5} ${ys + 33}Z" fill="${nadador ? piel : C.verde}" stroke="${C.tinta}" stroke-width="2.2" stroke-linejoin="round"/>` +
     (nadador
@@ -207,8 +221,9 @@ function frente(e, nadador, delante = '') {
       `<path d="M${n1(hx - 17)} ${n1(hy + 2.5)}C${n1(hx - 17)} ${n1(hy - 21.5)} ${n1(hx + 17)} ${n1(hy - 21.5)} ${n1(hx + 17)} ${n1(hy + 2.5)}Q${n1(hx)} ${n1(hy - 1.6)} ${n1(hx - 17)} ${n1(hy + 2.5)}Z" fill="${C.casco}" stroke="${C.tinta}" stroke-width="2.1" stroke-linejoin="round"/>` +
       `<path d="M${n1(hx - 9)} ${n1(hy - 13)}q8-4.5 15-1" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".35"/>`;
   }
+  if(!nadador)cabeza+=grupo(H,0,'<path d="M-13 6L-7 9L0 7L7 9L13 6Q10 16 0 15Q-10 15 -13 6" fill="#503527"/><path d="M-3 10H3" stroke="#ffe0b6" stroke-width="1.5"/><path d="M-12 -1Q0 -6 12 -1L8 1H-8Z" fill="#152f2c"/><path d="M-3 -10H3V-6H-3Z" fill="#ffcd64"/>');
   // Lo que va «delante» (la barra de dominadas) se pinta sobre el cuerpo y bajo las manos, que la agarran.
-  const brazos = e.brazos.map(b => trazo([b.r, b.j, b.f], ANCHO.brazo, nadador ? piel : C.verde, 3)).join('');
+  const brazos = e.brazos.map(b => nadador?trazo([b.r,b.j,b.f],ANCHO.brazo,piel,3):manga(b,false)).join('');
   return piernas + torso + cabeza + brazos + delante + e.brazos.map(b => mano(b.f, false)).join('');
 }
 
@@ -222,12 +237,51 @@ const ATREZO = {
   suelo: SUELO,
   almohadilla: SUELO + `<rect x="${PAD.x}" y="${PAD.y}" width="${PAD.w}" height="${PAD.h}" rx="3" fill="#f2b33d" stroke="${C.tinta}" stroke-width="1.8"/><path d="M${PAD.x + 3} ${PAD.y + 5}H${PAD.x + PAD.w - 3}" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".5"/>`,
   barra: SUELO + `<path d="M58 150V30M182 150V30" stroke="#55655a" stroke-width="5" stroke-linecap="round"/>`,
-  pista: SUELO + `<g class="f-desliza"><path d="M0 159H60M90 159H150M180 159H240M270 159H330" stroke="#c2412d" stroke-width="3"/></g>`,
-  conos: SUELO + `<g class="f-desliza"><path d="M20 150l6-16 6 16zM110 150l6-16 6 16zM200 150l6-16 6 16zM290 150l6-16 6 16z" fill="#f2b33d" stroke="${C.tinta}" stroke-width="1.5" stroke-linejoin="round"/></g>`,
-  piscina: `<rect x="0" y="0" width="240" height="170" fill="#7fb7c9"/><path d="M0 22H240M0 148H240" stroke="#f2f2ea" stroke-width="3" stroke-dasharray="10 8"/>` +
-    `<g class="f-desliza"><path d="M10 50q8-4 16 0M100 40q8-4 16 0M190 54q8-4 16 0M280 44q8-4 16 0M40 126q8-4 16 0M130 132q8-4 16 0M220 124q8-4 16 0M310 130q8-4 16 0" fill="none" stroke="#e9f5f8" stroke-width="2" stroke-linecap="round"/></g>`,
-  ruta: SUELO + `<g class="f-desliza"><path d="M30 150q5-6 10 0M130 150q4-5 8 0M230 150q5-6 10 0M330 150q4-5 8 0" fill="none" stroke="#4c5b50" stroke-width="2"/></g>`
 };
+// Fondos de la pista, la ruta y el gimnasio. Las marcas se desplazan con la zancada.
+const paisaje = `<path fill="#d9eae6" d="M0 0H240V170H0Z"/>
+  <circle cx="197" cy="32" r="18" fill="#ffda88"/>
+  <path d="M0 87L53 42L93 77L137 53L165 68L195 56L240 86V148H0Z" fill="#aacdc5"/>
+  <path d="M0 113L47 76L92 99L170 73L210 90L240 79V149H0Z" fill="#78a594"/>
+  <path d="M0 122L60 112L142 119L240 105V149H0Z" fill="#577c69"/>
+  <path d="M16 28H43Q41 21 34 22Q27 11 22 22Q15 23 16 28M133 20H155Q145 6 133 20" fill="#fffdf3" opacity=".8"/>`;
+const sala = `<path fill="#e1ebe4" d="M0 0H240V170H0Z"/>
+  <path d="M0 28H240M0 65H240M0 103H240M34 0V142M72 0V142M110 0V142M148 0V142M186 0V142M224 0V142" stroke="#ccded5" stroke-width=".8"/>
+  <path d="M0 114H240V121H0Z" fill="#a2c2b3"/>
+  <path d="M0 121H240V170H0Z" fill="#bacfc3"/>
+  <path d="M0 150H240V170H0Z" fill="#93b3a5"/>
+  <path d="M0 149H240M4 165H236" stroke="#edf6e9" stroke-width="1.4"/>
+  <path d="M12 14H29M12 14V27M228 14H211M228 14V27" fill="none" stroke="#7ea195" stroke-width="1.5"/>`;
+const pista = paisaje+`<path d="M0 126H240V170H0Z" fill="#cf7556"/>
+  <path d="M0 128H240M0 151H240M0 166H240" stroke="#fff1d2" stroke-width="2"/>
+  <path d="M0 117H240M0 121H240" stroke="#c4dbb8" stroke-width="2"/>`;
+const fondo = (clave,ms) => {
+  const t=ms/1000;
+  if(clave==='natacion')return `<rect width="240" height="170" fill="#5bb2c6"/>
+    <path d="M0 85H240" stroke="#34809f" stroke-width="8"/>
+    <path d="M0 19H240M0 151H240" stroke="#f8efdb" stroke-width="6"/>
+    <path d="M0 19H240M0 151H240" stroke="#de6842" stroke-width="6" stroke-dasharray="14 14" stroke-dashoffset="${(60*t)%28}"/>
+    <g transform="translate(${-(60*t)%76} 0)">${[0,76,152,228,304].map(x=>`<path transform="translate(${x} 0)" d="M0 43q12 -6 22 0M36 116q12 -6 30 0M8 125l15 -2" stroke="#abe8ef" stroke-width="2" fill="none"/>`).join('')}</g>`;
+  if(['marcha','carrera','sprint'].includes(clave)){
+    const marcha=clave==='marcha', sprint=clave==='sprint';
+    const desplazamiento=t*(marcha?39:sprint?168:108)%90;
+    return (marcha?paisaje+'<path d="M0 128H240V170H0Z" fill="#cfbb8f"/>':pista)+
+      `<g transform="translate(${-desplazamiento} 0)">${[0,90,180,270,360].map(x=>`<g transform="translate(${x} 0)">${marcha?
+      '<path d="M0 157H15M19 157H28M56 136H69M20 140H26" stroke="#9e8558" stroke-width="2"/>':
+      '<path d="M0 165L5 152H10L6 165Z" fill="#fff0d3"/>'}${sprint?'<path d="M38 138L45 121L52 138Z" fill="#f69736" stroke="#344541" stroke-width="1.4"/><path d="M42 130H48" stroke="#fff" stroke-width="3"/><path d="M36 139H54" stroke="#213f38" stroke-width="3"/>':''}</g>`).join('')}</g>`;
+  }
+  return sala+(clave==='dominadas'?ATREZO.barra:clave==='flexiones'?ATREZO.almohadilla:'');
+};
+function sombra(e,clave) {
+  if(clave==='natacion')return '';
+  const elevacion=Math.max(0,144-Math.max(...(e.piernas?e.piernas.map(s=>s.f[1]):e.pies.map(f=>f[1]))));
+  const largo=['flexiones','plancha'].includes(clave);
+  return `<ellipse cx="${largo?97:e.P?.[0]??120}" cy="151" rx="${largo?70:39-elevacion*.27}" ry="3.5" fill="#14292a" opacity="${.22-elevacion*.003}"/>`;
+}
+function estelas(e){
+  return e.brazos.map(b=>grupo(b.f,0,`<path d="M-9 2Q-8 -10 1 -10M-12 9L-13 18M9 10L10 25" fill="none" stroke="#e1fbff" stroke-width="1.9" stroke-linecap="round" opacity=".8"/>`)).join('')+
+  e.pies.map(f=>grupo(f,0,`<path d="M-3 6L-4 24M2 9L3 36" stroke="#d8fbff" stroke-width="2.2" stroke-linecap="round" opacity=".7"/>`)).join('');
+}
 
 // ---------- Poses ----------
 // Cuerpo recto apoyado en las puntas de los pies (flexiones, plancha y burpee): la punta queda fija.
@@ -248,9 +302,9 @@ const ciclo = (claves, ms) => claves.map(k => [k, ms]);
 
 // Carrera: empuje, cruce, empuje contrario y cruce, con el tronco algo adelantado.
 const correr = (t, y1, y2, [a, b, c, d]) => [
-  {x: 118, y: y1, t, hd: -t + 2, l1: [-a, -a - 22], l2: [b, b - 70], a1: [40, 115], a2: [-38, 45]},
+  {x: 118, y: y1, t, hd: -t + 4, l1: [-a, -a - 22], l2: [b, b - 70], a1: [40, 115], a2: [-38, 45]},
   {x: 118, y: y2, t, hd: -t + 2, l1: [d, d - 100], l2: [c, c - 22], a1: [4, 88], a2: [4, 88]},
-  {x: 118, y: y1, t, hd: -t + 2, l1: [b, b - 70], l2: [-a, -a - 22], a1: [-38, 45], a2: [40, 115]},
+  {x: 118, y: y1, t, hd: -t + 4, l1: [b, b - 70], l2: [-a, -a - 22], a1: [-38, 45], a2: [40, 115]},
   {x: 118, y: y2, t, hd: -t + 2, l1: [c, c - 22], l2: [d, d - 100], a1: [4, 88], a2: [4, 88]}
 ];
 
@@ -262,7 +316,7 @@ const nadar = (() => {
   const M = [[93, 27], [91, 60], [97, 77], [99, 98], [86, 88], [80, 45]];
   const espejo = ([x, y]) => [240 - x, y];
   return [0, 1, 2, 3, 4, 5].map(i => [{x: 120, ys: 61.5, c1: C[i], m1: M[i], c2: espejo(C[(i + 3) % 6]), m2: espejo(M[(i + 3) % 6]),
-    p1: [113, 140.5 + (i % 2 ? 3 : -3)], p2: [127, 140.5 + (i % 2 ? -3 : 3)], e: 0}, 340]);
+    p1: [113, 140.5 + (i % 2 ? 3 : -3)], p2: [127, 140.5 + (i % 2 ? -3 : 3)], e: 0}, 270]);
 })();
 
 const DE_PIE = {x: 112, y: 96.6, t: 0, hd: 0, l1: pie(115), l2: pie(110), a1: [3, 12], a2: [-3, 8]};
@@ -278,8 +332,8 @@ export const EJERCICIOS = {
     f: [[{t: 71, hd: -12, e: 0}, 650], [{t: 77, hd: -18, e: .3}, 420], [{t: 83, hd: -22, e: 1}, 380], [{t: 77, hd: -16, e: 1}, 500]]},
   plancha: {atrezo: 'suelo', gen: p => cuerpoRecto(p, true), fases: [0, 1],
     f: [[{t: 82.7, hd: -14, e: 1}, 1500], [{t: 82.3, hd: -14, e: 1}, 1500]]},
-  carrera: {atrezo: 'pista', fases: [0, 1, 2, 3], f: ciclo(correr(10, 93.5, 95.5, [24, 52, 8, 4]), 230)},
-  sprint: {atrezo: 'conos', fases: [0, 1, 2, 3], f: ciclo(correr(16, 93, 95.6, [30, 64, 10, 8]), 160)},
+  carrera: {atrezo: 'pista', fases: [0, 1, 2, 3], f: ciclo(correr(10, 90, 95.5, [24, 52, 8, 4]), 190)},
+  sprint: {atrezo: 'conos', fases: [0, 1, 2, 3], f: ciclo(correr(16, 88, 95.6, [30, 64, 10, 8]), 145)},
   marcha: {atrezo: 'ruta', mochila: true, fases: [0, 1, 2, 3], f: ciclo([
     {x: 116, y: 97.6, t: 9, hd: -7, l1: [22, 20], l2: [-18, -30], a1: [-20, -6], a2: [22, 38]},
     {x: 116, y: 94.5, t: 9, hd: -7, l1: [3, 0], l2: [14, -50], a1: [0, 12], a2: [0, 12]},
@@ -335,19 +389,42 @@ function mezcla(a, b, k, clave) {
 }
 const suave = k => k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
 
-export function poseEn(ex, ms) {
-  const fr = ex.f, total = fr.reduce((a, b) => a + b[1], 0) || 1;
-  let t = ((ms % total) + total) % total;
-  for (let i = 0; i < fr.length; i++) {
-    const [a, d] = fr[i];
-    if (t < d || i === fr.length - 1) {
-      const [pa, pb] = igualaFormas(ex, completa(ex, a), completa(ex, fr[(i + 1) % fr.length][0]));
-      return mezcla(pa, pb, d ? suave(Math.min(1, t / d)) : 0);
-    }
-    t -= d;
+// Hermite monótono para no hacer una pausa artificial en cada fotograma clave.
+function continuo(prev,a,b,next,u,d0,d,d1) {
+  if(typeof a==='number' && typeof b==='number') {
+    const m=(b-a)/d;
+    const pendiente=(p,q)=>p*q>0?2*p*q/(p+q):0;
+    const va=pendiente((a-prev)/d0,m), vb=pendiente(m,(next-b)/d1);
+    return a+(b-a)*u*u*(3-2*u)+d*u*(1-u)*((1-u)*va-u*vb);
   }
-  return completa(ex, fr[0][0]);
+  if(a && b && typeof a==='object' && typeof b==='object'){
+    const out=Array.isArray(a)?[]:{};
+    for (const key of Object.keys(a))out[key]=continuo(prev?.[key],a[key],b[key],next?.[key],u,d0,d,d1);
+    return out;
+  }
+  return u<.5?a:b;
 }
+export function poseEn(ex, ms) {
+  const fr=ex.f, n=fr.length,total=fr.reduce((acc,b)=>acc+b[1],0)||1;
+  let t=((ms%total)+total)%total;
+  for(let i=0;i<n;i++){
+    const [a,d]=fr[i];
+    if(t<d||i===n-1){
+      const u=Math.min(1,t/d), [b,d1]=fr[(i+1)%n], [prev,d0]=fr[(i+n-1)%n];
+      if(ex===EJERCICIOS.burpee) {
+        const [pa,pb]=igualaFormas(ex,completa(ex,a),completa(ex,b));
+        const k=i===0||i===8?suave(u):u*.62+.38*suave(u);
+        return mezcla(pa,pb,k);
+      }
+      const p=continuo(prev,a,b,fr[(i+2)%n][0],u,d0,d,d1);
+      if(ex===EJERCICIOS.plancha)p.hd+=1.2*Math.sin(2*Math.PI*ms/total);
+      return completa(ex,p);
+    }
+    t-=d;
+  }
+  return completa(ex,fr[0][0]);
+}
+
 // Si un miembro va por ángulos en una clave y con apoyo en la siguiente, los dos pasan a ángulos
 // para que el paso entre ambas sea un giro de las articulaciones y no un salto.
 function igualaFormas(ex, a, b) {
@@ -367,40 +444,52 @@ function completa(ex, p) { return ex.gen ? ex.gen(p) : p; }
 export const tiempoDeClave = (ex, i) => ex.f.slice(0, i).reduce((a, b) => a + b[1], 0);
 export const esqueletoDe = (ex, pose) => ex.vista === 'frente' ? esqueletoFrente(pose) : esqueleto(pose);
 export function dibujo(clave, ms) {
-  const ex = EJERCICIOS[clave], e = esqueletoDe(ex, poseEn(ex, ms));
-  if (e.vista !== 'frente') return perfil(e, ex);
-  const svg = frente(e, ex.nadador, ex.atrezo === 'barra' ? BARRA : '');
-  return ex.giro ? `<g transform="rotate(${ex.giro} 120 85)">${svg}</g>` : svg;
+  const ex=EJERCICIOS[clave],e=esqueletoDe(ex,poseEn(ex,ms));
+  if(e.vista!=='frente')return sombra(e,clave)+perfil(e,ex);
+  const svg=frente(e,ex.nadador,ex.atrezo==='barra'?BARRA:'');
+  return ex.giro?`<g transform="rotate(${ex.giro} 120 85)">${estelas(e)}${svg}</g>`:sombra(e,clave)+svg;
 }
-
 const caja = (clave, cls, attrs, dentro) =>
   `<svg class="f-anim ${cls} f-${clave}" viewBox="0 0 240 170" ${attrs}>${dentro}</svg>`;
 
-// Fotograma fijo de una fase (para las fases explicadas y para quien prefiere menos movimiento).
-export function fotograma(clave, i) {
-  const ex = EJERCICIOS[clave], fases = ex.fases || ex.f.map((_, k) => k);
-  const ms = tiempoDeClave(ex, fases[Math.min(i, fases.length - 1)]);
-  const quieto = s => (s || '').replace(/f-desliza/g, 'f-quieto');
-  return caja(clave, 'f-fijo', 'aria-hidden="true"', quieto(ATREZO[ex.atrezo]) + `<g class="f-pj">${dibujo(clave, ms)}</g>`);
+export function fotograma(clave,i) {
+  const ex=EJERCICIOS[clave],fases=ex.fases||ex.f.map((_,k)=>k);
+  const ms=tiempoDeClave(ex,fases[Math.min(i,fases.length-1)]);
+  return caja(clave,'f-fijo','aria-hidden="true"',fondo(clave,ms)+dibujo(clave,ms));
 }
 
-const reducido = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-const activas = new Set();
-// Monta una animación en un contenedor. Devuelve una función para pararla.
-export function animar(el, clave) {
-  const ex = EJERCICIOS[clave]; if (!ex) return () => {};
-  el.innerHTML = caja(clave, '', `role="img" aria-label="${el.dataset.alt || ''}"`, ATREZO[ex.atrezo] + '<g class="f-pj"></g>');
-  const g = el.querySelector('.f-pj');
-  const pinta = ms => { g.innerHTML = dibujo(clave, ms); };
-  if (reducido()) { pinta(tiempoDeClave(ex, (ex.fases || [0, 1])[1] ?? 0)); return () => {}; }
-  let id = 0, visible = true;
-  const t0 = performance.now();
-  const bucle = now => { if (visible) pinta(now - t0); id = requestAnimationFrame(bucle); };
-  const io = 'IntersectionObserver' in window ? new IntersectionObserver(([en]) => { visible = en.isIntersecting; }) : null;
-  io?.observe(el);
-  id = requestAnimationFrame(bucle);
-  const parar = () => { cancelAnimationFrame(id); io?.disconnect(); activas.delete(parar); };
+const activas=new Set();
+export function animar(el,clave) {
+  const ex=EJERCICIOS[clave];
+  if(!ex)return ()=>{};
+  el.innerHTML=caja(clave,'','role="img"','<g class="f-entorno"></g><g class="f-pj"></g>');
+  el.firstElementChild.setAttribute('aria-label',el.dataset.alt||'');
+  const g=el.querySelector('.f-pj'),escenario=el.querySelector('.f-entorno');
+  const movil=['carrera','sprint','marcha','natacion'].includes(clave);
+  const pinta=ms=>{
+    if(movil||!escenario.firstChild)escenario.innerHTML=fondo(clave,ms);
+    g.innerHTML=dibujo(clave,ms);
+  };
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  let id=0,inicio=null,tiempo=0,anterior=-100,visible=false;
+  const bucle=ahora=>{
+    inicio??=ahora-tiempo;
+    tiempo=ahora-inicio;
+    if(ahora-anterior>=1000/30-1){pinta(tiempo);anterior=ahora;}
+    id=requestAnimationFrame(bucle);
+  };
+  function sincronizar(){
+    cancelAnimationFrame(id);
+    inicio=null;
+    if(reduce.matches)pinta(tiempoDeClave(ex,ex.fases[1]??0));
+    else if(visible)id=requestAnimationFrame(bucle);
+  }
+  pinta(0);
+  const io=new IntersectionObserver(([en])=>{visible=en.isIntersecting;sincronizar();});
+  io.observe(el);
+  reduce.addEventListener('change',sincronizar);
+  const parar=()=>{cancelAnimationFrame(id);io.disconnect();reduce.removeEventListener('change',sincronizar);activas.delete(parar);};
   activas.add(parar);
   return parar;
 }
-export const pararTodas = () => [...activas].forEach(f => f());
+export const pararTodas=()=>[...activas].forEach(f=>f());

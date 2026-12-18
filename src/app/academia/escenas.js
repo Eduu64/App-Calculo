@@ -23,6 +23,7 @@ const avion = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s}) r
   <circle cx="34" cy="-3" r="4" fill="#2f6f86"/><circle cx="20" cy="-3" r="4" fill="#2f6f86"/></g>`;
 const barco = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-130 -22H110L140 -34L122 8H-110Z" fill="#8fa3b5" ${S}/>
   <path d="M-84 -22V-48H-26V-22M-20 -22V-62H30L44 -22M54 -22V-40H86V-22" fill="#b9c8d5" ${S}/>
+  <g class="luz-puente" fill="#204563"><path d="M-13 -56h10v7h-10zm15 0h10v7H2zm15 0h9v7h-9zM-78 -41h12v7h-12zm17 0h12v7h-12zm17 0h12v7h-12z"/><path d="M-102 -14h36m28 0h49m46 0h38" stroke="#f4f8fc" stroke-width="2.5" opacity=".7"/></g>
   <path d="M6 -62V-100M-8 -90H20" ${S}/><path class="radar" d="M-6 -104q12 -12 24 0z" fill="#f2b33d" ${S}/>
   <path d="M-108 -6H112" stroke="#c2412d" stroke-width="5"/><path d="M62 -40l26 -12" ${S} stroke-width="6"/></g>`;
 const mar = (y, w, h) => `<path d="M0 ${y}H${w}V${h}H0Z" fill="#1d5f8a"/><path d="M0 ${y}H${w}" ${S}/>`;
@@ -76,5 +77,5 @@ export const escenaPanorama = () => svg('e-panorama', 1200, 520, '#12324f', `
   ${gruaPortico(440, 388)}
   ${barco(930, 396, 1.45)}
   ${radarAnimado(939, 242)}
-  <path d="M40 440H340M180 476H470M900 462H1150" stroke="#9fd0ea" stroke-opacity=".45" stroke-width="4" stroke-linecap="round"/>`,
+  <path class="oleaje" d="M740 425h60m23 0h88m150 0h76M780 446h42m86 0h45m-174 35h66m106 0h115M40 440H340M180 476H470M900 462H1150" stroke="#9fd0ea" stroke-opacity=".45" stroke-width="4" stroke-linecap="round"/>`,
   'Ilustración: un buque en el arsenal con el radar girando y una grúa pórtico en el muelle');

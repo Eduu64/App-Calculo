@@ -52,7 +52,7 @@ export function inicio(v) {
       ${PRUEBAS.map(p => `<article class="prueba prueba-${p.k}">
         ${personaje(p.pj, 'feliz')}
         <h3>${p.t}</h3>
-        <p class="pj-nombre">${{integral: 'La teniente Integral', newton: 'El sargento Newton', speak: 'El cabo Speak'}[p.pj]}</p>
+        <p class="pj-nombre">${{integral: 'El teniente Integral', newton: 'El sargento Newton', speak: 'El cabo Speak'}[p.pj]}</p>
         <ul>${p.items.map(i => `<li>${i}</li>`).join('')}</ul>
         <a class="enlace" href="#/entrenar?f=${p.k}">Entrenar ${p.t}</a>
       </article>`).join('')}
