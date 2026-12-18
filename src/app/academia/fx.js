@@ -72,7 +72,8 @@ export function trayectoria(v) {
     const p = camino.getPointAtLength(k * L);
     camino.style.strokeDashoffset = L * (1 - k);
     bala.setAttribute('transform', `translate(${p.x} ${p.y})`);
-    fases.forEach((li, i) => li.classList.toggle('on', k >= i / fases.length + .08));
+    // Cada paso se enciende cuando el proyectil pasa por encima de su punto.
+    for (const el of [...fases, ...$$('.paso-p', s)]) el.classList.toggle('on', p.x >= +el.dataset.x - 4 || k >= .99);
     s.classList.toggle('impacto', k >= .99);
   };
   addEventListener('scroll', pinta, {passive: true});

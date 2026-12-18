@@ -7,7 +7,7 @@ body{background:var(--paper);overflow-x:clip}
 .pj-ada{--contour:#2f6f86}
 
 .quiz-link{background:var(--signal);color:#17241c!important}
-.sub{display:none;gap:.2rem;overflow-x:auto;padding:.35rem max(1rem,calc((100vw - 78rem)/2));border-bottom:1px solid var(--line);background:var(--paper-hi);scrollbar-width:none}
+.sub{display:none;gap:.2rem;overflow-x:auto;padding:.35rem max(clamp(1rem,2.5vw,2.25rem),calc((100vw - 88rem)/2));border-bottom:1px solid var(--line);background:var(--paper-hi);scrollbar-width:none}
 .sub a{white-space:nowrap;color:var(--ink);text-decoration:none;font-weight:700;font-size:.92rem;padding:.45rem .8rem;border-radius:999px}
 .sub a[aria-current]{background:var(--ink);color:var(--paper)}
 body[data-curso=ingenieros] .sub-cipet,body[data-curso=ita] .sub-ita{display:flex}
@@ -39,7 +39,7 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 .numeros p{margin:0;padding:1rem 1.2rem;background:var(--paper-hi);border:1.5px solid var(--line);border-radius:var(--r-m);color:var(--muted)}
 .numeros b{display:block;font:800 3rem/1 var(--display);color:var(--ink)}
 
-.trayecto svg{display:block;width:100%;height:auto;background:var(--map);border-radius:var(--r-l)}
+.trayecto svg{display:block;width:100%;height:auto;background:var(--map);border-radius:var(--r-l) var(--r-l) 0 0;overflow:visible}
 .trayecto .suelo{fill:none;stroke:var(--contour);stroke-width:2.5}
 .trayecto .pieza rect,.trayecto .pieza circle{fill:var(--olive);stroke:var(--ink);stroke-width:3}
 .trayecto .pieza .eje{fill:var(--signal)}
@@ -47,7 +47,7 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 .trayecto .arco{fill:none;stroke:var(--signal);stroke-width:6;stroke-linecap:round}
 .trayecto .bala circle{fill:var(--signal);stroke:var(--ink);stroke-width:3}
 .diana path{stroke:var(--ink);stroke-width:3;fill:none}.diana .tela{fill:var(--alert)}
-.diana text{font:800 26px var(--display);fill:var(--ink)}
+.rotulo-plaza{font:800 26px var(--display);fill:var(--ink)}
 .diana circle{fill:none;stroke:var(--alert);stroke-width:3;opacity:0}
 .impacto .diana circle{animation:onda-diana 1.6s ease-out infinite}
 .impacto .diana .onda2{animation-delay:.5s}
@@ -225,7 +225,7 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 .pg-bloque{scroll-margin-top:7rem}
 
 /* Pie */
-.pie{margin-top:4rem;background:#0f2136;color:#c3d2e0;padding:3rem max(1.2rem,calc((100vw - 78rem)/2)) 1.5rem;font-size:.93rem}
+.pie{margin-top:4rem;background:#0f2136;color:#c3d2e0;padding:3rem max(clamp(1.2rem,2.5vw,2.25rem),calc((100vw - 88rem)/2)) 1.5rem;font-size:.93rem}
 .pie a{color:#fff;text-underline-offset:.2em}
 .pie-cols{display:grid;gap:2rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr))}
 @media(min-width:62rem){.pie-cols{grid-template-columns:1.7fr 1fr 1fr 1fr}}
@@ -253,7 +253,7 @@ body.bajado .sitio{padding-block:.35rem;box-shadow:0 6px 20px #0000001f}
 /* La foto ocupa la parte alta para que el barco no quede bajo el texto. */
 .puerta img.escena{height:74%;object-position:45% 50%}
 .puerta.p-ita{background:#07111e}
-@media(max-width:40rem){.diana text{font-size:52px;text-anchor:end;transform:translateX(70px)}}
+
 
 /* Lista «Lo que más cae»: solo texto */
 .cae li span{overflow-wrap:anywhere}
@@ -374,3 +374,30 @@ body[data-curso="ita"]{--paper:#edf2f7;--paper-hi:#fff;--ink:#132a40;--muted:#45
 @keyframes ico-aguja{40%{transform:rotate(200deg)}}
 }
 .dentro article{box-shadow:var(--sombra)}
+
+/* Trayecto: parábola con los cuatro pasos colgando de ella */
+.trayecto .curvas-fondo path,.trayecto .cota-lineas path{fill:none;stroke:var(--contour);stroke-opacity:.16;stroke-width:1.5}
+.trayecto .cota-lineas path{stroke-opacity:.35}
+.trayecto .colina{fill:color-mix(in srgb,var(--contour) 14%,var(--map));stroke:var(--contour);stroke-opacity:.4;stroke-width:1.5}
+.trayecto .conector{fill:none;stroke:var(--line);stroke-width:2;stroke-dasharray:3 6;transition:stroke .4s}
+.trayecto .paso-p circle{fill:var(--paper-hi);stroke:var(--ink);stroke-width:2.5;transition:fill .35s}
+.trayecto .paso-p{color:var(--ink)}.trayecto .paso-p text{font:800 20px var(--display);fill:currentColor}
+.trayecto .paso-p .pulso{fill:none;stroke:var(--signal);opacity:0}
+.trayecto .paso-p.on circle:not(.pulso){fill:var(--signal)}
+.trayecto .paso-p.on{color:#11263d}
+.trayecto .paso-p.on .pulso{animation:hito-pulso 1.2s ease-out 1}
+@keyframes hito-pulso{from{r:17px;opacity:1}to{r:34px;opacity:0}}
+.trayecto .fases{margin-top:0;padding:0 0 1rem;background:var(--map);border-radius:0 0 var(--r-l) var(--r-l);padding-inline:clamp(.6rem,1.5vw,1rem);gap:clamp(.6rem,1.5vw,1rem)}
+.trayecto .fases li{position:relative;border-color:var(--line);box-shadow:var(--sombra)}
+.trayecto .fases li.on{border-color:var(--signal);transform:translateY(-4px)}
+@media(min-width:48rem){.trayecto .fases{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:47.99rem){.trayecto .conector{display:none}.trayecto .fases{padding-top:1rem}}
+@media(prefers-reduced-motion:reduce){.trayecto .paso-p.on .pulso{animation:none}}
+
+/* Modo noche de la portada: el mismo gris azulado, en oscuro */
+:root[data-theme=dark] body[data-curso=""]{--paper:#0b1726;--paper-hi:#12233a;--map:#13283e;--line:#2a3f57;--ink:#eef3f9;--muted:#a9bbcf;--grid:#9cc0e014;--olive-wash:#13283e;--sombra:0 10px 28px -18px #000}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) body[data-curso=""]{--paper:#0b1726;--paper-hi:#12233a;--map:#13283e;--line:#2a3f57;--ink:#eef3f9;--muted:#a9bbcf;--grid:#9cc0e014;--olive-wash:#13283e;--sombra:0 10px 28px -18px #000}}
+:root[data-theme=dark] .fp-anim{filter:brightness(.88)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .fp-anim{filter:brightness(.88)}}
+@media(max-width:40rem){.rotulo-plaza{font-size:44px}.trayecto .paso-p text{font-size:34px;translate:0 5px}.trayecto .paso-p circle{r:30px}.trayecto .bala circle{r:13px}}
+.trayecto .conector{stroke:color-mix(in srgb,var(--signal) 55%,var(--line))}

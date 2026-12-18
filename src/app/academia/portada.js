@@ -58,14 +58,20 @@ export function portada(v, seccion) {
 
     <section class="bloque trayecto" id="metodo" tabindex="-1">
       <h2>De la convocatoria a la plaza</h2>
-      <svg viewBox="0 0 1000 300" role="img" aria-label="Un disparo traza una parábola desde la salida hasta el objetivo, tu plaza">
+      <svg viewBox="0 0 1000 300" role="img" aria-label="Un disparo traza una parábola que pasa por los cuatro pasos, de la convocatoria a tu plaza">
+        <g class="curvas-fondo">${[0, 1, 2].map(i => `<path d="M${-20 + i * 30} ${150 + i * 34} C 220 ${90 + i * 40} 380 ${210 + i * 22} 620 ${150 + i * 30} S 900 ${120 + i * 34} 1020 ${160 + i * 30}"/>`).join('')}</g>
+        <path class="colina" d="M720 262 C 780 262 820 152 875 152 C 930 152 960 262 1010 262 Z"/>
+        <g class="cota-lineas">${[0, 1].map(i => `<path d="M${800 + i * 22} ${230 - i * 34} Q 875 ${196 - i * 34} ${950 - i * 22} ${230 - i * 34}"/>`).join('')}</g>
         <path class="suelo" d="M0 262 H1000"/>
-        <g class="pieza" transform="translate(70 238)"><rect x="-6" y="-44" width="14" height="52" rx="5" transform="rotate(40)"/><circle cx="0" cy="8" r="18"/><circle cx="0" cy="8" r="6" class="eje"/></g>
-        <path class="guiado" d="M96 206 Q470 -110 880 232"/><path class="arco" d="M96 206 Q470 -110 880 232"/>
-        <g class="diana" transform="translate(880 232)"><circle class="onda1" r="14"/><circle class="onda2" r="14"/><path d="M0 0 V-56"/><path class="tela" d="M0 -56 L44 -45 L0 -34 Z"/><text y="60" text-anchor="middle">Tu plaza</text></g>
+        <path class="conector" d="M125 178 V300"/><path class="conector" d="M375 43 V300"/><path class="conector" d="M625 40 V300"/><path class="conector" d="M875 262 V300"/>
+        <g class="pieza" transform="translate(44 238)"><rect x="-6" y="-44" width="14" height="52" rx="5" transform="rotate(40)"/><circle cx="0" cy="8" r="18"/><circle cx="0" cy="8" r="6" class="eje"/></g>
+        <path class="guiado" d="M60 215 Q467.5 -170 875 150"/><path class="arco" d="M60 215 Q467.5 -170 875 150"/>
+        <g class="diana" transform="translate(875 152)"><circle class="onda1" r="14"/><circle class="onda2" r="14"/><path d="M0 0 V-56"/><path class="tela" d="M0 -56 L44 -45 L0 -34 Z"/></g>
+        <text class="rotulo-plaza" x="875" y="236" text-anchor="middle">Tu plaza</text>
+        <g class="paso-p" data-x="125" transform="translate(125 158)"><circle class="pulso" r="17"/><circle r="17"/><text y="7" text-anchor="middle">1</text></g><g class="paso-p" data-x="375" transform="translate(375 23)"><circle class="pulso" r="17"/><circle r="17"/><text y="7" text-anchor="middle">2</text></g><g class="paso-p" data-x="625" transform="translate(625 20)"><circle class="pulso" r="17"/><circle r="17"/><text y="7" text-anchor="middle">3</text></g>
         <g class="bala"><circle r="9"/></g>
       </svg>
-      <ol class="fases">${FASES.map(([t, d]) => `<li><h3>${t}</h3><p>${d}</p></li>`).join('')}</ol>
+      <ol class="fases">${FASES.map(([t, d], i) => `<li data-x="${[125, 375, 625, 875][i]}"><h3>${t}</h3><p>${d}</p></li>`).join('')}</ol>
     </section>
 
     <section class="bloque"><h2>Lo que tienes dentro</h2>
