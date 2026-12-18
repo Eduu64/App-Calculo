@@ -63,12 +63,12 @@ export function portada(v, seccion) {
         <path class="colina" d="M720 262 C 780 262 820 152 875 152 C 930 152 960 262 1010 262 Z"/>
         <g class="cota-lineas">${[0, 1].map(i => `<path d="M${800 + i * 22} ${230 - i * 34} Q 875 ${196 - i * 34} ${950 - i * 22} ${230 - i * 34}"/>`).join('')}</g>
         <path class="suelo" d="M0 262 H1000"/>
-        <path class="conector" d="M125 178 V300"/><path class="conector" d="M375 43 V300"/><path class="conector" d="M625 40 V300"/><path class="conector" d="M875 262 V300"/>
-        <g class="pieza" transform="translate(44 238)"><rect x="-6" y="-44" width="14" height="52" rx="5" transform="rotate(40)"/><circle cx="0" cy="8" r="18"/><circle cx="0" cy="8" r="6" class="eje"/></g>
-        <path class="guiado" d="M60 215 Q467.5 -170 875 150"/><path class="arco" d="M60 215 Q467.5 -170 875 150"/>
+        <path class="conector" d="M125 191 V300"/><path class="conector" d="M375 45 V300"/><path class="conector" d="M625 39 V300"/><path class="conector" d="M875 262 V300"/>
+        <g class="pieza" transform="translate(44 246)"><rect x="-4" y="-7" width="50" height="14" rx="5" transform="rotate(-43.9)"/><circle r="18"/><circle r="6" class="eje"/></g>
+        <path class="guiado" d="M77.1 214.1 Q476.1 -170 875 150"/><path class="arco" d="M77.1 214.1 Q476.1 -170 875 150"/>
         <g class="diana" transform="translate(875 152)"><circle class="onda1" r="14"/><circle class="onda2" r="14"/><path d="M0 0 V-56"/><path class="tela" d="M0 -56 L44 -45 L0 -34 Z"/></g>
         <text class="rotulo-plaza" x="875" y="236" text-anchor="middle">Tu plaza</text>
-        <g class="paso-p" data-x="125" transform="translate(125 158)"><circle class="pulso" r="17"/><circle r="17"/><text y="7" text-anchor="middle">1</text></g><g class="paso-p" data-x="375" transform="translate(375 23)"><circle class="pulso" r="17"/><circle r="17"/><text y="7" text-anchor="middle">2</text></g><g class="paso-p" data-x="625" transform="translate(625 20)"><circle class="pulso" r="17"/><circle r="17"/><text y="7" text-anchor="middle">3</text></g>
+        <g class="paso-p" data-x="125" transform="translate(125 171)"><circle class="pulso" r="17"/><circle r="17"/><text y="7" text-anchor="middle">1</text></g><g class="paso-p" data-x="375" transform="translate(375 25)"><circle class="pulso" r="17"/><circle r="17"/><text y="7" text-anchor="middle">2</text></g><g class="paso-p" data-x="625" transform="translate(625 19)"><circle class="pulso" r="17"/><circle r="17"/><text y="7" text-anchor="middle">3</text></g>
         <g class="bala"><circle r="9"/></g>
       </svg>
       <ol class="fases">${FASES.map(([t, d], i) => `<li data-x="${[125, 375, 625, 875][i]}"><h3>${t}</h3><p>${d}</p></li>`).join('')}</ol>

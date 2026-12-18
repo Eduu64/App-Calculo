@@ -401,3 +401,8 @@ body[data-curso="ita"]{--paper:#edf2f7;--paper-hi:#fff;--ink:#132a40;--muted:#45
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .fp-anim{filter:brightness(.88)}}
 @media(max-width:40rem){.rotulo-plaza{font-size:44px}.trayecto .paso-p text{font-size:34px;translate:0 5px}.trayecto .paso-p circle{r:30px}.trayecto .bala circle{r:13px}}
 .trayecto .conector{stroke:color-mix(in srgb,var(--signal) 55%,var(--line))}
+
+/* Tarjetas de «Lo que tienes dentro»: icono y texto centrados */
+.dentro article{align-items:center;text-align:center}
+.dentro .ico-rec{margin-inline:auto}
+.dentro .ir{justify-content:center}
