@@ -10,6 +10,8 @@ COPY tools ./tools
 RUN npm test && SIN_COPIA_LOCAL=1 npm run build
 
 FROM nginx:stable-alpine
+# Parches de seguridad publicados después de la imagen base.
+RUN apk upgrade --no-cache
 COPY nginx.conf /etc/nginx/nginx.conf
 COPY --from=build /app/dist/ /srv/
 USER 101:101
