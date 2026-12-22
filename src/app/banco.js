@@ -22,6 +22,8 @@ export const PDF = {
   'f-sol': '07-Solido-rigido-choques', m1: '08-Matrices-determinantes', m2: '09-Sistemas-lineales', m11: '10-Laplace-Fourier', m4: '11-Complejos-series',
   m7: '12-Integrales-multiples', 'f-mag': '13-Magnetismo-induccion', 'f-flu': '14-Fluidos', 'f-ond': '15-Ondas-MAS', 'f-grav': '16-Gravitacion'
 };
+const sinEtiqueta = s => typeof s === 'string' ? s.replace(/\$[^$]+\$/g, m => m.replace(/<(?=[a-zA-Z/])/g, '\\lt ')) : s;
+for (const q of [...DATA.M, ...DATA.F]) { q.q = sinEtiqueta(q.q); q.o = q.o.map(sinEtiqueta); q.s = sinEtiqueta(q.s); }
 export const BANCO = [...DATA.M, ...DATA.F, ...INGLES];
 export const porId = new Map(BANCO.map(q => [q.id, q]));
 

@@ -50,6 +50,14 @@ export function estado(f) {
   r.pct = (r.leido ? 20 : 0) + (r.estudiado ? 25 : 0) + (r.practicado ? 25 : 0) + (r.dominado ? 30 : 0);
   return r;
 }
+/** Situación que ve el usuario: pendiente, iniciado, repaso o dominado. El repaso manda sobre lo demás. */
+export function situacion(f, ahora = Date.now()) {
+  const x = d(), e = estado(f), t = x.t[f.id] || {}, pre = f.id + '/';
+  const tocan = ['q', 'f'].reduce((n, k) => n + Object.entries(x[k]).filter(([id, r]) => id.startsWith(pre) && r.p <= ahora).length, 0);
+  if ((e.n >= 5 && e.acierto < .7) || tocan >= 5) return 'repaso';
+  if (e.dominado) return 'dominado';
+  return e.leido || e.estudiado || e.vistas || t.pos || t.seg >= 60 ? 'iniciado' : 'pendiente';
+}
 export const progreso = fichas => fichas.length ? Math.round(fichas.reduce((a, f) => a + estado(f).pct, 0) / fichas.length) : 0;
 export const pendientes = (tipo, prefijo, ahora = Date.now()) => Object.entries(d()[tipo]).filter(([k, r]) => k.startsWith(prefijo) && r.p <= ahora).sort((a, b) => a[1].p - b[1].p).map(x => x[0]);
 export const fallos = prefijo => Object.entries(d().q).filter(([k, r]) => k.startsWith(prefijo) && !r.u).map(x => x[0]);

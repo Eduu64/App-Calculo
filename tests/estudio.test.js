@@ -61,3 +61,21 @@ test('cada tema del programa oficial tiene un identificador propio', () => {
 test('todo tema guiado privado encaja en el programa oficial', {skip: !existsSync('contenido')}, () => {
   for (const t of reunir({dir: 'contenido'}).temas) if (t.op !== 'comun') assert.ok(idsOficiales.includes(t.id), `${t.id} no aparece en el temario`);
 });
+
+test('la situación de un tema distingue pendiente, iniciado, repaso y dominado', () => {
+  D.usarAlmacen(almacen()); const {situacion, d} = D;
+  const f = {id: 'a2-1-01', nt: 12}, hoy = new Date().toLocaleDateString('sv'), ayer = new Date(Date.now() - 864e5).toLocaleDateString('sv');
+  assert.equal(situacion(f), 'pendiente');
+  d().t[f.id] = {seg: 0, pos: {v: 'cero', y: 900}};
+  assert.equal(situacion(f), 'iniciado');
+  d().t[f.id] = {seg: 0, h: Array.from({length: 16}, (_, i) => [1, i % 2 ? hoy : ayer])};
+  for (let i = 0; i < 12; i++) d().q[`${f.id}/t${i}`] = {c: 2, n: 1, ok: 1, u: 1, p: Date.now() + 1e8};
+  assert.equal(situacion(f), 'dominado');
+  for (let i = 0; i < 5; i++) d().q[`${f.id}/t${i}`].p = 0;
+  assert.equal(situacion(f), 'repaso', 'lo que toca hoy manda sobre el dominio');
+  for (let i = 0; i < 5; i++) d().q[`${f.id}/t${i}`].p = Date.now() + 1e8;
+  d().t[f.id].h = Array.from({length: 6}, () => [0, hoy]);
+  assert.equal(situacion(f), 'repaso');
+  d().t['a2-1-010'] = {seg: 500};
+  assert.equal(situacion({id: 'a2-1-02', nt: 9}), 'pendiente');
+});

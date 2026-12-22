@@ -3,7 +3,7 @@ import {inicio, oposicion, temario, problemas, progreso} from './vistas.js';
 import {entrenar, simulacroVista, teclasEntreno, simEnCurso} from './entrenar.js';
 import {fisico} from './fisico.js';
 import {pararTodas} from './fisico-anim.js';
-import {$, $$, transicion, revelar, ondas} from './ui.js';
+import {$, $$, transicion, revelar, ondas, vigilarFormulas} from './ui.js';
 import {portada} from './academia/portada.js';
 import {lector, cerrarLector} from './estudio/lector.js';
 import * as panel from './estudio/panel.js';
@@ -98,6 +98,7 @@ document.addEventListener('keydown', e => {
 const local = ['', 'localhost', '127.0.0.1'].includes(location.hostname);
 $('#quiz').href = `https://${local ? '192.168.1.94' : location.hostname}:8080/`;
 ondas();
+vigilarFormulas();
 detalles();
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 navegar(true);

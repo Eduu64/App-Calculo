@@ -5,7 +5,7 @@ import {personaje} from '../arte.js';
 import {$} from '../ui.js';
 import {CIFRAS, FICHAS} from '../estudio/temas.js';
 import {resumenInicio, avisoPlazo, avanceTarjeta} from '../estudio/panel.js';
-import {chispas, trayectoria, contadores} from './fx.js';
+import {trayectoria, contadores} from './fx.js';
 import {escenaIngenieros} from './escenas.js';
 
 // Ilustración de A2: un edificio público y una red de nodos.
@@ -92,7 +92,6 @@ export function portada(v, seccion) {
     reto(v);
     // Si la foto no está (no va en el repositorio), vuelve la ilustración propia.
     $('[data-respaldo]', v)?.addEventListener('error', e => e.target.replaceWith(Object.assign(document.createElement('div'), {innerHTML: escenaIngenieros()}).firstElementChild), {once: true});
-    chispas($('.apertura', v));
     contadores(v);
     parallax($('.apertura', v));
   }

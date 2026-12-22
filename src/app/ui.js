@@ -9,6 +9,27 @@ export function mates(el) {
     delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}, {left: '\\(', right: '\\)', display: false}],
     throwOnError: false, trust: false, strict: 'ignore', maxExpand: 1000
   });
+  ajustarFormulas(el);
+}
+// Las fórmulas largas se adaptan a su caja: primero se reducen (hasta un 72 %) y, si no basta, se desplazan ellas solas.
+const TAM = 1.08, MINIMO = .72;
+export function ajustarFormulas(raiz = document) {
+  const ks = $$('.katex', raiz).filter(k => k.offsetParent);
+  for (const k of ks) if (k.dataset.aj) { k.style.fontSize = ''; k.classList.remove('kx-ancha'); delete k.dataset.aj; }
+  const medidas = ks.map(k => {
+    let caja = k.parentElement; while (caja && getComputedStyle(caja).display.startsWith('inline')) caja = caja.parentElement;
+    if (!caja) return 1;
+    const c = getComputedStyle(caja), sitio = caja.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight);
+    const ancho = Math.max(0, ...[...k.querySelectorAll('.katex-html>.base')].map(b => b.getBoundingClientRect().width));
+    return sitio > 0 && ancho > sitio + 1 ? sitio / ancho : 1;
+  });
+  ks.forEach((k, i) => { if (medidas[i] === 1) return; k.dataset.aj = 1; k.style.fontSize = `${(TAM * Math.max(MINIMO, medidas[i] * .985)).toFixed(3)}em`; if (medidas[i] < MINIMO && !k.closest('.katex-display')) k.classList.add('kx-ancha'); });
+}
+export function vigilarFormulas() {
+  let ancho = innerWidth, t = 0;
+  addEventListener('resize', () => { if (innerWidth === ancho) return; ancho = innerWidth; clearTimeout(t); t = setTimeout(() => ajustarFormulas(), 120); });
+  document.addEventListener('toggle', e => { if (e.target.open) ajustarFormulas(e.target); }, true);
+  document.fonts?.ready.then(() => ajustarFormulas());
 }
 export function prioridad(p) { return `<span class="prio prio-${p}" title="Prioridad ${p}">Prioridad ${p}</span>`; }
 export const reloj = ms => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };

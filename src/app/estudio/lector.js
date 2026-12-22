@@ -78,7 +78,7 @@ export async function lector(v, {id, v: vista, a}) {
   const mover = () => {
     const c = art.getBoundingClientRect(), p = Math.max(0, Math.min(1, (innerHeight - c.top) / Math.max(1, c.height)));
     $('i', barra).style.transform = `scaleX(${p})`; barra.setAttribute('aria-valuenow', Math.round(p * 100));
-    if (lectura && scrollY > 200) { r.pos = {v: vista, y: Math.round(-c.top)}; if (p > .97 && !r.leido) { r.leido = dia(); } guardarLuego(); }
+    if (lectura && scrollY > 200) { r.pos = {v: vista, y: Math.round(-c.top), p: Math.round(p * 100)}; if (p > .97 && !r.leido) { r.leido = dia(); } guardarLuego(); }
   };
   addEventListener('scroll', mover, {passive: true}); quitar.push(() => removeEventListener('scroll', mover)); 
   requestAnimationFrame(() => {

@@ -25,17 +25,6 @@ function lienzo(caja, pintar) {
   return c;
 }
 
-export function chispas(caja) {
-  const p = Array.from({length: 70}, () => ({x: Math.random(), y: Math.random(), v: .00002 + Math.random() * .00006, r: .6 + Math.random() * 1.8, f: Math.random() * 6}));
-  lienzo(caja, (g, w, h, t) => {
-    for (const q of p) {
-      const y = ((q.y - t * q.v) % 1 + 1) % 1;
-      g.fillStyle = `rgba(242,179,61,${.25 + .45 * Math.abs(Math.sin(t / 900 + q.f))})`;
-      g.beginPath(); g.arc(q.x * w + Math.sin(t / 1500 + q.f) * 12, y * h, q.r, 0, 7); g.fill();
-    }
-  });
-}
-
 export function sonar(caja) {
   lienzo(caja, (g, w, h, t) => {
     const x = w * .8, y = h * .45, R = Math.max(w, h) * .55;
