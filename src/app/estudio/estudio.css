@@ -57,6 +57,7 @@ a.chip[aria-current=true]{background:var(--ink);color:var(--paper);border-color:
 .lista-err{columns:2 14rem;padding-left:1.2rem}
 
 /* Lector */
+body[data-vista=tema] .lectura-barra{display:none}
 .lx-barra{position:fixed;inset:0 0 auto;height:4px;z-index:30;pointer-events:none}.lx-barra i{display:block;height:100%;background:var(--olive);transform-origin:left;transform:scaleX(0)}
 .lx-cab{max-width:62rem;margin-bottom:1.4rem}.lx-cab h1{font-size:clamp(2.2rem,4.6vw,3.6rem);margin-bottom:.7rem;text-wrap:balance}
 .lx-datos{display:flex;flex-wrap:wrap;gap:.2rem 1.3rem;list-style:none;padding:0;margin:0 0 .8rem;color:var(--muted)}
@@ -116,6 +117,8 @@ a.chip[aria-current=true]{background:var(--ink);color:var(--paper);border-color:
 .dg .dg-eti{font-size:13.5px;fill:var(--muted)}.dg .dg-fuerte{font-weight:700}
 .dg-rej{stroke:var(--line);stroke-width:.8;fill:none}.dg-eje{stroke:var(--ink);stroke-width:1.6;fill:none}.dg-cur{fill:none;stroke-width:2.8;stroke-linejoin:round}
 .dg-area{fill:var(--d-azul);opacity:.2}.dg-vec{fill:none;stroke-width:3}.dg-forma{fill:color-mix(in srgb,var(--d-gris) 16%,transparent);stroke:var(--ink);stroke-width:1.8}
+
+@media(max-width:40rem){.dg-marco svg{min-width:min(38rem,var(--an))}}
 
 /* Simulaciones */
 .sm{margin:1.5rem 0;padding:1rem 1.2rem;background:var(--paper-hi);border:1.5px solid var(--line);border-radius:var(--r-m);font-size:1rem}

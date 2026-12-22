@@ -7,6 +7,10 @@ COPY public ./public
 COPY src ./src
 COPY tests ./tests
 COPY tools ./tools
+COPY contenido-ejemplo ./contenido-ejemplo
+# contenido/ es privado y opcional: el comodín evita que falle si no está.
+COPY contenid[o] ./contenido/
+COPY nginx.conf ./
 RUN npm test && SIN_COPIA_LOCAL=1 npm run build
 
 FROM nginx:stable-alpine

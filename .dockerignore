@@ -4,3 +4,10 @@ dist
 *.log
 
 .env*
+
+# No hacen falta para construir la imagen
+docs
+README.md
+*.md
+!contenido/**/*.md
+!contenido-ejemplo/**/*.md

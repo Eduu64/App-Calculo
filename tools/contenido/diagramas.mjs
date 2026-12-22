@@ -18,7 +18,7 @@ export function partir(t, n) {
 const texto = (ls, x, y, cls = '', ancla = 'middle') => ls.map((l, i) => `<text x="${x}" y="${y + i * 17}" text-anchor="${ancla}" class="${cls}">${esc(l)}</text>`).join('');
 const lienzo = (w, h, titulo, cuerpo, cls = '') => {
   if (![w, h].every(Number.isFinite)) throw new Error('medidas no válidas');
-  return `<figure class="dg ${cls}"><div class="dg-marco"><svg viewBox="0 0 ${Math.ceil(w)} ${Math.ceil(h)}" style="max-width:${Math.ceil(w)}px" role="img" aria-label="${esc(titulo)}">${cuerpo}</svg></div><figcaption>${esc(titulo)}</figcaption></figure>`;
+  return `<figure class="dg ${cls}"><div class="dg-marco"><svg viewBox="0 0 ${Math.ceil(w)} ${Math.ceil(h)}" style="max-width:${Math.ceil(w)}px;--an:${Math.ceil(w)}px" role="img" aria-label="${esc(titulo)}">${cuerpo}</svg></div><figcaption>${esc(titulo)}</figcaption></figure>`;
 };
 const PUNTA = id => `<defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>`;
 let serie = 0;
@@ -79,8 +79,8 @@ function flujo(t, titulo) {
     const a = nodos.get(e.a), b = nodos.get(e.b);
     if (e.a === e.b) return '';
     if (nivel[e.b] === nivel[e.a] + 1) {
-      const y1 = a.y + a.h, m = (b.y + y1) / 2;
-      return `<path class="dg-lin" marker-end="url(#${id})" d="M${a.x} ${y1}V${m}H${b.x}V${b.y - 2}"/>${e.t ? texto([e.t], (a.x + b.x) / 2 + (a.x === b.x ? 6 : 0), m - 5, 'dg-eti', a.x === b.x ? 'start' : 'middle') : ''}`;
+      const y1 = a.y + a.h, m = b.y - 26, sola = aristas.filter(z => z.b === e.b).length === 1;
+      return `<path class="dg-lin" marker-end="url(#${id})" d="M${a.x} ${y1}V${m}H${b.x}V${b.y - 2}"/>${e.t ? (sola || a.x === b.x ? texto([e.t], b.x + 8, b.y - 11, 'dg-eti', 'start') : texto([e.t], (a.x + b.x) / 2, m - 5, 'dg-eti', 'middle')) : ''}`;
     }
     const lado = nivel[e.b] > nivel[e.a] ? 1 : -1, xl = lado > 0 ? W - 22 : 22;
     return `<path class="dg-lin" marker-end="url(#${id})" d="M${a.x + lado * a.w / 2} ${a.y + a.h / 2}H${xl}V${b.y + b.h / 2}H${b.x + lado * (b.w / 2 + 2)}"/>${e.t ? texto([e.t], xl - lado * 6, (a.y + b.y) / 2 + 20, 'dg-eti', lado > 0 ? 'end' : 'start') : ''}`;
