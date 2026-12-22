@@ -1,0 +1,95 @@
+// Progreso de los temas guiados, común a las tres oposiciones. Convive con cipet.v2, ita.v1 y el laboratorio, que no se tocan.
+const KEY = 'academia.v3', DIA = 864e5;
+export const vacio = () => ({v: 3, t: {}, q: {}, f: {}, e: {}, fav: [], rep: [], notas: {}, sub: {}, err: {}, ses: [], sims: [], dias: {}, ult: {}, cfg: {}});
+let mem = null, almacen = globalThis.localStorage, pend = 0;
+export const usarAlmacen = a => { almacen = a; mem = null; }; // para las pruebas
+export function d() {
+  if (mem) return mem;
+  try { mem = {...vacio(), ...JSON.parse(almacen.getItem(KEY) || '{}')}; } catch { mem = vacio(); }
+  return mem;
+}
+export function guardar() { try { almacen.setItem(KEY, JSON.stringify(mem)); return true; } catch { return false; } }
+export const guardarLuego = () => { clearTimeout(pend); pend = setTimeout(guardar, 400); };
+export const dia = (ms = Date.now()) => new Date(ms).toLocaleDateString('sv');
+export const tema = id => d().t[id] ??= {seg: 0};
+export const opDe = id => id.split('-')[0];
+const temaDe = id => id.split('/')[0];
+
+function actividad(op, k, n = 1) { const x = d().dias[dia()] ??= {}; const o = x[op] ??= {q: 0, ok: 0, f: 0, e: 0, seg: 0}; o[k] = (o[k] || 0) + n; }
+export function sumarTiempo(id, seg) { tema(id).seg += seg; actividad(opDe(id), 'seg', seg); guardarLuego(); }
+
+// Repetición espaciada (cajas de Leitner). Acertar sube una caja; fallar vuelve a la primera.
+export const ESPERA = [0, 1, 3, 7, 16, 35, 75];
+export function repasar(reg, ok, ahora = Date.now()) {
+  const r = reg ?? {c: 0, n: 0, ok: 0};
+  r.n++; if (ok) r.ok++;
+  r.c = ok ? Math.min(r.c + 1, ESPERA.length - 1) : 0;
+  r.p = ok ? ahora + ESPERA[r.c] * DIA : ahora; r.u = ok ? 1 : 0; r.d = ahora;
+  return r;
+}
+export function responder(q, ok, seg = 0) {
+  const x = d(); x.q[q.id] = repasar(x.q[q.id], ok); if (seg) x.q[q.id].s = Math.round(((x.q[q.id].s || seg) + seg) / 2);
+  const t = tema(temaDe(q.id)); (t.h ??= []).push([ok ? 1 : 0, dia()]); if (t.h.length > 40) t.h.shift();
+  if (ok) delete x.err[q.id];
+  const op = opDe(q.id); actividad(op, 'q'); if (ok) actividad(op, 'ok'); guardar();
+}
+export function tarjeta(id, ok) { const x = d(); x.f[id] = repasar(x.f[id], ok); actividad(opDe(id), 'f'); guardar(); }
+export function ejercicio(id, modo, ok) { const x = d(), r = x.e[id] ??= {n: 0, ok: 0}; r.n++; if (ok) r.ok++; r.m = modo; r.d = Date.now(); actividad(opDe(id), 'e'); guardar(); }
+
+/** Estado de un tema con criterios públicos. `ficha` aporta cuántas preguntas tiene. */
+export const CRITERIOS = {
+  leido: 'Has llegado al final de la lectura.', estudiado: 'Lo has marcado tú como estudiado.',
+  practicado: 'Has contestado al menos 10 preguntas distintas del tema (o todas, si tiene menos).',
+  dominado: 'Al menos un 80 % de acierto en tus últimas 20 respuestas, con 15 o más, repartidas en dos días distintos.'
+};
+export function estado(f) {
+  const x = d(), t = x.t[f.id] || {}, vistas = Object.keys(x.q).filter(k => k.startsWith(f.id + '/')).length;
+  const u = (t.h || []).slice(-20), ok = u.reduce((a, b) => a + b[0], 0);
+  const r = {leido: !!t.leido, estudiado: !!t.est, practicado: vistas > 0 && vistas >= Math.min(10, f.nt || 10), vistas, n: u.length, acierto: u.length ? ok / u.length : null};
+  r.dominado = r.practicado && u.length >= 15 && r.acierto >= .8 && new Set(u.map(z => z[1])).size >= 2;
+  r.pct = (r.leido ? 20 : 0) + (r.estudiado ? 25 : 0) + (r.practicado ? 25 : 0) + (r.dominado ? 30 : 0);
+  return r;
+}
+export const progreso = fichas => fichas.length ? Math.round(fichas.reduce((a, f) => a + estado(f).pct, 0) / fichas.length) : 0;
+export const pendientes = (tipo, prefijo, ahora = Date.now()) => Object.entries(d()[tipo]).filter(([k, r]) => k.startsWith(prefijo) && r.p <= ahora).sort((a, b) => a[1].p - b[1].p).map(x => x[0]);
+export const fallos = prefijo => Object.entries(d().q).filter(([k, r]) => k.startsWith(prefijo) && !r.u).map(x => x[0]);
+export function alternar(lista, id) { const l = d()[lista], i = l.indexOf(id); if (i < 0) l.push(id); else l.splice(i, 1); guardar(); return i < 0; }
+export function racha() { const x = d().dias; let n = 0, t = Date.now(); if (!x[dia(t)]) t -= DIA; while (x[dia(t)]) { n++; t -= DIA; } return n; }
+export const segundosHoy = () => Object.values(d().dias[dia()] || {}).reduce((a, o) => a + (o.seg || 0), 0);
+
+// Copia completa: incluye también el progreso de las secciones anteriores.
+const ANTIGUAS = ['cipet.v2', 'ita.v1'];
+export function exportarTodo() {
+  const otras = {};
+  for (let i = 0; i < almacen.length; i++) { const k = almacen.key(i); if (k !== KEY && !/token|clave|sesion/i.test(k)) otras[k] = almacen.getItem(k); }
+  return JSON.stringify({formato: 'academia-oposiciones', version: 3, fecha: new Date().toISOString(), academia: d(), otras});
+}
+export function importarTodo(txt) {
+  const j = JSON.parse(txt);
+  if (j.version === 2 && j.temas) { almacen.setItem('cipet.v2', JSON.stringify({temas: j.temas, fallos: j.fallos || {}, sims: j.sims || [], dias: j.dias || {}})); return 'Progreso antiguo de Ingenieros recuperado.'; }
+  if (j.formato !== 'academia-oposiciones' || j.academia?.v !== 3) throw new Error('El archivo no es una copia de Academia Oposiciones.');
+  for (const [k, v] of Object.entries(j.otras || {})) if (typeof v === 'string') almacen.setItem(k, v);
+  mem = {...vacio(), ...j.academia}; guardar();
+  return `Copia del ${new Date(j.fecha).toLocaleDateString('es-ES')} recuperada (${ANTIGUAS.filter(k => j.otras?.[k]).length + 1} registros de progreso).`;
+}
+
+/** Sesión de estudio: reparte los minutos entre repaso, teoría y práctica según lo que hay pendiente. */
+export function planificar({fichas, minutos, examen, ahora = Date.now()}) {
+  const pasos = [], pre = fichas[0] ? opDe(fichas[0].id) + '-' : '', x = d();
+  let q = minutos; const add = (tipo, min, extra) => { min = Math.min(Math.round(min), q); if (min >= 3) { pasos.push({tipo, min, ...extra}); q -= min; } };
+  const fl = pendientes('f', pre, ahora), fa = fallos(pre), pr = pendientes('q', pre, ahora).filter(k => !fa.includes(k));
+  const dias = examen ? Math.ceil((new Date(examen + 'T09:00') - ahora) / DIA) : null, cerca = dias !== null && dias >= 0 && dias <= 30;
+  if (fl.length) add('tarjetas', Math.min(minutos * .2, Math.max(3, fl.length * .4)), {n: fl.length, por: `${fl.length} tarjetas tocan hoy`});
+  if (fa.length) add('fallos', Math.min(minutos * (cerca ? .35 : .2), Math.max(3, fa.length * 1.5)), {n: fa.length, por: `${fa.length} preguntas falladas sin recuperar`});
+  const con = fichas.map(f => ({f, e: estado(f), t: x.t[f.id]}));
+  const debil = con.filter(z => z.e.n >= 5 && z.e.acierto < .7).sort((a, b) => a.e.acierto - b.e.acierto)[0];
+  if (debil) add('ejercicios', minutos * .2, {id: debil.f.id, titulo: debil.f.titulo, por: `tu acierto reciente es del ${Math.round(debil.e.acierto * 100)} %`});
+  const nuevo = con.find(z => z.t?.pos && !z.e.estudiado) || con.find(z => !z.e.estudiado);
+  if (nuevo && (!cerca || !pasos.length) && q >= 8) {
+    const lee = q * .65; add('leer', lee, {id: nuevo.f.id, titulo: nuevo.f.titulo, por: nuevo.t?.pos ? 'lo dejaste a medias' : 'es el siguiente tema sin estudiar'});
+    add('test', q, {id: nuevo.f.id, titulo: nuevo.f.titulo, por: 'para fijar lo que acabas de leer'});
+  }
+  if (q >= 3 && pr.length) add('repaso', q, {n: pr.length, por: `${pr.length} preguntas acertadas hace días`});
+  if (q >= 3) add('mixto', q, {por: cerca ? `quedan ${dias} días para el examen` : 'preguntas de temas ya vistos'});
+  return pasos;
+}

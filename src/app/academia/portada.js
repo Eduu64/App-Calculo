@@ -3,9 +3,13 @@ import {BANCO} from '../banco.js';
 import {retoHTML, reto} from './reto.js';
 import {personaje} from '../arte.js';
 import {$} from '../ui.js';
-import {PREG, TEMAS} from './ita.js';
+import {CIFRAS, FICHAS} from '../estudio/temas.js';
+import {resumenInicio, avisoPlazo, avanceTarjeta} from '../estudio/panel.js';
 import {chispas, trayectoria, contadores} from './fx.js';
 import {escenaIngenieros} from './escenas.js';
+
+// Ilustración de A2: un edificio público y una red de nodos.
+const escenaA2 = () => `<svg class="escena" viewBox="0 0 600 480" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><rect width="600" height="480" fill="#232a63"/><g stroke="#7d8bf0" stroke-width="2" fill="none" opacity=".6"><path d="M60 70L180 130L300 60L430 120L540 60M180 130L300 190L430 120M60 70L90 200L180 130M540 60L520 190L430 120"/></g><g fill="#aeb8ff">${[[60, 70], [180, 130], [300, 60], [430, 120], [540, 60], [90, 200], [520, 190]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9"/>`).join('')}</g><g fill="#e8ebff"><path d="M150 250L300 175L450 250Z"/><rect x="150" y="258" width="300" height="16"/>${[0, 1, 2, 3, 4].map(i => `<rect x="${170 + i * 58}" y="280" width="28" height="110"/>`).join('')}<rect x="140" y="394" width="320" height="18"/></g></svg>`;
 
 const FASES = [
   ['Planifica', 'Mira qué pide tu convocatoria y qué temas caen más. Empieza por ahí.'],
@@ -14,11 +18,11 @@ const FASES = [
   ['Ve a por la plaza', 'Repasa tus fallos hasta que dejen de serlo.']
 ];
 const DENTRO = [
-  ['Temario completo', 'Los 30 temas oficiales de Ingenieros y los 49 de ITA, con chuletas.', '#/temario', '#/ita-temario'],
-  ['Preguntas de examen', 'Corrección al momento y repaso de lo que fallas.', '#/entrenar', '#/ita-entrenar'],
-  ['Ejercicios sin límite', 'Se generan al momento, con números distintos y la solución explicada.', '#/laboratorio', '#/ita-ilimitados'],
-  ['Simulacros', 'Con tiempo y nota como en el examen real.', '#/simulacro', '#/ita-simulacro'],
-  ['Tu progreso', 'Acierto por tema y puntos débiles, guardado en tu equipo.', '#/progreso', '#/ita-progreso']
+  ['Temario completo', 'Los programas oficiales de las tres oposiciones, tema a tema.', '#/temario', '#/ita-temario', '#/estudio?op=a2'],
+  ['Preguntas de examen', 'Corrección al momento y repaso de lo que fallas.', '#/entrenar', '#/ita-entrenar', '#/test?op=a2'],
+  ['Práctica sin límite', 'Ejercicios con números nuevos en Ingenieros e ITA, y tarjetas de memoria en A2.', '#/laboratorio', '#/ita-ilimitados', '#/flash?op=a2'],
+  ['Simulacros', 'Con tiempo y nota como en el examen real.', '#/simulacro', '#/ita-simulacro', '#/simulacro-guiado?op=a2'],
+  ['Tu progreso', 'Acierto por tema y puntos débiles, guardado en tu equipo.', '#/progreso', '#/ita-progreso', '#/avance?op=a2']
 ];
 const ICONOS = [
   ['#dfecdf', '#295e52', '<path d="M16 8Q10 4 3 6V25Q10 23 16 27Q22 23 29 25V6Q22 4 16 8V27"/><path class="accent " pathLength="1" d="M8 11L12 12M8 16L12 17M21 6V16L24 14L26 16V6"/>'],
@@ -28,11 +32,11 @@ const ICONOS = [
   ['#efe6f3', '#63457d', '<path d="M4 4V28H29M10 23V19M17 23V15M24 23V12"/><path class="accent " pathLength="1" d="M8 14L13 10L17 12L26 4M20 4H26V10"/>'],
 ];
 const DUDAS = [
-  ['¿Cuánto resta cada fallo?', 'En Ingenieros, un tercio en Matemáticas y Física; en Inglés no restan. En ITA, un cuarto en el primer ejercicio y en el de inglés.'],
+  ['¿Cuánto resta cada fallo?', 'En Ingenieros, un tercio en Matemáticas y Física; en Inglés no restan. En ITA, un cuarto en el primer ejercicio y en el de inglés. En A2, un tercio.'],
   ['¿El examen de Ingenieros es igual en Tierra, Armada y Aire?', 'Matemáticas, Física, Inglés y las pruebas físicas son comunes. Cada cuerpo añade una prueba específica sobre sus cometidos.'],
   ['¿De qué constan los exámenes de ITA?', 'Tres ejercicios: un test de 70 preguntas, cinco supuestos teórico-prácticos y uno de inglés que puntúa pero no elimina.'],
-  ['¿Dónde se guarda mi progreso?', 'Solo en el navegador que uses. Ingenieros e ITA llevan cuentas separadas.'],
-  ['¿Es una web oficial?', 'No. Es un recurso de estudio propio, sin relación con el Ministerio de Defensa. La referencia siempre es el BOE.']
+  ['¿Dónde se guarda mi progreso?', 'Solo en el navegador que uses. Cada oposición lleva su cuenta. En «Mi avance» puedes descargar una copia.'],
+  ['¿Es una web oficial?', 'No. Es un recurso de estudio propio, sin relación con la Administración. La referencia siempre es el BOE.']
 ];
 
 export function portada(v, seccion) {
@@ -40,13 +44,15 @@ export function portada(v, seccion) {
     v.dataset.listo = 1;
     v.innerHTML = `
     <section class="apertura">
-      <div class="ap-txt"><h1>Prepara tu plaza en Defensa a tu ritmo</h1>
-        <p>Temario, exámenes reales y ejercicios sin límite para estudiar por tu cuenta. Elige tu oposición.</p></div>
+      <div class="ap-txt"><h1>Academia Oposiciones</h1>
+        <p>Tu espacio personal de preparación y entrenamiento.</p></div>
+      <div data-resumen></div>
       <div class="puertas">
         ${[['ingenieros', '<img class="escena" src="fotos/ingenieros.webp" alt="Antenas y radar sobre un monte" width="1270" height="950" fetchpriority="high" data-respaldo>', 'Ingenieros', 'Cuerpos de Ingenieros de Tierra, Armada y Aire', 'Matemáticas, Física e Inglés'],
-           ['ita', '<img class="escena" src="fotos/l61.jpg" alt="El buque Juan Carlos I navegando" width="1920" height="1280" fetchpriority="high">', 'ITA Armada', 'Ingenieros Técnicos de Arsenales', 'Informática, supuestos e Inglés']].map(([k, imagen, n, cuerpo, que]) => `
+           ['ita', '<img class="escena" src="fotos/l61.jpg" alt="El buque Juan Carlos I navegando" width="1920" height="1280" fetchpriority="high">', 'ITA Armada', 'Ingenieros Técnicos de Arsenales', 'Informática, supuestos e Inglés'],
+           ['a2', escenaA2(), 'A2 AGE', 'Gestión de Sistemas e Informática', '58 temas, test y supuesto']].map(([k, imagen, n, cuerpo, que]) => `
         <a class="puerta p-${k}" href="#/${k}">${imagen}
-          <span class="p-txt"><span class="p-nombre">${n}</span><span>${cuerpo}</span><span class="p-que">${que}</span><span class="btn btn-main">Estudiar ${n}</span></span></a>`).join('')}
+          <span class="p-txt"><span class="p-nombre">${n}</span><span>${cuerpo}</span><span class="p-que">${que}</span><span class="p-av" data-av="${k}"></span><span class="btn btn-main">Estudiar ${n}</span></span></a>`).join('')}
       </div>
     </section>
     <section class="teo"><div class="teo-pj">${personaje('teo')}</div>
@@ -54,7 +60,7 @@ export function portada(v, seccion) {
       <ol class="tres"><li><b>Lee</b> el tema y su chuleta.</li><li><b>Practica</b> con preguntas reales.</li><li><b>Repite</b> con ejercicios ilimitados.</li></ol></div></section>
     <section class="numeros" aria-label="Lo que hay dentro">
       <p><b data-cuenta="30">30</b> temas oficiales de Ingenieros</p><p><b data-cuenta="${BANCO.length}">${BANCO.length}</b> preguntas de Ingenieros</p>
-      <p><b data-cuenta="${TEMAS.length}">${TEMAS.length}</b> temas de ITA</p><p><b data-cuenta="${PREG.length}">${PREG.length}</b> preguntas reales de ITA</p></section>
+      <p><b data-cuenta="${CIFRAS.ita.temas}">${CIFRAS.ita.temas}</b> temas de ITA</p><p><b data-cuenta="${CIFRAS.ita.preguntas}">${CIFRAS.ita.preguntas}</b> preguntas reales de ITA</p><p><b data-cuenta="${FICHAS.length}">${FICHAS.length}</b> temas guiados con test</p></section>
 
     <section class="bloque trayecto" id="metodo" tabindex="-1">
       <h2>De la convocatoria a la plaza</h2>
@@ -75,14 +81,14 @@ export function portada(v, seccion) {
     </section>
 
     <section class="bloque"><h2>Lo que tienes dentro</h2>
-      <div class="dentro">${DENTRO.map(([t, d, c, i], n) => `<article><span class="ico-rec" style="--shade:${ICONOS[n][0]};--pen:${ICONOS[n][1]}"><svg viewBox="0 0 32 32" aria-hidden="true">${ICONOS[n][2]}</svg></span><h3>${t}</h3><p>${d}</p><p class="ir"><a href="${c}">En Ingenieros</a><a href="${i}">En ITA</a></p></article>`).join('')}</div></section>
+      <div class="dentro">${DENTRO.map(([t, d, c, i, a], n) => `<article><span class="ico-rec" style="--shade:${ICONOS[n][0]};--pen:${ICONOS[n][1]}"><svg viewBox="0 0 32 32" aria-hidden="true">${ICONOS[n][2]}</svg></span><h3>${t}</h3><p>${d}</p><p class="ir"><a href="${c}">En Ingenieros</a><a href="${i}">En ITA</a><a href="${a}">En A2</a></p></article>`).join('')}</div></section>
 
     ${retoHTML}
 
     <section class="bloque" id="faq" tabindex="-1"><h2>Preguntas frecuentes</h2>
       <div class="dudas">${DUDAS.map(([p, r]) => `<details><summary>${p}</summary><p>${r}</p></details>`).join('')}</div></section>
 
-    <section class="bloque cierre"><div>${personaje('teo', 'firme')}</div><div><h2>Hoy también se estudia</h2><p>Veinte preguntas al día valen más que un atracón el último mes.</p><div class="cta"><a class="btn btn-main" href="#/entrenar">Entrenar Ingenieros</a><a class="btn btn-claro" href="#/ita-entrenar">Entrenar ITA</a></div></div></section>`;
+    <section class="bloque cierre"><div>${personaje('teo', 'firme')}</div><div><h2>Hoy también se estudia</h2><p>Veinte preguntas al día valen más que un atracón el último mes.</p><div class="cta"><a class="btn btn-main" href="#/entrenar">Entrenar Ingenieros</a><a class="btn btn-claro" href="#/ita-entrenar">Entrenar ITA</a><a class="btn btn-claro" href="#/test?op=a2">Entrenar A2</a></div></div></section>`;
     reto(v);
     // Si la foto no está (no va en el repositorio), vuelve la ilustración propia.
     $('[data-respaldo]', v)?.addEventListener('error', e => e.target.replaceWith(Object.assign(document.createElement('div'), {innerHTML: escenaIngenieros()}).firstElementChild), {once: true});
@@ -90,6 +96,8 @@ export function portada(v, seccion) {
     contadores(v);
     parallax($('.apertura', v));
   }
+  $('[data-resumen]', v).innerHTML = resumenInicio() + avisoPlazo();
+  for (const [k, o] of [['ingenieros', 'ing'], ['ita', 'ita'], ['a2', 'a2']]) { const a = avanceTarjeta(o); $(`[data-av=${k}]`, v).textContent = `${a.listos} de ${a.total} temas guiados. Llevas un ${a.pct} %`; }
   trayectoria(v);
   if (seccion) requestAnimationFrame(() => $('#' + seccion, v).scrollIntoView());
 }

@@ -1,0 +1,786 @@
+{
+"a2": [
+{
+"id": "I",
+"titulo": "Organización del Estado y Administración electrónica",
+"temas": [
+{
+"n": 1,
+"t": "La Constitución Española de 1978. Derechos y deberes fundamentales. Su garantía y suspensión. La Corona: funciones constitucionales del Rey."
+},
+{
+"n": 2,
+"t": "Las Cortes Generales: atribuciones del Congreso de los Diputados y del Senado. El Tribunal Constitucional: composición y atribuciones. El Defensor del Pueblo."
+},
+{
+"n": 3,
+"t": "El Gobierno: composición, nombramiento y cese. Las funciones del Gobierno. Relaciones entre el Gobierno y las Cortes Generales."
+},
+{
+"n": 4,
+"t": "La Ley 19/2013, de 9 de diciembre, de transparencia, acceso a la información pública y buen gobierno. La Agenda 2030 y los Objetivos de Desarrollo Sostenible."
+},
+{
+"n": 5,
+"t": "Políticas de igualdad y contra la violencia de género. Políticas de igualdad de trato y no discriminación de las personas LGTBI. Discapacidad y dependencia: régimen jurídico."
+},
+{
+"n": 6,
+"t": "La sociedad de la información. La Agenda Digital para España. Identidad y firma electrónica: régimen jurídico. Reglamento eIDAS. El DNI electrónico."
+},
+{
+"n": 7,
+"t": "La protección de datos personales y su régimen jurídico: principios, derechos, responsable y encargado del tratamiento, delegado y autoridades de protección de datos. Derechos digitales. Reglamento europeo de Inteligencia Artificial y adaptación del ordenamiento jurídico español al mismo."
+},
+{
+"n": 8,
+"t": "Las leyes de Procedimiento Administrativo Común de las Administraciones Públicas y de Régimen Jurídico del Sector Público. El texto refundido del Estatuto Básico del Empleado Público."
+},
+{
+"n": 9,
+"t": "Instrumentos para el acceso electrónico a las Administraciones públicas: sedes electrónicas, canales y punto de acceso, identificación y autenticación. Datos abiertos. Normativa vigente de reutilización de la información del sector público. La gestión electrónica de los procedimientos administrativos. Esquema Nacional de Seguridad (ENS). Esquema Nacional de Interoperabilidad (ENI). Normas técnicas de interoperabilidad. Guías CCN-STIC serie 800."
+},
+{
+"n": 10,
+"t": "Instrumentos y órganos para la cooperación entre Administraciones públicas en materia de Administración electrónica. Infraestructuras y servicios comunes. Plataformas de validación e interconexión de redes."
+}
+]
+},
+{
+"id": "II",
+"titulo": "Tecnología básica",
+"temas": [
+{
+"n": 1,
+"t": "Tecnologías actuales de ordenadores: de los dispositivos móviles a los superordenadores y arquitecturas escalables y de altas prestaciones. Computación en la nube. Base tecnológica. Componentes, funcionalidades y capacidades."
+},
+{
+"n": 2,
+"t": "Conceptos y fundamentos de los sistemas operativos. Características técnicas, funcionales y de administración: Windows, Linux, Unix y otros. Sistemas operativos para dispositivos móviles."
+},
+{
+"n": 3,
+"t": "Características técnicas de los lenguajes y paradigmas actuales de programación."
+},
+{
+"n": 4,
+"t": "Inteligencia de negocios: cuadros de mando integral, sistemas de soporte a las decisiones, sistemas de información ejecutiva y almacenes de datos. OLTP y OLAP."
+},
+{
+"n": 5,
+"t": "La arquitectura ANSI/SPARC. Sistemas de gestión de bases de datos relacionales. El lenguaje SQL. Normas y estándares para la interoperabilidad entre gestores de bases de datos relacionales."
+},
+{
+"n": 6,
+"t": "Arquitectura de sistemas cliente-servidor, multicapas y multidispositivo: tipología. Componentes. Interoperabilidad de componentes. Ventajas e inconvenientes. Arquitectura de servicios web."
+},
+{
+"n": 7,
+"t": "Modelo de desarrollo de aplicaciones basado en contenedores y microservicios. Arquitectura y soluciones. Despliegue, monitorización y escalado."
+},
+{
+"n": 8,
+"t": "El modelo TCP/IP y el modelo de referencia de interconexión de sistemas abiertos (OSI) de ISO: arquitectura, capas, interfaces, protocolos, direccionamiento y encaminamiento."
+},
+{
+"n": 9,
+"t": "Lenguajes de marca o etiqueta. Características y funcionalidades. SGML, HTML, XML y sus derivaciones. Lenguajes de script."
+},
+{
+"n": 10,
+"t": "Análisis y gestión de riesgos de los sistemas de información. Herramientas."
+},
+{
+"n": 11,
+"t": "Auditoría Informática: objetivos, alcance y metodología. Técnicas y herramientas. Normas y estándares. Auditoría del ENS y de protección de datos. Auditoría de seguridad física."
+},
+{
+"n": 12,
+"t": "Gestión de la atención a clientes y usuarios: centros de contacto, CRM. Arquitectura multicanal. Sistemas de respuesta de voz interactiva (IVR). Voice XML."
+},
+{
+"n": 13,
+"t": "Seguridad física y lógica de un sistema de información. Herramientas en ciberseguridad. Gestión de incidentes. Informática forense."
+},
+{
+"n": 14,
+"t": "Software libre y software propietario. Características y tipos de licencias. La protección jurídica de los programas de ordenador. Tecnologías de protección de derechos digitales."
+},
+{
+"n": 15,
+"t": "Técnicas de evaluación de alternativas y análisis de viabilidad. Planificación, presupuestación y control de costes de un proyecto informático."
+},
+{
+"n": 16,
+"t": "Sistemas de gestión documental y de contenidos. Sindicación de contenido. Sistemas de gestión de flujos de trabajo. Búsqueda de información: robots, spiders, otros. Posicionamiento y buscadores (SEO). Herramientas de trabajo colaborativo y redes sociales."
+},
+{
+"n": 17,
+"t": "Fundamentos de Inteligencia Artificial, tecnologías asociadas y áreas de aplicación."
+}
+]
+},
+{
+"id": "III",
+"titulo": "Desarrollo de sistemas",
+"temas": [
+{
+"n": 1,
+"t": "Concepto del ciclo de vida de los sistemas y fases. Modelos de ciclo de vida."
+},
+{
+"n": 2,
+"t": "Gestión y planificación del proceso de desarrollo. Técnicas y prácticas de gestión y planificación de proyectos. Metodologías de desarrollo."
+},
+{
+"n": 3,
+"t": "Estrategias de determinación de requerimientos: entrevistas, derivación de sistemas existentes, análisis y prototipos. La especificación de requisitos de software."
+},
+{
+"n": 4,
+"t": "Modelado de datos y metodologías. Diseño de bases de datos. El modelo lógico relacional. Normalización. Diseño lógico y físico. Problemas de concurrencia de acceso. Mecanismos de resolución de conflictos."
+},
+{
+"n": 5,
+"t": "Tipos abstractos de datos y estructuras de datos. Organizaciones de ficheros. Estrategias de diseño de algoritmos. Tipos de algoritmos: ordenación y búsqueda."
+},
+{
+"n": 6,
+"t": "Construcción del sistema. Entornos de construcción y generación de código. Despliegue de aplicaciones e integración continua. Dev-Ops. Estándares de documentación. Manuales de usuario y manuales técnicos. Formación de usuarios y personal técnico: métodos y materiales."
+},
+{
+"n": 7,
+"t": "Pruebas. Planificación y documentación. Utilización de datos de prueba. Pruebas de software, hardware, procedimientos y datos."
+},
+{
+"n": 8,
+"t": "Instalación y cambio. Estrategias de sustitución. Recepción e instalación. Evaluación post-implementación. Mantenimiento."
+},
+{
+"n": 9,
+"t": "Análisis y diseño orientado a objetos. Elementos. El proceso unificado de software. El lenguaje de modelado unificado (UML). Patrones de diseño."
+},
+{
+"n": 10,
+"t": "La arquitectura Java EE/Jakarta EE. Características de funcionamiento. Elementos constitutivos. Productos y herramientas. Persistencia. Seguridad."
+},
+{
+"n": 11,
+"t": "La plataforma.NET. Modelo de programación. Servicios. Herramientas. Persistencia. Seguridad."
+},
+{
+"n": 12,
+"t": "Aplicaciones web. Diseño web multiplataforma/multidispositivo. Desarrollo web front-end y en servidor. Componentes de tecnologías de programación. Servicios web: estándares, protocolos asociados, interoperabilidad y seguridad. Internacionalización y localización."
+},
+{
+"n": 13,
+"t": "La calidad del software y su medida. Modelos, métricas, normas y estándares."
+},
+{
+"n": 14,
+"t": "Accesibilidad, diseño universal y usabilidad. Accesibilidad y usabilidad de las tecnologías, productos y servicios relacionados con la sociedad de la información. Experiencia de Usuario o UX. La Guía de comunicación digital de la Administración del Estado."
+},
+{
+"n": 15,
+"t": "Minería de datos. Aplicación a la resolución de problemas de gestión. Tecnología y algoritmos. Procesamiento analítico en línea (OLAP). Big data. Entornos Hadoop o similares. Bases de datos NoSQL."
+}
+]
+},
+{
+"id": "IV",
+"titulo": "Sistemas y comunicaciones",
+"temas": [
+{
+"n": 1,
+"t": "Administración del sistema operativo y software de base."
+},
+{
+"n": 2,
+"t": "Administración de sistemas de gestión de bases de datos."
+},
+{
+"n": 3,
+"t": "Mantenimiento de equipos e instalaciones. Tipos de mantenimiento. Gestión de incidencias. Procedimientos de backup y recuperación."
+},
+{
+"n": 4,
+"t": "Gestión de la configuración. Control de cambios y de versiones. Técnicas y herramientas de operación automática. Evaluación y monitorización del rendimiento de sistemas, infraestructuras y servicios. Gestión de la capacidad. Herramientas y técnicas utilizables."
+},
+{
+"n": 5,
+"t": "Almacenamiento de datos: arquitectura, tipos, componentes, protocolos, gestión y administración. Virtualización del almacenamiento."
+},
+{
+"n": 6,
+"t": "Planificación física y dimensionamiento de un centro de procesamiento de datos. Virtualización y consolidación de servidores y recursos. Vulnerabilidades, riesgo y protección. Sistemas de alta disponibilidad y balanceo de carga. Recuperación ante desastres."
+},
+{
+"n": 7,
+"t": "Medios de transmisión guiados y no guiados (inalámbricos): tipos y parámetros significativos. Elementos de cableado estructurado."
+},
+{
+"n": 8,
+"t": "Redes locales. Tipología, protocolos y técnicas de transmisión. Métodos de acceso. Dispositivos de interconexión. Seguridad. Normativa Reguladora."
+},
+{
+"n": 9,
+"t": "Administración de redes locales. Gestión de usuarios y dispositivos. Monitorización y control de tráfico. Gestión SNMP."
+},
+{
+"n": 10,
+"t": "Redes de área extensa. Tecnologías WDM y MPLS SD-WAN. Protocolos de encaminamiento."
+},
+{
+"n": 11,
+"t": "Redes inalámbricas. Protocolos. Características funcionales y técnicas. Sistemas de expansión del espectro. Sistemas de acceso. Modos de operación. Seguridad. Normativa reguladora."
+},
+{
+"n": 12,
+"t": "La seguridad en redes. Seguridad perimetral. Control de accesos. Técnicas criptográficas y protocolos seguros. Mecanismos de firma digital. Redes privadas virtuales. Seguridad en el puesto del usuario."
+},
+{
+"n": 13,
+"t": "La red Internet: arquitectura de red. Principios de funcionamiento. Servicios: evolución, estado actual y perspectivas de futuro. Internet de las Cosas (IoT)."
+},
+{
+"n": 14,
+"t": "Redes de nueva generación y servicios convergentes (NGN/IMS). VoIP, ToIP y comunicaciones unificadas. Convergencia telefonía fija-telefonía móvil."
+},
+{
+"n": 15,
+"t": "Sistemas de comunicaciones móviles. Generaciones de tecnologías de telefonía móvil. Soluciones de gestión de dispositivos móviles (MDM, EMM, UEM)."
+},
+{
+"n": 16,
+"t": "Sistemas de videoconferencia. Protocolos. Dimensionamiento y calidad de servicio en las comunicaciones y acondicionamiento de salas y equipos."
+}
+]
+}
+],
+"ita": [
+{
+"id": "C",
+"titulo": "Temas comunes",
+"temas": [
+{
+"n": 1,
+"t": "La Administración General del Estado. Órganos superiores de la Administración General del Estado. Órganos territoriales de la Administración General del Estado."
+},
+{
+"n": 2,
+"t": "El ordenamiento jurídico administrativo. Fuentes. La Constitución. La Ley. Sus clases. Los tratados internacionales."
+},
+{
+"n": 3,
+"t": "El acto administrativo: concepto, elementos y clases. La eficacia de los actos administrativos. El Procedimiento Administrativo. Concepto, naturaleza y caracterización. El Procedimiento Administrativo Común. Sus fases."
+},
+{
+"n": 4,
+"t": "Régimen jurídico de los funcionarios públicos. Derechos y deberes de los funcionarios públicos. Régimen de incompatibilidades."
+},
+{
+"n": 5,
+"t": "La administración institucional. Los organismos públicos. Los organismos autónomos. Las entidades públicas empresariales. Régimen jurídico. Entidades excluidas de la regulación general."
+},
+{
+"n": 6,
+"t": "Los contratos del Sector Público: Conceptos y clases. Procedimiento de adjudicación. Su cumplimiento. La revisión de precios y otras alteraciones contractuales. Incumplimiento de los contratos del Sector Público."
+},
+{
+"n": 7,
+"t": "El Gobierno abierto. Concepto y principios informadores: colaboración, participación, transparencia y rendición de cuentas. La Ley 19/2013, de 9 de diciembre, de transparencia, acceso a la información pública y Buen gobierno El Consejo de Transparencia y Buen Gobierno: Funciones. La Oficina de Transparencia y Acceso a la Información (OTAI). El Portal de Transparencia. Las Unidades de Información y Transparencia (UITS)."
+},
+{
+"n": 8,
+"t": "Principios, políticas y medidas de igualdad de género. Normativa vigente en el ordenamiento español y en el de la Unión Europea. La Ley Orgánica 3/2007, de 22 de marzo, para la igualdad efectiva de mujeres y hombres. Políticas contra la Violencia de Género: La Ley Orgánica 1/2004, de 28 de diciembre, de Medidas de Protección Integral contra la Violencia de Género. Ley 4/2023, de 28 de febrero, para la igualdad real y efectiva de las personas trans y para la garantía de los derechos de las personas LGTBI. Políticas dirigidas a la atención de personas con discapacidad y/o dependientes."
+}
+]
+},
+{
+"id": "E",
+"titulo": "Temas específicos de Informática",
+"temas": [
+{
+"n": 1,
+"t": "El software. Definición, dominio y mitos. El proceso del Software. Modelos de proceso de software. Evaluación y mejora del proceso. Agilidad. Proceso ágil, modelos ágiles de proceso y herramientas."
+},
+{
+"n": 2,
+"t": "La ingeniería del Software. Principios fundamentales que guían el proceso, la práctica y la actividad estructural."
+},
+{
+"n": 3,
+"t": "La ingeniería de requerimientos. Establecer las bases, recoger, indagar y validar los requerimientos. Desarrollo de casos de uso y elaboración del modelo de los requerimientos. Modelado de los requerimientos. Análisis de requerimientos (objetivos, reglas, dominio y enfoques). Conceptos de modelado de datos (Objetos, atributos, relaciones), creación de un modelo de comportamiento y patrones para el modelado. Tipos de modelado."
+},
+{
+"n": 4,
+"t": "El proceso de diseño. Conceptos (abstracción, arquitectura, patrones, modularidad,…). El modelo del diseño. Diseño de la arquitectura. Diseño en el nivel de componentes. Diseño de la interfaz de usuario. Diseño basado en patrones. Diseño de Webapps."
+},
+{
+"n": 5,
+"t": "Conceptos de calidad. Definición, factores de calidad (de Garvin, de McCall,…) y dilemas (costo, riesgos,…). Técnicas de revisión. Amplificación y eliminación del defecto. Métricas de revisión. Espectro de formalidad de las revisiones. Revisiones informales. Revisiones técnicas formales. Aseguramiento de la calidad del Software. Tareas, metas y métricas del Aseguramiento de la calidad del Software."
+},
+{
+"n": 6,
+"t": "Enfoques formales. Confiabilidad, disponibilidad y seguridad del software."
+},
+{
+"n": 7,
+"t": "Estrategias de prueba de software. Verificación y validación. Pruebas de validación, del sistema y el proceso de depuración. Pruebas de aplicaciones convencionales (caja blanca, ruta básica, caja negra,… y patrones para pruebas de software). Pruebas de aplicaciones orientadas a objetos (de unidad, de integración, de validación, basada en fallo,…). Pruebas de aplicaciones web (de contenido, de interfaz de usuario, de rendimiento,…). Estrategia de cuarto limpio. Especificación formal. Diseño y pruebas de cuarto limpio. Verificación formal."
+},
+{
+"n": 8,
+"t": "Administración de proyectos. El personal. El producto (ámbito del software y descomposición del problema). El proceso (plan de desarrollo del software). El proyecto. Planificación del proyecto. Ámbito y factibilidad del software. Recursos. Estimación de proyectos. Identificación, proyección, refinamiento y manejo del riesgo del Software. Métricas del proceso y de proyecto. Medición del software. Métricas para calidad del software."
+},
+{
+"n": 9,
+"t": "Evolución histórica de los computadores. Elementos de un sistema informático. Componentes, estructura y funcionamiento de un computador. Dispositivos. Registros del procesador. Ejecución de instrucciones. Interrupciones. Jerarquía de memoria. Memoria caché. Memoria interna. Memoria externa. Entrada/Salida. Técnicas de comunicación de E/S. Periféricos."
+},
+{
+"n": 10,
+"t": "Evolución del software. Control de la evolución del software. Sistemas de control de versiones. Mantenimiento de software. Reingeniería. Ingeniería inversa. Reestructuración. Ingeniería hacia adelante."
+},
+{
+"n": 11,
+"t": "Evolución histórica, funciones, finalidad y estructura de los sistemas operativos. Sistemas de tiempo real. Sistemas multiprocesador. Sistemas operativos WINDOWS, MAC OS, LINUX, UNIX, Z/OS,…"
+},
+{
+"n": 12,
+"t": "Gestión de procesos. Especificación, estados y control de procesos o hilos. Concurrencia. Exclusión mutua y sincronización de procesos. Interbloqueo e inanición de procesos. Gestión de procesos distribuidos."
+},
+{
+"n": 13,
+"t": "Gestión de memoria. Paginación. Segmentación. Memoria virtual. Planificación uniprocesador, multiprocesador y de tiempo real."
+},
+{
+"n": 14,
+"t": "Gestión de la E/S. Planificación de discos. Gestión de ficheros."
+},
+{
+"n": 15,
+"t": "Introducción a las redes. Hardware de redes. Software de redes. Tipos de redes. Modelos de referencia de redes."
+},
+{
+"n": 16,
+"t": "Modelos de referencia de redes. Modelo OSI. Modelo TCP/IP. Estandarización de redes."
+},
+{
+"n": 17,
+"t": "Modelo OSI: Capa Física: Topología de red y medios de transmisión."
+},
+{
+"n": 18,
+"t": "Modelo OSI: Capa de Enlace: Diseño y servicios. Detección y corrección de errores. Protocolos y verificación de los mismos."
+},
+{
+"n": 19,
+"t": "Modelo OSI: Subcapa de control de acceso al medio: Problemas, protocolos y conmutación en la capa de enlace."
+},
+{
+"n": 20,
+"t": "Modelo OSI: Capa de Red: Diseño y servicios. Algoritmos de enrutamiento. Algoritmos de control de congestión. Calidad del servicio. Interconectividad."
+},
+{
+"n": 21,
+"t": "Modelo OSI: La capa de red de Internet (protocolos)."
+},
+{
+"n": 22,
+"t": "Modelo OSI: Capa de Transporte: Servicios. Protocolos de Transporte. Elementos y aspectos del desempeño."
+},
+{
+"n": 23,
+"t": "Modelo OSI: Capa de Aplicación."
+},
+{
+"n": 24,
+"t": "Diseño de redes de computadores. Planificación de la red. VLANs. Agregación de enlaces. STP. Gestión de la red. Redundancia. Gestión de la electrónica de la red. Interconexión de redes. Fundamentos de enrutamiento. Protocolos. Redistribución y selección de rutas."
+},
+{
+"n": 25,
+"t": "Administración de servidores. Configuración avanzada del servidor. Virtualización de servidores."
+},
+{
+"n": 26,
+"t": "Conceptos de Bases de datos (BBDD). Sistemas Gestores de Bases de datos (SGBD). Evolución histórica de los SGBD. Componentes. Tipos de SGBD. Arquitecturas de los SGBD."
+},
+{
+"n": 27,
+"t": "Modelo de datos. Modelo de datos Entidad-Relación. Diagrama (E-R) Entidad-Relación. Generalización y herencia."
+},
+{
+"n": 28,
+"t": "Modelo relacional. Fundamentos. Paso del modelo E-R al modelo relacional. Algebra relacional. Cálculo relacional."
+},
+{
+"n": 29,
+"t": "Otros modelos de datos: Modelo E-R extendido, Modelo objeto-relacional, Modelo orientado a objetos, Modelo de red, Modelo Jerárquico,…"
+},
+{
+"n": 30,
+"t": "Tipos de BBDD. Diseño de BBDD relacionales. Estructura. Dependencias. Normalización. Lenguajes de manipulación de datos. El lenguaje SQL."
+},
+{
+"n": 31,
+"t": "Administración de BBDD. Tareas, copias de seguridad, optimización. Transacciones. Control de concurrencia. Recuperación, seguridad e integridad de los datos. Optimización de consultas."
+},
+{
+"n": 32,
+"t": "Gestión de los datos corporativos. Almacenes de datos (Data Warehouse). Arquitectura OLAP. Minado de datos (Data Mining)."
+},
+{
+"n": 33,
+"t": "Oracle, MySQL, Postgre SQL, ADABAS, DB2, INFORMIX."
+},
+{
+"n": 34,
+"t": "Objetivos de la Programación. Clasificación de los lenguajes de programación. Compilación e intérpretes. Paradigmas de programación."
+},
+{
+"n": 35,
+"t": "Concepto de algoritmo. Notación para los programas. Técnicas de demostración (Contradicción, Inducción matemática). Algoritmia elemental (Operación elemental. Eficiencia de un algoritmo). Notación asintótica."
+},
+{
+"n": 36,
+"t": "Análisis de algoritmos (Análisis de las estructuras de control, Análisis de «caso medio» y de «caso peor»). Estructuras de datos. Algoritmos voraces. Divide y vencerás. Programación dinámica. Exploración de grafos. Algoritmos probabilistas. Algoritmos paralelos. Complejidad computacional. Algoritmos heurísticos y aproximados. Herramientas de descripción de algoritmos."
+},
+{
+"n": 37,
+"t": "Desarrollo de aplicaciones imperativas. Conceptos. Lenguajes: FORTRAN, BASIC, C, PASCAL."
+},
+{
+"n": 38,
+"t": "Desarrollo de aplicaciones orientadas a objetos. Conceptos. Programación concurrente y en tiempo real. Lenguajes: C++, Python, Java, entre otros."
+},
+{
+"n": 39,
+"t": "Desarrollo de aplicaciones paralelas y distribuidas. Desarrollo de aplicaciones asíncronas. Conceptos. OpenMP, OpenMPI,…"
+},
+{
+"n": 40,
+"t": "Desarrollo de interfaces de usuario. Conceptos. QT, C++ Builder, C#, Visual Basic,…"
+},
+{
+"n": 41,
+"t": "Desarrollo de aplicaciones web. Conceptos fundamentales. Lenguaje HTML. Hojas de estilo CSS, XML, Javascript, VBscript, PHP,…"
+},
+{
+"n": 42,
+"t": "Sistemas empotrados y de tiempo real. Conceptos. Lenguajes ensamblador. Programación de microcontroladores y microprocesadores. Arquitecturas ARM, x86,…"
+},
+{
+"n": 43,
+"t": "Dispositivos lógicos programables (FPGAs). Flujo de diseño con FPGAs. Procesadores softcore. Codiseño hardware/software. Lenguaje de programación de hardware (HDL)."
+},
+{
+"n": 44,
+"t": "Entorno HOST. Emuladores del entorno en PC. Sistema operativo z/OS. TSO. Base de datos ADABAS. Lenguaje NATURAL. Lenguaje NATURAL web. PREDICT CASE. NaturalONE."
+},
+{
+"n": 45,
+"t": "Concepto de seguridad. Políticas de seguridad. Control de acceso. Técnicas de tolerancia a fallos. Plan de recuperación ante desastres. Sistemas de respaldo."
+},
+{
+"n": 46,
+"t": "Amenazas a la seguridad (intrusos, software dañino,…). Servicios y mecanismos de seguridad (cortafuegos, antivirus,…). La seguridad en redes. Control de acceso y autenticación."
+},
+{
+"n": 47,
+"t": "Criptografía. Definición, técnicas y algoritmos de cifrado."
+},
+{
+"n": 48,
+"t": "Programas ofimáticos. Microsoft Office (Excel, Word, Powerpoint, Access). Macros y programación con Vba. Otras suites ofimáticas."
+}
+]
+}
+],
+"ing": [
+{
+"id": "M",
+"titulo": "Matemáticas",
+"temas": [
+{
+"n": 1,
+"t": "Espacios vectoriales",
+"e": [
+"1.1 Definición de espacio vectorial. Propiedades. Dependencia e independencia lineal.",
+"1.2 Subespacios vectoriales. Operaciones con subespacios. Sistema generador.",
+"1.3 Base y dimensión de un espacio vectorial. Cambio de base. Diagonalización por Jordan."
+]
+},
+{
+"n": 2,
+"t": "Resolución de sistemas de ecuaciones lineales. Operaciones con matrices",
+"e": [
+"2.1 Resolución de sistemas de ecuaciones lineales: método de eliminación de Gauss.",
+"2.2 Concepto de matriz. Tipos de matrices.",
+"2.3 Rango de una matriz. Estructura de las soluciones de un sistema.",
+"2.4 Aplicaciones lineales y operaciones con matrices.",
+"2.5 Inversa de una aplicación lineal e inversa de una matriz."
+]
+},
+{
+"n": 3,
+"t": "Determinantes y sus aplicaciones",
+"e": [
+"3.1 Definición de determinante. Propiedades.",
+"3.2 Determinante de un producto de matrices. Cálculo de determinantes de orden n.",
+"3.3 Aplicación de los determinantes al cálculo del rango y la inversa de una matriz.",
+"3.4 Regla de Cramer. Resolución de sistemas compatibles e indeterminados."
+]
+},
+{
+"n": 4,
+"t": "Número real. Número complejo. Sucesiones y series numéricas",
+"e": [
+"4.1 Axiomática de los números reales",
+"4.2 Los números complejos y sus propiedades. Formas trigonométrica y polar. Raíces.",
+"4.3 Sucesiones. Monotonía, convergencia y acotamiento. Límite de una sucesión.",
+"4.4 Series. Series de términos positivos. Series alternadas. Series de términos arbitrarios. Suma de series."
+]
+},
+{
+"n": 5,
+"t": "Funciones reales de una variable real (I)",
+"e": [
+"5.1 Tipos. Propiedades. Límites y continuidad.",
+"5.2 Derivada y diferencial en un punto. Función derivada. Derivadas sucesivas.",
+"5.3 Teoremas del valor medio. Regla de L´Hôpital. Fórmulas de Taylor y McLaurin.",
+"5.4 Crecimiento y extremos. Curvatura. Asíntotas. Representación gráfica."
+]
+},
+{
+"n": 6,
+"t": "Funciones reales de una variable real (II)",
+"e": [
+"6.1 Integral indefinida. Métodos generales de integración. Integración de funciones racionales. Integración de funciones reducibles a racionales.",
+"6.2 Integral definida. Propiedades. Integrabilidad. Teorema fundamental del Cálculo. Integrales impropias. Evaluación de integrales.",
+"6.3 Aplicaciones geométricas y físicas de la integral simple."
+]
+},
+{
+"n": 7,
+"t": "Funciones reales de varias variables (I)",
+"e": [
+"7.1 Tipos. Propiedades. Límites y continuidad.",
+"7.2 Derivadas parciales y direccionales. Diferenciabilidad. Derivadas y diferenciales sucesivas.",
+"7.3 Fórmulas de Taylor y McLaurin. Extremos relativos. Extremos condicionados."
+]
+},
+{
+"n": 8,
+"t": "Funciones reales de varias variables (II)",
+"e": [
+"8.1 Integral doble.",
+"8.2 Integral triple.",
+"8.3 Integral dependiente de un parámetro.",
+"8.4 Aplicaciones geométricas y físicas de la integral múltiple."
+]
+},
+{
+"n": 9,
+"t": "Análisis vectorial",
+"e": [
+"9.1 Operadores diferenciales en ℜ3.",
+"9.2 Integral de línea.",
+"9.3 Integral de superficie.",
+"9.4 Aplicaciones prácticas."
+]
+},
+{
+"n": 10,
+"t": "Ecuaciones diferenciales ordinarias de primer orden",
+"e": [
+"10.1 Ecuaciones diferenciales. Existencia y unicidad de soluciones. Problemas de condiciones iniciales.",
+"10.2 Ecuaciones diferenciales de primer orden. Ecuaciones Diferenciales Ordinarias (EDO) en variables separadas. EDO lineal. EDO exacta. Factores integrantes.",
+"10.3 Aplicaciones geométricas y físicas de las EDO."
+]
+},
+{
+"n": 11,
+"t": "Ecuaciones diferenciales ordinarias lineales de orden n",
+"e": [
+"11.1 Ecuación diferencial lineal homogénea con coeficientes constantes. Ecuación de orden dos. Ecuación de orden n.",
+"11.2 Aproximación a las ecuaciones con coeficientes variables: Ecuaciones de Cauchy-Euler y de Legendre.",
+"11.3 Ecuación lineal homogénea de coeficientes variables.",
+"11.4 Ecuación lineal no homogénea. Variación de constantes. Método de los Coeficientes Indeterminados."
+]
+},
+{
+"n": 12,
+"t": "Sistemas de ecuaciones diferenciales lineales de coeficientes constantes",
+"e": [
+"12.1 Resolución del sistema homogéneo. Teorema de Cayley-Hamilton.",
+"12.2 Resolución de sistemas. La exponencial de una matriz.",
+"12.3 El método de variación de constantes."
+]
+},
+{
+"n": 13,
+"t": "Métodos numéricos",
+"e": [
+"13.1 Resolución de ecuaciones no lineales. Método de Newton.",
+"13.2 Métodos directos e iterativos para resolución de sistemas de ecuaciones. Método de Gauss-Seidel. Resolución de sistemas de ecuaciones no lineales. Método del gradiente.",
+"13.3 Interpolación y aproximación de funciones. Interpolación de Lagrange.",
+"13.4 Derivación e integración numérica. Métodos de Simpson y Gauss.",
+"13.5 Métodos de resolución de problemas de valor inicial para ecuaciones diferenciales ordinarias. Métodos de Euler y Runge Kutta de 4.º orden."
+]
+},
+{
+"n": 14,
+"t": "Aplicaciones a la ingeniería de los sistemas de ecuaciones diferenciales lineales",
+"e": [
+"14.1 Vibraciones mecánicas.",
+"14.2 Circuitos eléctricos con varias ramas.",
+"14.3 Problemas de mezclas con varios recipientes.",
+"14.4 Climatización de edificios con varias estancias."
+]
+},
+{
+"n": 15,
+"t": "Introducción a las ecuaciones diferenciales en derivadas parciales",
+"e": [
+"15.1 Clasificación de las EDP.",
+"15.2 Series de Fourier. Propiedades. Desarrollo de funciones periódicas.",
+"15.3 Ecuación del calor. Método de separación de variables.",
+"15.4 Ecuación de onda. Método de separación de variables.",
+"15.5 Ecuación de Laplace. Método de separación de variables"
+]
+},
+{
+"n": 16,
+"t": "Álgebra vectorial",
+"e": [
+"16.1 Sistemas de referencia y orientación en el espacio.",
+"16.2 Vectores libres. Operaciones vectoriales: producto escalar, producto vectorial, producto mixto, doble producto vectorial.",
+"16.3 Vectores deslizantes. Momento de un vector respecto a un punto. Sistemas de vectores deslizantes: resultante, momento resultante, invariante, eje central. Equivalencia y reducción de sistemas de vectores deslizantes. Sistemas particulares.",
+"16.4 Funciones vectoriales. Derivación e integración. Teoría de campos aplicado a magnitudes físicas. Campos escalares y vectoriales. Gradiente del campo escalar. Circulación. Flujo. Teorema de Ostrogradsky Gauss. Teorema de Stokes. Campos conservativos y no conservativos."
+]
+}
+]
+},
+{
+"id": "F",
+"titulo": "Física",
+"temas": [
+{
+"n": 17,
+"t": "Cinemática",
+"e": [
+"17.1 Cinemática del punto. Vector de posición, velocidad y aceleración. El triedro intrínseco. Fórmulas de Frenet. Componentes intrínsecas de la velocidad y de la aceleración. Estudio de movimientos elementales: aceleración constante, movimiento circular, movimiento armónico simple, movimiento de proyectiles sin rozamiento. Movimiento vibratorio con amortiguamiento y forzado. Resonancia. Movimiento vertical con resistencia.",
+"17.2 Cinemática del sólido rígido. Definición de sólido rígido. Condición geométrica y cinemática de rigidez. Movimientos elementales del S.R. Reposo. Movimiento de traslación. Movimiento de rotación. Movimiento helicoidal tangente. Movimiento general de un sólido rígido. Campo de velocidades. Campo de aceleraciones."
+]
+},
+{
+"n": 18,
+"t": "Movimiento relativo",
+"e": [
+"18.1 Derivación temporal en triedros móviles: fórmulas de Poisson. Composición de velocidades instantáneas. Composición de velocidades angulares instantáneas. Composición de aceleraciones instantáneas. Composición de aceleraciones angulares instantáneas. Movimiento de sólidos en contacto.",
+"18.2 Definición y propiedades del movimiento plano. Centro instantáneo de rotación. Teorema de los tres centros o de Aronhold-Kennedy."
+]
+},
+{
+"n": 19,
+"t": "Estática",
+"e": [
+"19.1 Condiciones de equilibrio. Equilibrio del punto material. Punto material vinculado.",
+"19.2 Equilibrio del sólido rígido. Principio de D'Alambert. Desvinculación de sólidos. Contactos entre sólidos. Rozamiento seco de Coulomb. Deslizamiento inminente y vuelco inminente."
+]
+},
+{
+"n": 20,
+"t": "Dinámica de la partícula",
+"e": [
+"20.1 Principios fundamentales de la dinámica. Ecuaciones del movimiento. Teoremas de la cantidad de movimiento y del momento cinético. Dinámica en sistemas de referencia no inerciales.",
+"20.2 Grados de libertad y dinámica del punto vinculado. Movimiento de un punto sobre una curva y sobre una superficie."
+]
+},
+{
+"n": 21,
+"t": "Trabajo y energía",
+"e": [
+"21.1 Trabajo. Energía cinética. Potencia. Teorema de las fuerzas vivas.",
+"21.2 Campos conservativos de fuerzas. Energía potencial. Principio de conservación de la energía."
+]
+},
+{
+"n": 22,
+"t": "Dinámica de los sistemas de partículas y del sólido rígido",
+"e": [
+"22.1 Momento lineal. Ley de conservación. Centro de masas de un sistema de partículas. Movimiento del centro de masas. Magnitudes dinámicas angulares. Trabajo. Energía cinética. Teorema de las fuerzas vivas.",
+"22.2 Trabajo y energía en el sistema de partículas. Colisiones. Choques elásticos e inelásticos.",
+"22.3 Centro de masas de un sólido rígido. Ecuaciones de la dinámica del sólido rígido. Momentos de inercia. Teorema de Steiner. Energía en el sólido rígido."
+]
+},
+{
+"n": 23,
+"t": "Sistemas de fuerzas centrales",
+"e": [
+"23.1 Ley de gravitación universal. El campo gravitatorio terrestre. Energía potencial y velocidad de escape.",
+"23.2 Características del movimiento de un punto bajo fuerzas centrales. Ley de las áreas. Movimiento en el seno de una fuerza central newtoniana. Movimientos parabólico, elíptico e hiperbólico."
+]
+},
+{
+"n": 24,
+"t": "Mecánica de fluidos",
+"e": [
+"24.1 Distribución de presiones en un fluido. Fuerzas hidrostáticas. Ecuación fundamental de la hidrostática. Principio de Arquímedes. Equilibrio de cuerpos sumergidos. Cálculo del metacentro.",
+"24.2 Leyes básicas de la mecánica de fluidos. Conservación de la masa. Conservación de la cantidad de movimiento. Ecuación de Navier-Stokes. Ecuación de Bernoulli. Conservación del momento cinético. Conservación de la energía. Parámetros adimensionales."
+]
+},
+{
+"n": 25,
+"t": "Temperatura, calor, transmisión del calor",
+"e": [
+"25.1 Principio cero. Escalas de temperaturas",
+"25.2 Expansión térmica. Concepto de calor. Transmisión del calor. Conducción, convección y radiación. Ley de Fourier. Ley de Stefan-Boltzmann. Ley de Wien."
+]
+},
+{
+"n": 26,
+"t": "Termodinámica",
+"e": [
+"26.1 El gas ideal. Ecuación de estado. Capacidades caloríficas de los gases ideales.",
+"26.2 Trabajo en los procesos isocoro, isobaro, isotermos, adiabáticos. Primer principio de la termodinámica.",
+"26.3 Segundo principio de la termodinámica. Máquinas térmicas. Eficiencia máquinas térmicas. Refrigeradores. Bomba de calor Procesos reversibles e irreversibles. Ciclos de Carnot. Temperatura termodinámica. Entropía."
+]
+},
+{
+"n": 27,
+"t": "Ondas",
+"e": [
+"27.1 Movimiento ondulatorio, Clases de ondas. Interferencias de ondas. Ecuación de onda. Potencia de una onda. Intensidad de onda. Ondas estacionarias. Superposición de ondas. Propagación de las ondas.",
+"27.2 Naturaleza y propagación de la luz. Velocidad de la luz en otros medios. Índice de refracción. Reflexión y refracción. Leyes fundamentales reflexión y refracción. Fenómenos de interferencia y difracción. Polarización de la luz."
+]
+},
+{
+"n": 28,
+"t": "El campo eléctrico",
+"e": [
+"28.1 Carga eléctrica. Ley de Coulomb. Fuerzas eléctricas y campo eléctrico. Campo eléctrico en distribuciones continuas de carga. Líneas de campo eléctrico. Teorema de Gauss y sus aplicaciones.",
+"28.2 Potencial en un punto y diferencia de potencial. Potencial de un sistema de cargas puntuales. Potencial en distribuciones continuas de carga. Determinación del campo eléctrico a partir del potencial.",
+"28.3 Corriente eléctrica y densidad de corriente. Intensidad. Resistencia y ley de Ohm. Condensadores. Circuitos de corriente continua. Leyes de Kirchoff."
+]
+},
+{
+"n": 29,
+"t": "El campo magnético",
+"e": [
+"29.1 Fuerza del campo magnético sobre cargas. Fuerza del campo magnético sobre corrientes. Ley de Laplace. Ley de Ampere. Ley de Biot Savart.",
+"29.2 Inducción electromagnética. Fuerza electromotriz inducida. Ley de Lenz. Autoinducción.",
+"29.3 Corriente alterna. Fuerza electromotriz. Valores instantáneo y eficaz. Circuitos de corriente alterna. Potencia. Ley de Ohm en corriente alterna."
+]
+},
+{
+"n": 30,
+"t": "Ondas electromagnéticas",
+"e": [
+"30.1 Ecuaciones de Maxwell. Ecuación de onda para E y B.",
+"30.2 Ondas electromagnéticas. Intensidad de una onda electromagnética. Presión de radiación. Espectro electromagnético."
+]
+}
+]
+}
+]
+}

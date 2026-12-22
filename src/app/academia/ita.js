@@ -38,7 +38,7 @@ function anotar(q, ok) {
 const barajar = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
 
 export const PASOS = [
-  {t: 'Solicitud', d: 'Solo por internet, en el servicio de inscripción en pruebas selectivas (modelo 790). El plazo es de 20 días hábiles desde que sale en el BOE. La convocatoria de 2025 ya está cerrada.'},
+  {t: 'Solicitud', d: 'Solo por internet, en el servicio de inscripción en pruebas selectivas (modelo 790). El plazo es de 20 días hábiles desde que sale en el BOE. La convocatoria de 2026 se publicó el 25 de noviembre de 2026.'},
   {t: 'Primer ejercicio', d: '70 preguntas con 4 respuestas, de temas comunes y del programa, en 90 minutos. Puntúa de 0 a 35 y hay que llegar a 17,5. Cada fallo resta un 25 %. En Informática puedes conservar la nota de la convocatoria anterior.'},
   {t: 'Supuestos', d: 'Cinco supuestos teórico-prácticos en 90 minutos. Máximo 45 puntos, 9 por supuesto. Hay que llegar a 22,5.'},
   {t: 'Inglés', d: '50 preguntas en 60 minutos, de 0 a 5 puntos, y no elimina. Con un B2 o superior de los últimos cinco años puedes acreditarlo en vez de examinarte: B2 suma 2,5, C1 3,75 y C2 5.'}
@@ -56,7 +56,7 @@ export function itaInicio(v) {
     <div class="cta"><a class="btn btn-main" href="#/ita-temario">Estudiar el temario</a><a class="btn btn-claro" href="#/ita-ilimitados">Ejercicios sin límite</a><a class="btn btn-claro" href="#/ita-simulacro">Hacer un simulacro</a></div></div>
     <div class="mar-pj">${personaje('ada', 'feliz')}</div></section>
   <section class="numeros" aria-label="Contenido del curso"><p><b data-cuenta="${TEMAS.length}">${TEMAS.length}</b> temas con teoría y chuleta</p><p><b data-cuenta="${PREG.length}">${PREG.length}</b> preguntas reales</p><p><b data-cuenta="${EXAMENES}">${EXAMENES}</b> exámenes, de 2019 a 2025</p></section>
-  ${rutaHTML({guia: 'ada', quien: 'La ingeniera Ada', pasos: PASOS, fuente: 'Resolución BOE-A-2025-24968. Comprueba siempre la convocatoria vigente.'})}
+  ${rutaHTML({guia: 'ada', quien: 'La ingeniera Ada', pasos: PASOS, fuente: 'Resoluciones BOE-A-2025-24968 y BOE-A-2026-24731, con el mismo programa. Comprueba siempre la convocatoria vigente.'})}
   <section class="bloque"><h2>Lo que más cae</h2><p class="lead">Preguntas por tema en los ${EXAMENES} exámenes.</p>${barras(top)}</section>`;
   ruta(v, PASOS);
   contadores(v);
