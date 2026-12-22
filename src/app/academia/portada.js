@@ -97,7 +97,7 @@ export function portada(v, seccion) {
     parallax($('.apertura', v));
   }
   $('[data-resumen]', v).innerHTML = resumenInicio() + avisoPlazo();
-  for (const [k, o] of [['ingenieros', 'ing'], ['ita', 'ita'], ['a2', 'a2']]) { const a = avanceTarjeta(o); $(`[data-av=${k}]`, v).textContent = `${a.listos} de ${a.total} temas guiados. Llevas un ${a.pct} %`; }
+  for (const [k, o] of [['ingenieros', 'ing'], ['ita', 'ita'], ['a2', 'a2']]) { const a = avanceTarjeta(o); $(`[data-av=${k}]`, v).textContent = `${a.listos} de ${a.total} temas guiados. Llevas un ${a.pct}\u00a0%`; }
   trayectoria(v);
   if (seccion) requestAnimationFrame(() => $('#' + seccion, v).scrollIntoView());
 }

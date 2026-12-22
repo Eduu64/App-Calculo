@@ -16,7 +16,7 @@ export async function cargar(id) {
   const t = (await CARGA[id]()).default; cache.set(id, t); return t;
 }
 export const extra = async k => EXTRAS[k] ? (await EXTRAS[k]()).default : null;
-export const idOficial = (op, bloque, n) => op === 'a2' ? `a2-${['I', 'II', 'III', 'IV'].indexOf(bloque) + 1}-${String(n).padStart(2, '0')}` : op === 'ita' ? (bloque === 'C' ? `ita-c${n}` : `ita-${String(n).padStart(2, '0')}`) : `ing-${String(n).padStart(2, '0')}`;
+export {idOficial} from './datos.js';
 /** Junta preguntas de varios temas. `ids` limita a unas concretas. */
 export async function preguntasDe(temas, ids) {
   const ts = await Promise.all([...new Set(temas)].filter(t => CARGA[t]).map(cargar)), s = ids && new Set(ids);

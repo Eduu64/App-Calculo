@@ -25,14 +25,15 @@ function cuerpo(t, vista) {
   }
 }
 
+let turno = 0;
 export async function lector(v, {id, v: vista, a}) {
-  cerrarLector();
+  cerrarLector(); const mio = ++turno;
   const f = ficha(id);
   if (!f) { v.innerHTML = `<div class="lx-vacio"><h1>Este tema todavía no está elaborado</h1><p>Forma parte del programa oficial, pero aún no tiene contenido en esta academia.</p><a class="btn btn-main" href="#/">Volver al inicio</a></div>`; return; }
   v.innerHTML = `<p class="lx-carga" role="status">Abriendo ${esc(f.titulo)}…</p>`;
   let t;
   try { t = await cargar(id); } catch { v.innerHTML = `<div class="lx-vacio"><h1>No se ha podido abrir el tema</h1><p>Puede que la academia se haya actualizado mientras la tenías abierta. Recarga la página.</p><button type="button" class="btn btn-main" data-rec>Recargar</button></div>`; $('[data-rec]', v).onclick = () => location.reload(); return; }
-  if (!location.hash.includes(id)) return; // se ha navegado a otro sitio mientras cargaba
+  if (mio !== turno || !location.hash.includes(id)) return; // se ha navegado a otro sitio mientras cargaba
   const r = reg(id), op = OPS[t.op], lista = deOp(t.op), i = lista.findIndex(x => x.id === id);
   const hay = {ejercicios: t.ejercicios.length, tarjetas: t.tarjetas.length, test: t.test.length, supuestos: t.supuestos.length, chuleta: t.chuleta, esquemas: f.nd};
   vista = VISTAS.some(x => x[0] === vista) ? vista : r.vista && !a ? r.vista : 'cero';
@@ -85,7 +86,7 @@ export async function lector(v, {id, v: vista, a}) {
     else if (lectura && r.pos?.v === vista && r.pos.y > 300) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-main lx-seguir'; b.textContent = 'Seguir donde lo dejaste';
       b.onclick = () => { scrollTo({top: art.getBoundingClientRect().top + scrollY + r.pos0, behavior: reducido() ? 'auto' : 'smooth'}); b.remove(); };
-      r.pos0 = r.pos.y; $('.lx-cab', v).append(b);
+      r.pos0 = r.pos.y; $('.lx-cab', v)?.append(b);
     }
     mover(); pintarSub();
   });

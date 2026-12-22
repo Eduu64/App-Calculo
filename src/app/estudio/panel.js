@@ -1,6 +1,6 @@
 // Pantallas del sistema de estudio: temario oficial, sesión del día, avance, tests, tarjetas, supuestos, biblioteca y apuntes.
 import {$, $$, esc, fmt, mates} from '../ui.js';
-import {PROGRAMAS, OPS, ficha, deOp, cargar, extra, idOficial, preguntasDe, mezclar} from './temas.js';
+import {PROGRAMAS, OPS, CIFRAS, ficha, deOp, cargar, extra, idOficial, preguntasDe, mezclar} from './temas.js';
 import {d, guardar, estado, progreso, pendientes, fallos, racha, segundosHoy, planificar, exportarTodo, importarTodo, CRITERIOS, dia, opDe} from './datos.js';
 import {montarTest, montarTarjetas, montarSimulacro, REGLAS} from './practica.js';
 import {ejercicioHTML, montarProfesor} from './profesor.js';
@@ -49,8 +49,10 @@ export function a2Inicio(v) {
 // ---------- Temario oficial ----------
 export function temario(v, p) {
   const o = op(p), O = OPS[o], bs = oficiales(o), tot = bs.flatMap(b => b.temas), hechos = tot.filter(t => t.f);
-  v.innerHTML = cab(`Temario de ${O.n}`, `${hechos.length} de los ${tot.length} temas del programa oficial tienen ya clase guiada, test y tarjetas.${o === 'a2' ? '' : ` También sigues teniendo el <a href="${o === 'ita' ? '#/ita-temario' : '#/temario'}">temario anterior</a>, completo.`}`, `<label class="filtro">Buscar un tema <input type="search" class="buscador" placeholder="Por ejemplo: cifrado, recursos, integrales"></label><p class="hallados" aria-live="polite"></p>`) +
-    bs.map(b => `<section class="bloque op-sec" id="b-${b.id}"><div class="op-t"><h2>${o === 'a2' ? `Bloque ${b.id}. ` : ''}${esc(b.titulo)}</h2>${barra(progreso(b.temas.map(t => t.f).filter(Boolean)), 'Avance del bloque')}</div><ol class="op-l">${b.temas.map(t => { const e = t.f && estado(t.f); return `<li data-q="${esc(t.id)}" class="${t.f ? '' : 'falta'}">${t.f ? `<a href="#/tema?id=${t.id}">` : '<div>'}<span class="op-n">${t.n}</span><span><b>${esc(corto(t))}</b><small>${t.f ? `${t.f.min} min. ${t.f.nt} preguntas${t.f.ne ? `, ${t.f.ne} ejercicios` : ''}${t.f.ns ? `, ${t.f.ns} supuestos` : ''}. ${NIVEL(e)}` : 'Pendiente de elaborar'}</small></span>${t.f ? barra(e.pct, 'Avance del tema') + '</a>' : '</div>'}</li>`; }).join('')}</ol></section>`).join('');
+  const ant = (b, t) => o === 'ita' && b.id === 'E' ? `#/ita-temario?t=${t.n}` : '';
+  const caen = (b, t) => { const n = o === 'ita' && CIFRAS.ita.frec?.[b.id + t.n]; return n ? `. Han caído ${n} preguntas` : ''; };
+  v.innerHTML = cab(`Temario de ${O.n}`, `${hechos.length} de los ${tot.length} temas del programa oficial tienen ya clase guiada, test y tarjetas.${o === 'a2' ? '' : ` También sigues teniendo el <a href="${o === 'ita' ? '#/ita-temario' : '#/temario'}">temario anterior</a>, completo.`}${o === 'ita' && CIFRAS.ita.anios ? ` «Han caído» cuenta las ${fmt(CIFRAS.ita.preguntas)} preguntas de los ${CIFRAS.ita.examenes} exámenes analizados, de ${CIFRAS.ita.anios[0]} a ${CIFRAS.ita.anios[1]}. Sirve para priorizar, no para predecir.` : ''}`, `<label class="filtro">Buscar un tema <input type="search" class="buscador" placeholder="Por ejemplo: cifrado, recursos, integrales"></label><p class="hallados" aria-live="polite"></p>`) +
+    bs.map(b => `<section class="bloque op-sec" id="b-${b.id}"><div class="op-t"><h2>${o === 'a2' ? `Bloque ${b.id}. ` : ''}${esc(b.titulo)}</h2>${barra(progreso(b.temas.map(t => t.f).filter(Boolean)), 'Avance del bloque')}</div><ol class="op-l">${b.temas.map(t => { const e = t.f && estado(t.f); return `<li data-q="${esc(t.id)}" class="${t.f ? '' : 'falta'}">${t.f ? `<a href="#/tema?id=${t.id}">` : ant(b, t) ? `<a href="${ant(b, t)}">` : '<div>'}<span class="op-n">${t.n}</span><span><b>${esc(corto(t))}</b><small>${t.f ? `${t.f.min} min. ${t.f.nt} preguntas${t.f.ne ? `, ${t.f.ne} ejercicios` : ''}${t.f.ns ? `, ${t.f.ns} supuestos` : ''}. ${NIVEL(e)}` : ant(b, t) ? 'Sin clase guiada todavía. Abre los apuntes anteriores' : 'Pendiente de elaborar'}${caen(b, t)}</small></span>${t.f ? barra(e.pct, 'Avance del tema') + '</a>' : ant(b, t) ? '</a>' : '</div>'}</li>`; }).join('')}</ol></section>`).join('');
   const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); let idx;
   $('.buscador', v).oninput = async e => {
     const q = norm(e.target.value.trim()); if (q.length > 1) idx ??= await extra('busqueda'); let n = 0;
@@ -119,8 +121,9 @@ export function supuestos(v, p) {
 }
 export async function simulacro(v, p) {
   const o = REGLAS[p.op] ? p.op : 'a2';
-  v.innerHTML = cab(`Simulacro de ${OPS[o].n}`, '', '') + '<div class="caja-test"><p role="status">Preparando el examen…</p></div>';
-  const qs = await preguntasDe(deOp(o).map(f => f.id)), caja = $('.caja-test', v);
+  const fs = deOp(o), tt = PROGRAMAS[o].reduce((x, b) => x + b.temas.length, 0);
+  v.innerHTML = cab(`Simulacro de ${OPS[o].n}`, fs.length < tt ? `De momento usa las preguntas de los ${fs.length} temas guiados, de ${tt} del programa.${o === 'ita' ? ' Para un examen solo con preguntas reales de todo el temario, usa el <a href="#/ita-simulacro">simulacro de ITA</a>.' : ''}` : '', '') + '<div class="caja-test"><p role="status">Preparando el examen…</p></div>';
+  const qs = await preguntasDe(fs.map(f => f.id)), caja = $('.caja-test', v);
   const reparto = n => { const g = {}; for (const q of mezclar(qs)) (g[ficha(q.tema).bloque] ??= []).push(q); const ks = Object.keys(g), out = []; const peso = Object.fromEntries(PROGRAMAS[o].map(b => [b.id, b.temas.length])), tot = ks.reduce((a, k) => a + peso[k], 0); for (const k of ks) out.push(...g[k].splice(0, Math.floor(n * peso[k] / tot))); const resto = mezclar(ks.flatMap(k => g[k])); return mezclar([...out, ...resto.slice(0, n - out.length)]); };
   if (caja) montarSimulacro(caja, o, qs, reparto);
 }

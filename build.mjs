@@ -14,8 +14,11 @@ if(!existsSync('src/app/data/ita.json'))await writeFile('src/app/data/ita.json',
 const datos=reunir({tolerante:!!process.env.CONTENIDO_TOLERANTE});
 if(datos.fallos.length)console.warn(`Aviso: ${datos.fallos.length} problemas; se han apartado los temas afectados.\n${datos.fallos.slice(0,15).join('\n')}`);
 const ita=JSON.parse(await readFile('src/app/data/ita.json','utf8'));
-sumarReales(datos.temas,ita.preguntas,datosReales(datos.dir));
-const contenido=complemento(datos,{ita:{temas:ita.temas.length,preguntas:ita.preguntas.length,examenes:new Set(ita.preguntas.map(q=>q.e)).size}});
+const reales=datosReales(datos.dir),frec={};
+sumarReales(datos.temas,ita.preguntas,reales);
+for(const q of ita.preguntas){const k=q.t?'E'+q.t:reales.clas[q.id]?'C'+reales.clas[q.id]:'';if(k)frec[k]=(frec[k]||0)+1;}
+const anios=ita.preguntas.map(q=>Number(String(q.e).slice(2))).filter(Boolean);
+const contenido=complemento(datos,{ita:{temas:ita.temas.length,preguntas:ita.preguntas.length,examenes:new Set(ita.preguntas.map(q=>q.e)).size,frec,anios:anios.length?[Math.min(...anios),Math.max(...anios)]:null}});
 await rm('dist',{force:true,recursive:true});
 const out=await build({
   entryPoints:{app:'src/app/main.js',style:'src/app/style.css'},

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync, existsSync} from 'node:fs';
 import {reunir, complemento} from '../tools/contenido/modulo.mjs';
 import {compilarTema, Problemas} from '../tools/contenido/compilar.mjs';
 import * as D from '../src/app/estudio/datos.js';
@@ -51,4 +51,13 @@ test('las preguntas reales de ITA se suman a su tema sin duplicar y con la corre
   const P = [{id: 'AL2020-1', e: 'AL2020', n: 1, t: 4, q: '¿Ya estaba?', o: ['a', 'b', 'c', 'd'], a: 0}, {id: 'PI2020-2', e: 'PI2020', n: 2, t: 4, q: '¿Nueva <b>?', o: ['a', 'b', 'c', 'd'], a: 2}, {id: 'AL2020-3', e: 'AL2020', n: 3, t: 0, q: '¿Común?', o: ['a', 'b', 'c', 'd'], a: 1}];
   assert.equal(sumarReales(temas, P, {clas: {'AL2020-3': 2}}), 2);
   assert.deepEqual(temas[0].test[1].o, ['c', 'a', 'b', 'd']); assert.match(temas[0].test[1].q, /&lt;b/); assert.equal(temas[0].test[1].ref, 'ITA 2020 promoción interna, pregunta 2'); assert.equal(temas[1].test.length, 1);
+});
+const PROG = JSON.parse(readFileSync('src/app/data/programas.json', 'utf8'));
+const idsOficiales = Object.entries(PROG).flatMap(([o, bs]) => bs.flatMap(b => b.temas.map(t => D.idOficial(o, b.id, t.n))));
+test('cada tema del programa oficial tiene un identificador propio', () => {
+  assert.equal(new Set(idsOficiales).size, idsOficiales.length); assert.equal(idsOficiales.length, 30 + 56 + 58);
+  assert.equal(D.idOficial('ita', 'E', 1), 'ita-e01'); assert.equal(D.idOficial('ita', 'C', 8), 'ita-c8'); assert.equal(D.idOficial('a2', 'IV', 3), 'a2-4-03');
+});
+test('todo tema guiado privado encaja en el programa oficial', {skip: !existsSync('contenido')}, () => {
+  for (const t of reunir({dir: 'contenido'}).temas) if (t.op !== 'comun') assert.ok(idsOficiales.includes(t.id), `${t.id} no aparece en el temario`);
 });

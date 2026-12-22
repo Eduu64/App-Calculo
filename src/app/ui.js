@@ -14,7 +14,7 @@ export function prioridad(p) { return `<span class="prio prio-${p}" title="Prior
 export const reloj = ms => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 // Revela con una transición cuando el navegador la ofrece.
 export function transicion(fn) {
-  if (document.startViewTransition && !reducido()) document.startViewTransition(fn); else fn();
+  if (document.startViewTransition && !reducido()) { const t = document.startViewTransition(fn), nada = () => {}; t.ready.catch(nada); t.finished.catch(nada); } else fn();
 }
 
 // Aparición al hacer scroll: añade .visto a cada [data-revela] cuando entra en pantalla.

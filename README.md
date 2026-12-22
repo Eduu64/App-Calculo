@@ -1,8 +1,21 @@
-# CIPET Entrenamiento
+# Academia Oposiciones
 
-> **Academia Defensa:** portada con dos cursos (Cuerpos de Ingenieros e ITA Armada). El temario de ITA no está en el repositorio: se importa con `python tools/importar-ita.py ITA-Lectura.html` antes de construir.
+Tu espacio personal de preparación y entrenamiento para tres oposiciones: Ingenieros Politécnicos del Ejército de Tierra, ITA Armada (Informática) y Gestión de Sistemas e Informática del Estado (A2). Es una web estática en español que funciona en la red local, sin servicios externos, y guarda el progreso en el navegador.
 
-Plataforma estática en español para preparar la oposición al Cuerpo de Ingenieros Politécnicos del Ejército de Tierra: Matemáticas, Física e Inglés. Funciona sin servidor de aplicación y guarda el progreso en el navegador.
+## Temas guiados
+
+- `src/app/estudio/`: lector, modo profesor, generadores resueltos, simulaciones, test, tarjetas, simulacros, plan del día y biblioteca.
+- `tools/contenido/`: compila los temas escritos en Markdown, dibuja los diagramas y los valida. El formato está en [docs/FORMATO-CONTENIDO.md](docs/FORMATO-CONTENIDO.md).
+- `contenido/` es **privado** y no está en el repositorio. Sin él se usa `contenido-ejemplo/`. El banco de ITA tampoco se publica: se importa con `python tools/importar-ita.py ITA-Lectura.html`.
+
+```sh
+node tools/validar-contenido.mjs      # comprueba todos los temas
+npm test && npm run build             # pruebas y compilación
+node tools/servir.mjs                 # prueba local con la misma CSP que Nginx
+node tools/generar-pdf.mjs            # PDF en public/materiales (necesita Edge o Chrome)
+```
+
+## Ingenieros: secciones anteriores
 
 | Sección | Qué ofrece |
 | --- | --- |

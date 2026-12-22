@@ -93,3 +93,5 @@ export function planificar({fichas, minutos, examen, ahora = Date.now()}) {
   if (q >= 3) add('mixto', q, {por: cerca ? `quedan ${dias} días para el examen` : 'preguntas de temas ya vistos'});
   return pasos;
 }
+// Identificador del tema guiado que corresponde a cada tema del programa oficial.
+export const idOficial = (op, bloque, n) => op === 'a2' ? `a2-${['I', 'II', 'III', 'IV'].indexOf(bloque) + 1}-${String(n).padStart(2, '0')}` : op === 'ita' ? (bloque === 'C' ? `ita-c${n}` : `ita-e${String(n).padStart(2, '0')}`) : `ing-${String(n).padStart(2, '0')}`;
