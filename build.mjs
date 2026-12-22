@@ -4,6 +4,7 @@ import {gzipSync} from 'node:zlib';
 import {basename} from 'node:path';
 import {existsSync} from 'node:fs';
 import {reunir,complemento} from './tools/contenido/modulo.mjs';
+import {sumarReales,datosReales} from './tools/contenido/reales.mjs';
 
 // El temario y las preguntas de ITA no se publican. Sin ellos se compila con un aviso en su lugar.
 if(!existsSync('src/app/data/ita.json'))await writeFile('src/app/data/ita.json',JSON.stringify({
@@ -13,6 +14,7 @@ if(!existsSync('src/app/data/ita.json'))await writeFile('src/app/data/ita.json',
 const datos=reunir({tolerante:!!process.env.CONTENIDO_TOLERANTE});
 if(datos.fallos.length)console.warn(`Aviso: ${datos.fallos.length} problemas; se han apartado los temas afectados.\n${datos.fallos.slice(0,15).join('\n')}`);
 const ita=JSON.parse(await readFile('src/app/data/ita.json','utf8'));
+sumarReales(datos.temas,ita.preguntas,datosReales(datos.dir));
 const contenido=complemento(datos,{ita:{temas:ita.temas.length,preguntas:ita.preguntas.length,examenes:new Set(ita.preguntas.map(q=>q.e)).size}});
 await rm('dist',{force:true,recursive:true});
 const out=await build({

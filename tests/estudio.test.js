@@ -45,3 +45,10 @@ test('el plan de estudio reparte exactamente los minutos pedidos', () => {
   for (const m of [15, 30, 60, 120, 180]) { const p = D.planificar({fichas, minutos: m}); assert.ok(p.length); const s = p.reduce((a, x) => a + x.min, 0); assert.ok(s <= m && s >= m - 3, `${m}: ${s}`); }
   assert.ok(D.planificar({fichas: [], minutos: 30}).length >= 0);
 });
+test('las preguntas reales de ITA se suman a su tema sin duplicar y con la correcta en primer lugar', async () => {
+  const {sumarReales} = await import('../tools/contenido/reales.mjs');
+  const temas = [{id: 'ita-e4', op: 'ita', bloque: 'E', n: 4, test: [{q: '<p>¿Ya estaba?</p>'}]}, {id: 'ita-c2', op: 'ita', bloque: 'C', n: 2, test: []}];
+  const P = [{id: 'AL2020-1', e: 'AL2020', n: 1, t: 4, q: '¿Ya estaba?', o: ['a', 'b', 'c', 'd'], a: 0}, {id: 'PI2020-2', e: 'PI2020', n: 2, t: 4, q: '¿Nueva <b>?', o: ['a', 'b', 'c', 'd'], a: 2}, {id: 'AL2020-3', e: 'AL2020', n: 3, t: 0, q: '¿Común?', o: ['a', 'b', 'c', 'd'], a: 1}];
+  assert.equal(sumarReales(temas, P, {clas: {'AL2020-3': 2}}), 2);
+  assert.deepEqual(temas[0].test[1].o, ['c', 'a', 'b', 'd']); assert.match(temas[0].test[1].q, /&lt;b/); assert.equal(temas[0].test[1].ref, 'ITA 2020 promoción interna, pregunta 2'); assert.equal(temas[1].test.length, 1);
+});
