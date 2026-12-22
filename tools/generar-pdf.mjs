@@ -48,15 +48,29 @@ await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); const base = `http://12
 const limpio = s => s.replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80);
 const CACHE = 'contenido/.pdf-cache.json', cache = existsSync(CACHE) ? JSON.parse(readFileSync(CACHE, 'utf8')) : {}, cola = [], grupos = {};
 const estilo = createHash('sha1').update(CSS).digest('hex').slice(0, 8);
+const fecha = t => `${{elaborado: 'Elaborado, sin segunda revisión,', revisado: 'Revisado', verificado: 'Verificado'}[t.estado] || 'Preparado'} el ${t.rev.split('-').reverse().join('/')}`;
+function encola({clave, rutaWeb, linea, titulo, pie, h}) {
+  if (filtro && !clave.includes(filtro)) return;
+  const html = `<!doctype html><html lang="es" data-theme="light"><meta charset="utf-8"><title>${esc(titulo)}</title><link rel="stylesheet" href="/assets/${hoja}"><style>${CSS}</style><body><main><div class="cab"><p>Academia Oposiciones. ${linea}</p><h1>${esc(titulo)}</h1><p>${pie} Uso personal.</p></div><div class="lx-txt">${mates(h)}</div></main></body></html>`;
+  const marca = createHash('sha1').update(html.replace(hoja, '')).digest('hex') + estilo, sal = join(SAL, rutaWeb);
+  if (cache[rutaWeb] === marca && existsSync(sal)) return;
+  paginas.set(`p/${clave}.html`, html); cola.push({url: base + `p/${clave}.html`, sal, k: rutaWeb, marca});
+}
 for (const t of temas) for (const [k, P] of Object.entries(PIEZAS)) {
   const h = P.h(t); if (!h) continue;
-  const nom = `Tema ${String(t.n).padStart(2, '0')} - ${limpio(t.titulo)}.pdf`, sub = `${t.op}/${BL[t.bloque] ? limpio(BL[t.bloque]) + '/' : ''}${P.n}`, ruta = `${sub}/${nom}`, rutaWeb = `${t.op}/${t.id}-${k}.pdf`;
+  const nom = `Tema ${String(t.n).padStart(2, '0')} - ${limpio(t.titulo)}.pdf`, ruta = `${t.op}/${BL[t.bloque] ? limpio(BL[t.bloque]) + '/' : ''}${P.n}/${nom}`, rutaWeb = `${t.op}/${t.id}-${k}.pdf`;
   (grupos[`${OP[t.op]}${BL[t.bloque] ? '. ' + BL[t.bloque] : ''}`] ??= []).push({a: rutaWeb, n: `Tema ${t.n}. ${t.titulo}`, k: P.t, d: ruta});
-  if (filtro && !t.id.includes(filtro)) continue;
-  const html = `<!doctype html><html lang="es" data-theme="light"><meta charset="utf-8"><title>${esc(t.titulo)}</title><link rel="stylesheet" href="/assets/${hoja}"><style>${CSS}</style><body><main><div class="cab"><p>Academia Oposiciones. ${OP[t.op]}. ${BL[t.bloque] || t.bloque}. Tema ${t.n}</p><h1>${esc(t.titulo)}</h1><p>${P.t}. Revisado el ${t.rev.split('-').reverse().join('/')}. Uso personal.</p></div><div class="lx-txt">${mates(h)}</div></main></body></html>`;
-  const marca = createHash('sha1').update(html.replace(hoja, '')).digest('hex') + estilo, sal = join(SAL, rutaWeb);
-  if (cache[rutaWeb] === marca && existsSync(sal)) continue;
-  paginas.set(`p/${t.id}-${k}.html`, html); cola.push({url: base + `p/${t.id}-${k}.html`, sal, k: rutaWeb, marca});
+  encola({clave: `${t.id}-${k}`, rutaWeb, linea: `${OP[t.op]}. ${BL[t.bloque] || t.bloque}. Tema ${t.n}`, titulo: t.titulo, pie: `${P.t}. ${fecha(t)}.`, h});
+}
+// Bibliotecas completas en un solo PDF.
+const lee = n => existsSync(`contenido/extras/${n}.json`) ? JSON.parse(readFileSync(`contenido/extras/${n}.json`, 'utf8')) : null;
+const porGrupo = l => l.reduce((g, x) => ((g[x.g] ??= []).push(x), g), {});
+for (const [k, rutaWeb, titulo, f] of [
+  ['formulario', 'ing/formulario.pdf', 'Formulario', l => Object.entries(porGrupo(l)).map(([g, xs]) => `<h2>${g}</h2>` + xs.map(x => `<article class="so"><h3>${x.n}</h3>$$${x.f}$$${C('Qué es cada símbolo', x.s)}${C('Cuándo se usa', x.c)}${C('Ejemplo', x.e)}</article>`).join('')).join('')],
+  ['glosario', 'comun/glosario.pdf', 'Glosario informático', l => l.map(x => `<article class="so"><h3>${esc(x.n)}</h3>${x.a ? `<p class="lx-meta">${esc(x.a)}</p>` : ''}<p>${x.d}</p>${C('Ejemplo', x.e)}${C('No lo confundas', x.c)}</article>`).join('')]]) {
+  const l = lee(k); if (!l) continue;
+  (grupos.Bibliotecas ??= []).push({a: rutaWeb, n: titulo, k: `${l.length} entradas`, d: `${titulo}.pdf`});
+  encola({clave: k, rutaWeb, linea: 'Biblioteca', titulo, pie: `${l.length} entradas.`, h: f(l)});
 }
 console.log(`${cola.length} PDF por generar`);
 let hechos = 0; const mal = [];
