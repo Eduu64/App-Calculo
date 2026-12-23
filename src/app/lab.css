@@ -28,8 +28,8 @@
 #lab #options{grid-template-columns:minmax(0,1fr)}
 #lab .answer-option{min-width:0}
 #lab .option-mark{margin-left:auto;font-size:.85rem;font-weight:700}
-#lab .answer-option[data-result=correct]{border-color:var(--good);background:var(--good-wash)}
-#lab .answer-option[data-result=incorrect]{border-color:var(--alert);background:var(--alert-wash)}
+#lab .answer-option.answer-option[data-result=correct],#lab .answer-option[data-result=correct]:has(:checked){border-color:var(--good);background:var(--good-wash)}
+#lab .answer-option.answer-option[data-result=incorrect],#lab .answer-option[data-result=incorrect]:has(:checked){border-color:var(--alert);background:var(--alert-wash)}
 #lab #choices:disabled .answer-option{cursor:default}
 #lab #feedback:not(:empty){border:1px solid var(--line);border-inline-start:4px solid var(--line);border-radius:var(--r-s);padding:.65rem .85rem;overflow-wrap:anywhere}
 #lab #feedback[data-state=ok]{border-inline-start-color:var(--good)}
@@ -78,3 +78,14 @@
   body.printing-sheet #sheet{border:0;padding:0}
   body.printing-sheet .sheet-list>li{break-inside:avoid}
 }
+/* Ejercicio nuevo: frase, fórmula, tiempo previsto, idea y pasos con título. */
+#lab .lab-texto{margin:1rem 0 0;font-size:1.12rem;line-height:1.55;max-width:46rem}
+#lab .lab-texto+#prompt{margin-top:.2rem}
+#lab .lab-previsto{margin:0 0 .6rem;color:var(--muted);font-size:.93rem}
+#lab .lab-idea{margin:1rem 0 .4rem;padding:.7rem 1rem;border-left:3px solid var(--signal);background:var(--paper);max-width:46rem}
+#lab .lab-motivo{display:inline-block;margin-top:.4rem;font-weight:400}
+#lab .paso{margin:0 0 .9rem;padding-left:.3rem}
+#lab .paso::marker{font-family:var(--display);font-weight:700}
+#lab .paso-titulo{display:block}
+#lab .paso-texto{margin:.15rem 0 0;line-height:1.6;max-width:46rem}
+#lab .actions button,#lab #practice button{border-radius:999px;padding-inline:1.2rem}
