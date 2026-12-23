@@ -1,11 +1,9 @@
 // Preparación física. Las pruebas y sus normas salen de la Orden DEF/15/2026; las marcas de
-// Ingenieros, de una transcripción de su anexo III que aún no hemos podido cotejar con el BOE.
+// Ingenieros, de su anexo III, apartado cuarto, cotejado con el BOE el 23/12/2026.
 // Los planes y consejos son orientativos y de elaboración propia.
 
 export const FUENTES_FIS = {
   def15: {t: 'Orden DEF/15/2026, de 13 de enero: régimen de pruebas físicas unificadas de ingreso, formación y egreso (BOE núm. 19, 21/01/2026)', url: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-1379', ref: 'BOE-A-2026-1379'},
-  def15nj: {t: 'Texto de la Orden DEF/15/2026 en Noticias Jurídicas (el que hemos podido leer)', url: 'https://noticias.juridicas.com/base_datos/Admin/984613-orden-def-15-2026-de-13-ene-establece-el-regimen-de-pruebas-fisicas-unificadas.html', ref: 'Noticias Jurídicas'},
-  mgh: {t: 'Academia MGH: tabla de marcas de los Cuerpos de Ingenieros según el anexo III, apartado cuarto, de la Orden DEF/15/2026', url: 'https://academiamgh.wordpress.com/2026/01/28/pruebs-fisicas-escalas-tecnicas-y-oficiales/', ref: 'Academia MGH'},
   def420: {t: 'Orden DEF/420/2020, norma sexta: pruebas físicas «apto» o «no apto» y certificado médico oficial', url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2020-5139', ref: 'BOE-A-2020-5139'}
 };
 
@@ -17,31 +15,31 @@ export const ESTADO_FIS = {
 
 // mejor: 'mas' (más es mejor) o 'menos' (tiempo). Las marcas en segundos.
 export const PRUEBAS_FIS = [
-  {id: 'flex', nombre: 'Flexo-extensiones de brazos', cualidad: 'Fuerza del tren superior', anim: 'flexiones', unidad: 'rep', mejor: 'mas', marca: {H: 9, M: 6},
+  {id: 'flex', nombre: 'Flexo-extensiones de brazos', cualidad: 'Fuerza del tren superior', anim: 'flexiones', unidad: 'rep', mejor: 'mas', marca: {H: 9, M: 6}, fin: {H: 13, M: 7},
     como: ['Empiezas tendido boca abajo, con las manos bajo los hombros y los brazos perpendiculares al suelo.', 'Bajas hasta tocar con la barbilla una almohadilla de 10 cm y vuelves a estirar los brazos del todo.', 'Cabeza, espalda, glúteos y piernas en línea recta, con las piernas juntas.', 'Tienes como máximo 2 minutos y puedes descansar una vez, en posición de tierra.'],
     nulos: ['No tocar la almohadilla con la barbilla.', 'No estirar los brazos del todo al subir.', 'Apoyar en el suelo algo que no sean la barbilla, las puntas de los pies y las manos.', 'Romper la línea del cuerpo: cadera hundida o levantada.'],
     errores: ['Abrir los codos en cruz: cansa el hombro antes de tiempo. Llévalos a unos 45° del cuerpo.', 'Bajar solo la cabeza en lugar de todo el cuerpo.', 'Contener la respiración: suelta el aire al subir.'],
-    intentos: 'Dos intentos.', src: 'def15nj'},
-  {id: 'plancha', nombre: 'Plancha isométrica', cualidad: 'Fuerza abdominal y del tronco', anim: 'plancha', unidad: 's', mejor: 'mas', marca: {H: 44, M: 44},
+    intentos: 'Dos intentos.', src: 'def15'},
+  {id: 'plancha', nombre: 'Plancha isométrica', cualidad: 'Fuerza abdominal y del tronco', anim: 'plancha', unidad: 's', mejor: 'mas', marca: {H: 44, M: 44}, fin: {H: 50, M: 50},
     como: ['Apoyas antebrazos y puntas de los pies, con los codos bajo los hombros.', 'El cuerpo forma una línea recta de los talones a la cabeza.', 'Cuenta el tiempo que aguantas en posición correcta.'],
     nulos: ['Tocar el suelo con rodillas, muslos, cadera o abdomen.', 'Cambiar la posición de antebrazos o manos.', 'Subir o hundir la cadera, o separar las piernas.', 'La primera ruptura de la línea es un aviso; la segunda termina la prueba.'],
     errores: ['Mirar al frente: tensa el cuello. Mira al suelo, un palmo por delante de las manos.', 'Dejar caer la cadera cuando llega el cansancio: aprieta glúteos.', 'Entrenar solo la plancha: añade trabajo de glúteo y espalda.'],
-    intentos: 'Dos intentos.', src: 'def15nj'},
-  {id: 'circuito', nombre: 'Circuito de agilidad-velocidad', cualidad: 'Velocidad y cambios de dirección', anim: 'sprint', unidad: 's', mejor: 'menos', dec: 1, marca: {H: 15.6, M: 17.0},
+    intentos: 'Dos intentos.', src: 'def15'},
+  {id: 'circuito', nombre: 'Circuito de agilidad-velocidad', cualidad: 'Velocidad y cambios de dirección', anim: 'sprint', unidad: 's', mejor: 'menos', dec: 1, marca: {H: 15.6, M: 17.0}, fin: {H: 15.4, M: 16.9},
     como: ['Dos puntos separados 16 m y siete conos.', 'Sales sentado, de espaldas al recorrido y con las manos en las rodillas, a la voz de «¡Ya!».', 'Haces el eslalon, recoges una pelota de tenis y vuelves a toda velocidad.', 'El tiempo se para cuando el pecho cruza la meta y se mide en décimas.'],
     nulos: ['Moverse antes de la voz de «¡Ya!» (se permite una salida nula por intento).', 'Derribar o mover un cono, dejar caer la pelota o equivocarte de recorrido: se repite ese intento.', 'Los dos pies deben pasar cada cono por su lado exterior.'],
     errores: ['Levantarte y girar en dos tiempos: gira mientras te levantas.', 'Pasar los conos con pasos largos: pasos cortos y bajos en los giros.', 'Frenar antes de la meta: corre hasta pasarla.'],
-    intentos: 'Dos intentos.', src: 'def15nj'},
-  {id: 'carrera', nombre: 'Carrera de 2.000 m', cualidad: 'Resistencia', anim: 'carrera', unidad: 'tiempo', mejor: 'menos', marca: {H: 698, M: 722},
+    intentos: 'Dos intentos.', src: 'def15'},
+  {id: 'carrera', nombre: 'Carrera de 2.000 m', cualidad: 'Resistencia', anim: 'carrera', unidad: 'tiempo', mejor: 'menos', marca: {H: 698, M: 722}, fin: {H: 666, M: 706},
     como: ['Salida de pie a las voces de «¡A sus puestos!» y «¡Ya!».', 'Recorrido llano y firme de al menos 300 m por vuelta.', 'El tiempo se da en minutos y segundos.'],
     nulos: ['La orden no detalla causas de nulidad para esta prueba; sigue siempre las indicaciones del tribunal.'],
     errores: ['Salir demasiado rápido: el primer 400 m marca el resto. Reparte el ritmo.', 'Entrenar solo rodajes lentos: añade series al ritmo de la prueba.', 'No conocer tu ritmo: para 11:38 necesitas unos 5:49 por kilómetro.'],
-    intentos: 'La orden no indica el número de intentos.', src: 'def15nj'},
-  {id: 'natacion', nombre: 'Soltura acuática: 50 m libres', cualidad: 'Medio acuático', anim: 'natacion', unidad: 'tiempo', mejor: 'menos', marca: {H: 82, M: 95},
+    intentos: 'La orden no indica el número de intentos.', src: 'def15'},
+  {id: 'natacion', nombre: 'Soltura acuática: 50 m libres', cualidad: 'Medio acuático', anim: 'natacion', unidad: 'tiempo', mejor: 'menos', marca: {H: 82, M: 95}, fin: {H: 79, M: 94},
     como: ['50 m seguidos en piscina de al menos 25 m, con cualquier estilo.', 'Puedes salir desde el borde o desde dentro del agua.', 'En el viraje debes tocar la pared o el borde.'],
     nulos: ['Pararte, agarrarte a la corchera o al borde, o impulsarte en el fondo.', 'Una irregularidad leve es un aviso; la segunda o una parada larga es «no apto».', 'Solo hay una salida nula permitida.'],
     errores: ['Levantar la cabeza para respirar: hunde las piernas. Gira la cabeza de lado.', 'Patada desde la rodilla: la patada sale de la cadera.', 'No ensayar el viraje: te puede costar varios segundos.'],
-    intentos: 'Un intento.', src: 'def15nj'}
+    intentos: 'Un intento.', src: 'def15'}
 ];
 
 export const NIVELES = [

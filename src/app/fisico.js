@@ -50,7 +50,7 @@ export function fisico(v) {
         <h4>Qué hace que no cuente</h4><ul class="fp-nulos">${p.nulos.map(x => `<li>${x}</li>`).join('')}</ul>
         <h4>Errores típicos</h4><ul class="fp-err">${p.errores.map(x => `<li>${x}</li>`).join('')}</ul>
         <p class="fp-int">${p.intentos}</p>
-        <p class="fp-src">Ejecución: ${fuente(p.src, 'v')}. Marca: ${fuente('mgh', 'p')}</p>
+        <p class="fp-src">Ejecución y marca: ${fuente('def15', 'v')}</p>
       </details>
     </article>`;
   };
@@ -98,7 +98,7 @@ export function fisico(v) {
       <div class="chips" role="group" aria-label="Marcas para">${[['H', 'Hombres'], ['M', 'Mujeres']].map(([k, l]) => `<button type="button" class="chip" data-sexo="${k}" aria-pressed="${sexo === k}">${l}</button>`).join('')}</div></div>
     <p class="nota-graf">Desde 2026 las pruebas son las de la Orden DEF/15/2026: cuatro comunes y la de natación para oficiales y suboficiales. Se califican como «apto» o «no apto», y un «no apto» te elimina del proceso.</p>
     <div class="fps">${PRUEBAS_FIS.map(tarjeta).join('')}</div>
-    <p class="aviso">Las marcas de los Cuerpos de Ingenieros salen de una transcripción del anexo III de la orden que aún no hemos podido comparar con el BOE. Compruébalas en la convocatoria antes de la prueba. ${fuente('mgh', 'p')}</p>
+    <p class="aviso">Marcas de ingreso del anexo III, apartado cuarto, de la Orden DEF/15/2026. Comprueba en tu convocatoria que no han cambiado. ${fuente('def15', 'v')}</p>
   </section>
 
   <section class="bloque" id="fis-marcas">
@@ -112,7 +112,7 @@ export function fisico(v) {
     <h2>Planes por niveles</h2>
     <div class="niveles" role="tablist" aria-label="Nivel">${NIVELES.map(n => `<button type="button" role="tab" class="nivel-tab nivel-${n.id}" aria-selected="${n.id === nivelVista}" data-nivel="${n.id}"><span class="nt-n">${n.n}</span><span class="nt-r">${n.pj}</span></button>`).join('')}</div>
     <div class="plan-cab">
-      <p>${N.d} ${N.semanas} semanas, ${N.dias} días por semana.${nivelVista === 'academia' ? ' Las marcas al terminar el curso no las hemos podido verificar; como mínimo, mantén las de ingreso.' : ''}</p>
+      <p>${N.d} ${N.semanas} semanas, ${N.dias} días por semana.${nivelVista === 'academia' ? ` Al terminar el año de formación te pedirán más: ${PRUEBAS_FIS.map(p => `${p.nombre.toLowerCase()}, ${fmtMarca(p, p.fin[sexo])}`).join('; ')}. En la escala de oficiales de Ingenieros de la Armada las marcas de formación son otras.` : ''}</p>
       <div class="plan-prog"><span class="k-n">${hechas} / ${total}</span><span class="k-l">sesiones hechas</span><span class="mm-barra"><span style="--w:${total ? (hechas / total * 100).toFixed(0) : 0}%"></span></span></div>
     </div>
     <ol class="semanas">${semanas.map(s => `<li class="semana${s.descarga ? ' descarga' : ''}">
