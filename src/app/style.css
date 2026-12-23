@@ -617,4 +617,4 @@ main{width:min(100% - clamp(2rem,5vw,4.5rem),88rem);margin:0 auto;padding:clamp(
 body:is([data-vista=entrenar],[data-vista=simulacro],[data-vista=problemas],[data-vista=laboratorio],[data-vista=tema],[data-vista=test],[data-vista^=ita-]) main .pj *{animation-iteration-count:1!important}
 
 /* Las cinco pruebas físicas caben en una fila. */
-@media(min-width:80rem){[data-view=fisico] .pruebas{grid-template-columns:repeat(5,minmax(0,1fr));gap:1.1rem}}
+@media(min-width:80rem){.fps{grid-template-columns:repeat(5,minmax(0,1fr));gap:1.1rem}}
