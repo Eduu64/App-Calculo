@@ -176,7 +176,7 @@ function temarioIndice(v) {
     <h1>Temario oficial de Matemáticas y Física</h1>
     <p class="lead">Los 30 temas del programa, con su número oficial y agrupados por bloques. Cada ficha trae teoría, fórmulas, método, ejemplo resuelto, trucos y preguntas.</p>
     <p class="t-orig">Programa: <a href="${BOE_PROGRAMA}" rel="noopener noreferrer" target="_blank">anexo III de la Orden DEF/420/2020</a>. Teoría redactada con palabras propias a partir de tus apuntes de la carpeta «ejercito».</p>
-    ${HAY_PDF ? '<p><a class="enlace" href="pdfs/00-Indice-y-orden-de-estudio.pdf" download>Descargar el índice y orden de estudio (PDF)</a></p>' : ''}
+    ${HAY_PDF ? '<p><a class="enlace" href="pdfs/00-Indice-y-orden-de-estudio.pdf" download>Descargar el índice (PDF)</a></p>' : ''}
   </header>
   <div class="chips t-filtros" role="group" aria-label="Filtrar temas">${chips.map(([k, l]) => `<button type="button" class="chip" aria-pressed="${filtroTemario === k}" data-f="${k}">${l}</button>`).join('')}</div>
   <div class="tema-grid">

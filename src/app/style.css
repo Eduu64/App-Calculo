@@ -445,8 +445,9 @@ main{width:min(100% - clamp(2rem,5vw,4.5rem),88rem);margin:0 auto;padding:clamp(
 
 /* Simulacro */
 .sim-elige{display:grid;gap:1.4rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr))}
-.sim-op{display:grid;gap:.8rem;align-content:start;background:var(--paper-hi);border:2px solid var(--ink);border-radius:var(--r-l);padding:1.4rem}
+.sim-op{display:flex;flex-direction:column;gap:.8rem;background:var(--paper-hi);border:2px solid var(--ink);border-radius:var(--r-l);padding:1.4rem}
 .sim-op .pj{width:110px}
+.sim-op .btn{margin-top:auto}
 .sim-op label{display:grid;gap:.3rem;font-weight:700}
 .sim-barra{position:sticky;top:4.4rem;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1.4rem;padding:.7rem 1rem;margin-bottom:1rem;background:var(--ink);color:var(--paper);border-radius:var(--r-m)}
 .sim-barra .btn-main{margin-left:auto}
@@ -618,3 +619,5 @@ body:is([data-vista=entrenar],[data-vista=simulacro],[data-vista=problemas],[dat
 
 /* Las cinco pruebas físicas caben en una fila. */
 @media(min-width:80rem){.fps{grid-template-columns:repeat(5,minmax(0,1fr));gap:1.1rem}}
+/* Problemas en dos columnas cuando caben. */
+@media(min-width:75rem){.probs{grid-template-columns:1fr 1fr;align-items:start}.prob{max-width:none}}

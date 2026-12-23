@@ -17,7 +17,7 @@ function opciones(q, elegida, revelar) {
 }
 
 function filtroSelect(actual) {
-  const grupos = [['Bloques', [['all', 'Todo (Mates, Física e Inglés)'], ['mat', 'Matemáticas'], ['fis', 'Física'], ['ing', 'Inglés'], ['A', 'Prioridad A (Mates y Física)'], ['B', 'Prioridad B'], ['C', 'Prioridad C']]]];
+  const grupos = [['Bloques', [['all', 'Todas las materias'], ['mat', 'Matemáticas'], ['fis', 'Física'], ['ing', 'Inglés'], ['A', 'Prioridad A (Mates y Física)'], ['B', 'Prioridad B'], ['C', 'Prioridad C']]]];
   for (const [a, n] of Object.entries(AREAS)) {
     const temas = DATA.T.filter(t => t.a === a).map(t => [`tema:${t.id}`, t.n]);
     const etiquetas = Object.keys(TOP).filter(t => area(t) === a && !(a === 'mat' && temas.length)).map(t => [t, nombreTema(t)]);
@@ -71,7 +71,7 @@ function pintarEntreno(v) {
         <div class="m-nota"><dt>Nota estilo examen</dt><dd>${fmt(nota)}<small> / 100</small></dd></div>
       </dl>
       <p class="nota-graf">La nota aplica aciertos − fallos/3 sobre las preguntas de esta sesión.</p>
-      <a class="enlace" href="#/simulacro">Pasar a un simulacro cronometrado</a>
+      <a class="enlace" href="#/simulacro">Hacer un simulacro</a>
     </aside>
     ${q ? `<article class="pregunta" aria-live="polite">
       <div class="q-meta">${area(q.t) !== 'ing' ? prioridad(TOP[q.t]?.[1] ?? 'C') : ''}<span>${AREAS[area(q.t)]} · ${esc(nombreTema(q.t))}</span>${q.gen ? '<span class="q-gen">Generada ahora</span>' : ''}</div>
@@ -125,7 +125,7 @@ export function simulacroVista(v) {
        ['ing', 'Inglés', 'speak', 'Parte 1, comprensión escrita, y parte 2, gramática y vocabulario. Los errores no restan; apto con la mitad de aciertos o más.']]
       .map(([k, t, pj, d]) => `<article class="sim-op">${personaje(pj, 'firme')}<h2>${t}</h2><p>${d}</p>
         ${k !== 'ing' ? `<label>Preguntas <select data-n="${k}">${[20, 40, 60, 100].map(n => `<option ${n === CONF[k].n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>` : `<p class="nota-graf">El examen real tiene 2 partes de 30 preguntas y 50 minutos cada una. Aquí: 15 de comprensión y 30 de gramática, con 100 segundos por pregunta.</p>`}
-        <button type="button" class="btn btn-main" data-go="${k}">Empezar el simulacro de ${t}</button></article>`).join('')}
+        <button type="button" class="btn btn-main" data-go="${k}">Empezar ${t}</button></article>`).join('')}
   </div>`;
   $$('[data-n]', v).forEach(s => s.onchange = () => { CONF[s.dataset.n].n = +s.value; });
   $$('[data-go]', v).forEach(b => b.onclick = () => empezar(v, b.dataset.go));
