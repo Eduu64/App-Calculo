@@ -67,7 +67,7 @@ function navegar(primera = false) {
       revelar(v);
     }
     for (const a of $$('#nav a, .sub a')) {
-      const h = a.getAttribute('href'), suyo = a.closest('#nav') && curso && h === `#/${curso}`;
+      const h = a.getAttribute('href'), suyo = a.closest('#nav') && curso && h === `#/${curso}` && !['hoy', 'biblioteca', 'apuntes'].includes(nombre);
       a.toggleAttribute('aria-current', Boolean(suyo || h.split('?')[0] === `#/${nombre}` && (!h.includes('?') || h.includes(`op=${params.op}`)) || (nombre === 'tema' && a.closest('.sub') && h.startsWith('#/estudio'))));
     }
     document.title = nombre === 'inicio' ? PORTADA : `${TITULOS[nombre]} | Academia Oposiciones`;

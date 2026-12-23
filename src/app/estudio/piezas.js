@@ -23,7 +23,7 @@ export function resumen(n) {
 }
 export const sello = k => `<span class="sello s-${k}">${SITU[k][0]}</span>`;
 /** Una casilla por tema, con su situación. Es un dibujo: los enlaces a cada tema están en la lista. */
-export const tira = temas => `<span class="tira" role="img" aria-label="${resumen(contar(temas))}">${temas.map(t => `<i class="s-${situ(t)}" title="${t.n}. ${esc(corto(t))}: ${SITU[situ(t)][0].toLowerCase()}"></i>`).join('')}</span>`;
+export const tira = temas => `<span class="tira${temas.length > 20 ? ' tira-l' : ''}" role="img" aria-label="${resumen(contar(temas))}">${temas.map(t => `<i class="s-${situ(t)}" title="${t.n}. ${esc(corto(t))}: ${SITU[situ(t)][0].toLowerCase()}"></i>`).join('')}</span>`;
 export const detalle = t => {
   const e = estado(t.f), l = [`${t.f.min} min`, `${t.f.nt} preguntas`];
   if (t.f.ne) l.push(`${t.f.ne} ejercicios`); if (t.f.ns) l.push(`${t.f.ns} supuesto${t.f.ns > 1 ? 's' : ''}`);

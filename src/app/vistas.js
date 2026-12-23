@@ -280,10 +280,10 @@ export function problemas(v) {
   <p class="lead">Los modelos que más se repiten en la parte de desarrollo. Intenta cada uno antes de mirar y descubre la solución paso a paso.</p></header>
   <div class="chips" role="group" aria-label="Filtrar problemas">${[['all', 'Todos'], ['mat', 'Matemáticas'], ['fis', 'Física']].map(([k, l]) => `<button type="button" class="chip" aria-pressed="${filtroProb === k}" data-f="${k}">${l}</button>`).join('')}</div>
   <div class="probs">${items.map((p, i) => `<article class="prob" data-i="${i}">
-    <p class="p-tipo">${esc(p.tipo)}</p><h3>${esc(p.tit)}</h3><div class="p-enun">${p.e}</div>
+    <p class="p-tipo">${esc(p.tipo.replace(" · ", ": "))}</p><h3>${esc(p.tit)}</h3><div class="p-enun">${p.e}</div>
     <ol class="p-pasos">${p.st.map(s => `<li hidden>${s}</li>`).join('')}</ol>
     <div class="p-res" hidden><p><b>Resultado:</b> ${p.sol}</p><div class="caja truco"><h4>Truco</h4>${p.tr}</div></div>
-    <div class="p-acc"><button type="button" class="btn btn-main" data-paso>Ver el primer paso</button><button type="button" class="btn btn-sec" data-todo>Ver la solución completa</button></div>
+    <div class="p-acc"><button type="button" class="btn btn-sec" data-paso>Ver el primer paso</button><button type="button" class="enlace-btn" data-todo>Ver la solución completa</button></div>
   </article>`).join('')}</div>`;
   $$('[data-f]', v).forEach(b => b.onclick = () => { filtroProb = b.dataset.f; problemas(v); });
   $$('.prob', v).forEach(art => {

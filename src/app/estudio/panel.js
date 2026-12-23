@@ -111,7 +111,7 @@ export async function flash(v, p) {
 }
 export function supuestos(v, p) {
   const o = op(p), fs = deOp(o).filter(f => f.ns);
-  v.innerHTML = cab('Supuestos prácticos', o === 'a2' ? 'El segundo ejercicio pide un supuesto con cinco cuestiones en 180 minutos. Redacta tu respuesta en papel antes de abrir la solución.' : 'Lee el enunciado, resuélvelo en papel y compara.', elegirOp(o, 'supuestos')) + (fs.length ? `<ol class="historial">${fs.map(f => `<li><span>${esc(f.titulo)}</span><b>${f.ns}</b><a class="btn btn-sec" href="#/tema?id=${f.id}&v=supuestos">Abrir</a></li>`).join('')}</ol>` : `<div class="lx-vacio"><p>Aún no hay supuestos guiados de ${OPS[o].n}.</p></div>`);
+  v.innerHTML = cab('Supuestos prácticos', o === 'a2' ? 'El segundo ejercicio pide un supuesto con cinco cuestiones en 180 minutos. Redacta tu respuesta en papel antes de abrir la solución.' : 'Lee el enunciado, resuélvelo en papel y compara.', elegirOp(o, 'supuestos')) + (fs.length ? `<ol class="historial sup">${fs.map(f => `<li><span><b>${esc(f.titulo)}</b><small>${o === 'a2' ? `Bloque ${f.bloque}, tema ${f.n}` : `Tema ${f.n}`}. ${f.ns === 1 ? 'Un supuesto' : `${f.ns} supuestos`} con solución${o === 'a2' ? '. Reserva 180 minutos' : ''}</small></span><a class="btn btn-sec" href="#/tema?id=${f.id}&v=supuestos">Abrir</a></li>`).join('')}</ol>` : `<div class="lx-vacio"><p>Aún no hay supuestos guiados de ${OPS[o].n}.</p></div>`);
 }
 export async function simulacro(v, p) {
   const o = REGLAS[p.op] ? p.op : 'a2';

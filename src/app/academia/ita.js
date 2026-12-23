@@ -137,7 +137,7 @@ function pintarEntreno(v) {
     ${q ? `<div class="ficha-q"><p class="meta-q">Examen ${q.e}, pregunta ${q.n}. Tema ${q.t || 'común'}: ${esc(titulo(q.t))}</p><p class="enunciado">${esc(q.q)}</p>
       <div class="opciones">${opciones(q, st.resp, ver)}</div>
       ${ver && q.nota ? `<div class="apunte nota-q">${q.nota}</div>` : ''}
-      <div class="cta"><button type="button" class="btn btn-main" data-sig>Siguiente</button>${ver ? `<a class="btn btn-sec" href="#/ita-temario?t=${q.t}">Repasar el tema</a>` : ''}</div></div>`
+      <div class="cta"><button type="button" class="btn btn-main" data-sig>${ver ? 'Siguiente' : 'Saltar'}</button>${ver ? `<a class="btn btn-sec" href="#/ita-temario?t=${q.t}">Repasar el tema</a>` : ''}</div></div>`
     : `<div class="ficha-q"><p>${st.f === 'fallos' ? 'No tienes fallos pendientes.' : 'Este tema no tiene preguntas en los exámenes.'}</p></div>`}
     <p class="marcador" aria-live="polite">Esta sesión: ${st.ok} aciertos y ${st.ko} fallos.</p>`;
   const sel = $('select', v);
@@ -246,8 +246,8 @@ export function itaProgreso(v) {
   const d = datosIta(), r = Object.values(d.temas), n = r.reduce((a, x) => a + x.n, 0), ok = r.reduce((a, x) => a + x.ok, 0);
   const debiles = Object.entries(d.temas).filter(([, x]) => x.n >= 3 && x.ok / x.n < .75).sort((a, b) => a[1].ok / a[1].n - b[1].ok / b[1].n).slice(0, 8);
   v.innerHTML = `<header class="cab"><h1>Mi progreso en ITA</h1><p class="lead">Se guarda solo en este navegador.</p></header>
-    <section class="numeros"><p><b>${d.hechos.length}/${TEMAS.length}</b> temas estudiados</p><p><b>${n}</b> preguntas contestadas</p><p><b>${n ? Math.round(ok / n * 100) : 0} %</b> de acierto</p></section>
+    <section class="numeros"><p><b>${d.hechos.length}/${TEMAS.length}</b> temas estudiados</p><p><b>${n}</b> preguntas contestadas</p><p><b>${n ? Math.round(ok / n * 100) + ' %' : 'Sin datos'}</b> de acierto</p></section>
     <section class="bloque"><h2>Puntos débiles</h2>${debiles.length ? `<ol class="historial">${debiles.map(([t, x]) => `<li><span>${esc(titulo(+t))}</span><b>${Math.round(x.ok / x.n * 100)} %</b><a class="btn btn-sec" href="#/ita-entrenar?f=${t}">Reforzar</a></li>`).join('')}</ol>` : '<p>Cuando contestes al menos tres preguntas de un tema y falles más de una de cada cuatro, aparecerá aquí.</p>'}
-    <div class="cta"><a class="btn btn-main" href="#/ita-entrenar?f=fallos">Repasar mis ${Object.keys(d.fallos).length} fallos</a><button type="button" class="btn btn-peligro" data-borrar>Borrar progreso de ITA</button></div></section>`;
+    <div class="cta">${Object.keys(d.fallos).length ? `<a class="btn btn-main" href="#/ita-entrenar?f=fallos">Repasar mis ${Object.keys(d.fallos).length} fallos</a>` : '<a class="btn btn-main" href="#/ita-entrenar">Contestar preguntas</a>'}<button type="button" class="btn btn-peligro" data-borrar>Borrar progreso de ITA</button></div></section>`;
   $('[data-borrar]', v).onclick = () => { if (confirm('¿Borrar todo tu progreso de ITA en este navegador?')) { mem = null; localStorage.removeItem(KEY); itaProgreso(v); } };
 }

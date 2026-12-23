@@ -9,7 +9,7 @@
 #lab .actions{margin-top:.8rem}
 #lab .meta{justify-content:space-between;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:.8rem}
 #lab .meta-end{display:flex;align-items:center;gap:.6rem}
-#lab #prompt{overflow:auto;margin:1rem 0;padding-block:clamp(.5rem,2vw,1.2rem);font-size:clamp(1rem,2.4vw,1.3rem);line-height:1.55}
+#lab #prompt{overflow-x:auto;overflow-y:hidden;margin:1rem 0;padding-block:clamp(.5rem,2vw,1.2rem);font-size:clamp(1rem,2.4vw,1.3rem);line-height:1.55}
 #lab #exam-options{grid-column:1/-1;display:flex;align-items:end;flex-wrap:wrap;gap:.75rem}
 #lab #exam-options input{width:8ch}
 #lab #clock{font:800 1.3rem/1 var(--display);font-variant-numeric:tabular-nums}
@@ -22,7 +22,7 @@
 #lab .answer-option:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
 #lab .answer-option input{margin:0;accent-color:var(--olive)}
 #lab .option-letter{font:800 1.1rem/1 var(--display);color:var(--muted)}
-#lab .option-content{overflow:auto;min-width:0;padding:.15rem 0}
+#lab .option-content{overflow-x:auto;overflow-y:hidden;min-width:0;flex:1;padding:.45rem 0}
 /* Un fieldset crece hasta el ancho mínimo de su contenido: sin esto, una matriz larga ensancha toda la página en móvil */
 #lab fieldset{min-inline-size:0;min-width:0}
 #lab #options{grid-template-columns:minmax(0,1fr)}
@@ -52,11 +52,11 @@
 #lab .own-list{list-style:none}
 #lab .own-list li{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;border:1px solid var(--line);border-radius:var(--r-s);padding:.4rem .6rem}
 #lab .own-list .actions{margin:0}
-#lab .own-math{overflow:auto;min-width:0;flex:1}
+#lab .own-math{overflow-x:auto;overflow-y:hidden;padding-block:.35rem;min-width:0;flex:1}
 #lab .sheet-list{padding-inline-start:1.6rem;gap:1rem;margin-top:1rem}
 #lab .sheet-list>li{border-bottom:1px solid var(--line);padding-bottom:.8rem}
 #lab .sheet-label{margin:0;color:var(--muted);font-size:.85rem}
-#lab .sheet-prompt,#lab .sheet-options li{overflow:auto}
+#lab .sheet-prompt,#lab .sheet-options li{overflow-x:auto;overflow-y:hidden;padding-block:.35rem}
 #lab .sheet-options{display:grid;gap:.2rem;list-style:none;padding-inline-start:.5rem}
 #lab .sheet-list details{border:0;background:transparent;padding:0;margin:.4rem 0 0}
 #lab .table{overflow:auto}

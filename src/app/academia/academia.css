@@ -11,7 +11,7 @@ body{background:var(--paper);overflow-x:clip}
 .sub a{white-space:nowrap;color:var(--ink);text-decoration:none;font-weight:700;font-size:.92rem;padding:.45rem .8rem;border-radius:999px}
 .sub a[aria-current]{background:var(--ink);color:var(--paper)}
 body[data-curso=ingenieros] .sub-cipet,body[data-curso=ita] .sub-ita{display:flex}
-::view-transition-new(root){animation:cortina .45s cubic-bezier(.2,.8,.2,1)}
+::view-transition-new(root){animation:cortina .28s cubic-bezier(.2,.8,.2,1)}
 ::view-transition-old(root){animation:none}
 @keyframes cortina{from{clip-path:inset(0 0 100% 0);filter:brightness(1.35)}to{clip-path:inset(0)}}
 
@@ -20,12 +20,12 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 
 /* Portada */
 .apertura{--px:0;--py:0;position:relative;overflow:hidden;border-radius:var(--r-l);background:linear-gradient(#ffffff0d 1px,transparent 1px) 0 0/46px 46px,linear-gradient(90deg,#ffffff0d 1px,transparent 1px) 0 0/46px 46px,linear-gradient(160deg,var(--mar),#0a1420);color:var(--sobre-mar);padding:clamp(1rem,3.5vw,2.6rem)}
-.ap-txt{max-width:52rem;margin-bottom:1.6rem;animation:entra .7s both}
+.ap-txt{max-width:52rem;margin-bottom:1.6rem;animation:entra .3s both}
 .apertura h1{font-size:clamp(2.6rem,6.4vw,5.4rem);line-height:.92;text-wrap:balance;margin-bottom:.8rem}
 .ap-txt p{font-size:1.2rem;color:#c3d2e2;margin:0}
 .puertas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;height:clamp(400px,56vh,560px)}
-.puerta{position:relative;min-width:0;overflow:hidden;border-radius:var(--r-m);color:#fff;text-decoration:none;transition:border-color .2s,box-shadow .2s;animation:entra .7s .15s both;border:1px solid #ffffff30}
-.puerta+.puerta{animation-delay:.3s}
+.puerta{position:relative;min-width:0;overflow:hidden;border-radius:var(--r-m);color:#fff;text-decoration:none;transition:border-color .2s,box-shadow .2s;animation:entra .3s both;border:1px solid #ffffff30}
+.puerta+.puerta{animation-delay:.05s}
 /* Al pasar el ratón no cambia ninguna medida: solo borde, luz de la imagen y botón. */
 .puerta:is(:hover,:focus-visible){border-color:#ffffff8c;box-shadow:0 18px 34px -22px #000}
 .puerta:is(:hover,:focus-visible) .btn-main{background:#fff}
@@ -37,8 +37,9 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .p-que{color:#c3d2e2;margin-bottom:.5rem}
 .mar-pj .pj{width:100%;filter:drop-shadow(0 6px 10px #0009)}
 
-.numeros{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(45%,13rem),1fr));gap:.8rem;margin-top:1.2rem}
-.numeros p{margin:0;padding:1rem 1.2rem;background:var(--paper-hi);border:1.5px solid var(--line);border-radius:var(--r-m);color:var(--muted)}
+/* Cifras seguidas, separadas por una raya: son datos de apoyo, no tarjetas. */
+.numeros{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(45%,11rem),1fr));gap:1.2rem 0;margin-top:1.6rem}
+.numeros p{margin:0;padding:.1rem 1.2rem;border-left:2px solid var(--line);color:var(--muted)}
 .numeros b{display:block;font:800 3rem/1 var(--display);color:var(--ink)}
 
 .trayecto svg{display:block;width:100%;height:auto;background:var(--map);border-radius:var(--r-l) var(--r-l) 0 0;overflow:visible}
@@ -113,7 +114,7 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .mar{position:relative;overflow:hidden;min-height:clamp(430px,62vh,560px);border-radius:var(--r-l);color:#fff;display:flex;align-items:flex-end;background:var(--mar)}
 .mar>.escena{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:acerca 20s ease-in-out infinite alternate}
 .mar::after{content:"";position:absolute;inset:0;background:linear-gradient(to right,#07182ae6,#07182a80 42%,transparent 68%)}
-.mar-txt{position:relative;z-index:4;padding:clamp(1.2rem,3.5vw,2.6rem);max-width:40rem;animation:entra .7s both}
+.mar-txt{position:relative;z-index:4;padding:clamp(1.2rem,3.5vw,2.6rem);max-width:40rem;animation:entra .3s both}
 .mar h1{font-size:clamp(3rem,8vw,6rem)}
 .mar-pj{position:absolute;right:1.5rem;bottom:0;width:clamp(100px,15vw,180px);z-index:4;animation:respira 3.2s ease-in-out infinite}
 .focos{position:absolute;inset:-20%;z-index:2;pointer-events:none;background:repeating-linear-gradient(115deg,transparent 0 16%,#bfe3ff1a 20%,transparent 24% 40%);animation:barrido 11s ease-in-out infinite alternate}
@@ -291,7 +292,7 @@ body[data-curso="ita"]{--paper:#edf2f7;--paper-hi:#fff;--ink:#132a40;--muted:#45
 @media(prefers-color-scheme:dark){
 :root:not([data-theme=light]) body[data-curso="ingenieros"]{--paper:#0e1e1b;--paper-hi:#182c26;--ink:#f1f7f3;--muted:#b6cac3;--line:#345249;--map:#1d342e;--olive:#a6ceac;--olive-dark:#3f6143;--contour:#8bcadd}
 :root:not([data-theme=light]) body[data-curso="ita"]{--ink:#eff6fc;--muted:#b8cce0;--paper:#0a1a2b;--paper-hi:#112940;--line:#2e475e;--map:#142e45;--olive:#9cd0f2;--contour:#9cd0f2}}
-.vista :is(.prueba,.sim-op,.t-card,.numeros p,.explica,.salud,.prob){box-shadow:0 6px 21px -15px #041e3380}
+.vista :is(.prueba,.sim-op,.t-card,.explica,.salud,.prob){box-shadow:0 6px 21px -15px #041e3380}
 .vista .bloque{margin-top:clamp(2.8rem,5.5vw,5rem)}
 .vista .explica{padding:clamp(1rem,2.1vw,1.65rem);border-color:var(--line)}
 .vista .explica .p-d{min-height:4.7em;margin-bottom:.6em}
@@ -409,3 +410,7 @@ body[data-curso="ita"]{--paper:#edf2f7;--paper-hi:#fff;--ink:#132a40;--muted:#45
 .dentro article{align-items:center;text-align:center}
 .dentro .ico-rec{margin-inline:auto}
 .dentro .ir{justify-content:center}
+
+.avisos-plazo .aviso{max-width:none;margin-bottom:1rem}
+.puerta .btn{white-space:nowrap}
+@media(min-width:45.01rem) and (max-width:60rem){.puerta .btn{padding-inline:.85rem;font-size:.95rem}.p-txt{inset-inline:.9rem}}
