@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync, existsSync} from 'node:fs';
 import {reunir, complemento} from '../tools/contenido/modulo.mjs';
 import {compilarTema, Problemas} from '../tools/contenido/compilar.mjs';
+import {ordenFijo} from '../tools/contenido/reales.mjs';
 import * as D from '../src/app/estudio/datos.js';
 const DIA = 864e5;
 const almacen = (ini = {}) => { const m = new Map(Object.entries(ini)); return {get length() { return m.size; }, key: i => [...m.keys()][i], getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), m}; };
@@ -78,4 +79,14 @@ test('la situación de un tema distingue pendiente, iniciado, repaso y dominado'
   assert.equal(situacion(f), 'repaso');
   d().t['a2-1-010'] = {seg: 500};
   assert.equal(situacion({id: 'a2-1-02', nt: 9}), 'pendiente');
+});
+
+test('las opciones que remiten a otras conservan el orden del examen', () => {
+  const o = ['uno', 'dos', 'tres', 'B y C'];
+  for (const a of [0, 1, 2, 3]) {
+    const barajada = [o[a], ...o.filter((_, i) => i !== a)], ord = ordenFijo(o, a);
+    assert.deepEqual(ord.map(i => barajada[i]), o);
+  }
+  for (const x of ['Todas las anteriores', 'a y b son correctas', 'Ninguna', 'Las respuestas a) y c) son correctas', 'Ambas (A y B)']) assert.ok(ordenFijo(['uno', 'dos', 'tres', x], 0), x);
+  assert.equal(ordenFijo(['uno', 'dos', 'Detección y respuesta a errores', 'Minimizar el tiempo de respuesta'], 0), undefined);
 });

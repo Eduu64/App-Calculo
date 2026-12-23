@@ -7,7 +7,7 @@ import {ERRORES} from './profesor.js';
 const LETRAS = 'ABCD', PROC = {propia: 'Elaboración propia', oficial: 'Oficial', adaptada: 'Oficial adaptada', academia: 'Academia', generada: 'Generada automáticamente'};
 export const etiqueta = q => `<span class="pr pr-${q.pr}">${PROC[q.pr]}${q.ref ? `: ${esc(q.ref)}` : ''}</span>`;
 const temaDe = q => q.tema || q.id.split('/')[0];
-export const preparar = q => ({...q, perm: mezclar([0, 1, 2, 3])});
+export const preparar = q => ({...q, perm: q.ord ?? mezclar([0, 1, 2, 3])});
 export function opciones(q, resp, ver) {
   return q.perm.map((oi, pos) => {
     const est = ver ? (oi === 0 ? 'ok' : pos === resp ? 'ko' : '') : pos === resp ? 'sel' : '';
