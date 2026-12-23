@@ -182,7 +182,7 @@ body[data-vista=tema] .lectura-barra{display:none}
 .dg-dec{fill:color-mix(in srgb,var(--d-ambar) 18%,var(--paper-hi));stroke:var(--d-ambar)}
 .dg-hueco{fill:none;stroke:var(--line)}.dg-hito{fill:var(--d-azul)}
 :is(.dg-lin,.dg-lin2){fill:none;stroke:var(--d-gris);stroke-width:1.8}.dg-disc{stroke-dasharray:6 5}.dg-vida{fill:none;stroke:var(--line);stroke-width:1.5;stroke-dasharray:4 5}
-.dg .dg-eti{font-size:13.5px;fill:var(--muted)}.dg .dg-fuerte{font-weight:700}
+.dg .dg-eti{font-size:13.5px;fill:var(--muted)}.dg .dg-fuerte{font-weight:700;paint-order:stroke;stroke:var(--paper-hi);stroke-width:4px;stroke-linejoin:round}
 .dg-rej{stroke:var(--line);stroke-width:.8;fill:none}.dg-eje{stroke:var(--ink);stroke-width:1.6;fill:none}.dg-cur{fill:none;stroke-width:2.8;stroke-linejoin:round}
 .dg-area{fill:var(--d-azul);opacity:.2}.dg-vec{fill:none;stroke-width:3}.dg-forma{fill:color-mix(in srgb,var(--d-gris) 16%,transparent);stroke:var(--ink);stroke-width:1.8}
 

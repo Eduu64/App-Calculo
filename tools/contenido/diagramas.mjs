@@ -141,7 +141,7 @@ function plano(t, titulo, {ejes = true} = {}) {
   }
   const muestra = (ex, a, b) => { const ast = parse(ex), pts = []; for (let i = 0; i <= 240; i++) { const x = a + (b - a) * i / 240; let v; try { v = evaluate(ast, {x}); } catch { v = NaN; } pts.push([x, v]); } return pts; };
   const trazo = pts => { let d = '', on = false; for (const [x, v] of pts) { if (!Number.isFinite(v) || v > y1 + (y1 - y0) || v < y0 - (y1 - y0)) { on = false; continue; } d += `${on ? 'L' : 'M'}${f1(X(x))} ${f1(Y(v))}`; on = true; } return d; };
-  const eti = (t, x, y, c = '') => t ? `<text x="${f1(x)}" y="${f1(y)}" class="dg-fuerte" ${c ? `fill="${c}"` : ''}>${esc(t)}</text>` : '';
+  const eti = (t, x, y, c = '') => t ? `<text x="${f1(x)}" y="${f1(y)}" class="dg-fuerte" ${c ? `style="fill:${c}"` : ''}>${esc(t)}</text>` : '';
   let leyenda = 0;
   for (const [k, p] of els) {
     if (k === 'x' || k === 'y' || k === 'escala') continue;
