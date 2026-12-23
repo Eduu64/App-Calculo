@@ -12,6 +12,7 @@ import {vector,field} from './vector.js';
 import {numerical} from './numerical.js';
 import {structuralFamilies} from './structural.js';
 import {novel,novelVariants} from './novel.js';
+import {MARCA,construir,esNuevo,familias} from './examen/index.js';
 const topic=(name,generate,variants,weight=1)=>({name,generate,variants,weight});
 export const topics=[
   topic('Matrices y determinantes',matrices,{det:'Determinante',inverse:'Inversa'},4),
@@ -56,6 +57,11 @@ export function trackFamily(seen, exercise, mixed) {
   used.add(sub);
 }
 
+// Huella del enunciado completo: los nuevos separan la frase (`texto`) de la fórmula.
+export const clave=e=>e.texto?e.texto+' '+e.prompt:e.prompt;
+
+// Los ejercicios salen siempre de las familias tipo examen. Los generadores antiguos
+// solo se usan para abrir códigos guardados sin la marca x2-.
 export function generate(seed,level,topicIndex=null,variant=null,excluded=new Set(),replay=null,seen=null){
   const rng=random('v1:'+seed);
   const weighted=topics.flatMap((t,i)=>Array(t.weight).fill(i));
@@ -69,6 +75,17 @@ export function generate(seed,level,topicIndex=null,variant=null,excluded=new Se
   const nextCycle=used?.size===all.length&&all.length>1?all.filter(key=>key!==[...used].at(-1)):all;
   const sub=variant??rng.pick(available.length?available:nextCycle);
   let repeated=null;
+  if(replay===null?Boolean(familias[index]?.[sub]):esNuevo(seed)){
+    const marked=esNuevo(seed)?seed:MARCA+seed;
+    for(let attempt=replay??0;attempt<(replay===null?60:replay+1);attempt++){
+      const exercise=construir(marked,level,index,sub,attempt);
+      if(!exercise) continue;
+      if(replay!==null||!excluded.has(clave(exercise))) return exercise;
+      repeated??=exercise;
+    }
+    if(repeated) return repeated;
+    throw new Error('No se encontró un ejercicio válido con esta semilla');
+  }
   for(let attempt=replay??0;attempt<(replay===null?60:replay+1);attempt++){
     const candidate=topic.generate(random(JSON.stringify(["v1",seed,level,index,sub,attempt])),level,sub);
     if(candidate.prompt.length>4600||candidate.solution.length>1500||!candidate.check()) continue;

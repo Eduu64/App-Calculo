@@ -110,14 +110,14 @@ function recognize(r,l){
 }
 
 export const novelVariants={
-  pointderivative:'Derivada en un punto de una función nueva',
-  tangent:'Recta tangente a una función nueva',
-  lhopital:'Límite 0/0 construido al azar',
-  maclaurin:'Coeficiente de Maclaurin',
-  implicit:'Derivación implícita de una curva nueva',
+  pointderivative:'Derivada en un punto',
+  tangent:'Recta tangente',
+  lhopital:'Límite con L’Hôpital',
+  maclaurin:'Polinomio de Maclaurin',
+  implicit:'Tangente a una curva implícita',
   moving:'Integral con límites variables',
-  newton:'Paso de Newton sobre una función nueva',
-  recognize:'Integral definida por reconocimiento'
+  newton:'Corte de la tangente con el eje X',
+  recognize:'Integral que se reconoce como derivada'
 };
 const builders={pointderivative:pointDerivative,tangent,lhopital,maclaurin,implicit,moving:movingLimits,newton,recognize};
 export function novel(r,l,v){

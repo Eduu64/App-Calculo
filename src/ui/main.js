@@ -1,10 +1,11 @@
 import katex from 'katex';
-import {generate,topics,trackFamily} from '../generators/index.js';
+import {clave,generate,topics,trackFamily} from '../generators/index.js';
 import {buildCustom,customKinds} from '../generators/custom.js';
 import {randomFunction,simplify} from '../core/compose.js';
 import {plain} from '../core/expr.js';
 import {random} from '../core/rng.js';
 import {day,load,save,streak,review,validate,fingerprint,loadSeen,remember,saveSeen,loadOwn,saveOwn,OWN_LIMIT} from './progress.js';
+import {mates} from '../app/ui.js';
 
 const $=id=>document.getElementById(id);
 const option=(text,value)=>new Option(text,value);
@@ -33,6 +34,22 @@ function syncControls(){
   $('next').textContent=exam&&!finished?'Saltar ejercicio':'Siguiente ejercicio';
   $('replay').disabled=Boolean(exam)||pending;
 }
+// Zonas propias del enunciado nuevo: frase, tiempo previsto e idea para reconocer el tipo.
+const zona=(tag,className,hermano)=>{const node=el(tag,{className,hidden:true});hermano.before(node);return node;};
+const statement=zona('p','lab-texto',$('prompt')), expected=zona('p','lab-previsto',$('choices')), idea=zona('p','lab-idea',$('steps'));
+function fill(node,text){
+  node.hidden=!text;
+  node.textContent=text??'';
+  if(text) mates(node);
+}
+const minutes=m=>m<1?`${Math.round(m*60)} s`:Number.isInteger(m)?`${m} min`:`${Math.floor(m)} min ${Math.round(m%1*60)} s`;
+// Un paso antiguo es un texto; uno nuevo tiene título y explicación con fórmulas.
+function stepItem(step){
+  if(typeof step==='string') return el('li',{textContent:step});
+  const text=el('p',{className:'paso-texto',textContent:step.x}), item=el('li',{className:'paso'},el('strong',{className:'paso-titulo',textContent:step.t}),text);
+  mates(text);
+  return item;
+}
 const render=(target,math,displayMode=false)=>katex.render(math,target,{displayMode,throwOnError:false,trust:false,maxSize:16,maxExpand:1000,strict:'ignore'});
 topics.forEach((topic,i)=>$('topic').add(option(`${i+1}. ${topic.name}`,i)));
 $('topic').onchange=()=>{
@@ -45,7 +62,7 @@ function stored(){
   try {save(records);} catch {feedback('El navegador no ha guardado los cambios. Puedes exportarlos.');}
 }
 function stats(){
-  $('streak').textContent=`Racha diaria · ${streak(records)}`;
+  $('streak').textContent=`Racha diaria: ${streak(records)}`;
   // Una sola pasada sobre los intentos en lugar de filtrar una vez por tema.
   const byTopic=topics.map(()=>({hits:0,total:0,seconds:0,last:[]}));
   for(const r of records){
@@ -82,6 +99,9 @@ function present(label,note){
   $('steps').replaceChildren();
   $('code').value=current.custom?'':current.code;
   $('topic-label').textContent=label;
+  fill(statement,current.texto);
+  fill(expected,current.minutos&&`Tiempo previsto: ${minutes(current.minutos)}`);
+  fill(idea,null);
   render($('prompt'),current.prompt,true);
   badge(note);
   feedback('');
@@ -112,11 +132,11 @@ function next(code=null){
         trackFamily(rotation,current,selectedTopic===null);
       }
     }
-    recent.add(current.prompt);
+    recent.add(clave(current));
     if(recent.size>30) recent.delete(recent.values().next().value);
-    const fresh=remember(memory,current.prompt);
+    const fresh=remember(memory,clave(current));
     saveSeen(memory);
-    present(topics[current.index].variants[current.sub]+' · Nivel '+current.level,note??(fresh?'Inédito para ti':'Ya visto'));
+    present(topics[current.index].variants[current.sub]+', nivel '+current.level,note??(fresh?'Inédito para ti':'Ya visto'));
   }catch(error){feedback(error.message,'review');}
 }
 function optionLabel(value,index,name){
@@ -140,7 +160,13 @@ function markOptions(selected){
   return 'ABCD'[correct];
 }
 function showSteps(count){
-  $('steps').replaceChildren(...current.steps.slice(0,count).map(step=>el('li',{textContent:step})));
+  $('steps').replaceChildren(...current.steps.slice(0,count).map(stepItem));
+}
+// Primera pista: cómo reconocer el tipo. Después, los primeros pasos, nunca el resultado.
+function giveHint(){
+  if(!current.idea){showSteps(hints===3?Math.max(2,Math.ceil(current.steps.length/2)):hints);return;}
+  fill(idea,`Cómo reconocerlo: ${current.idea}`);
+  if(hints>1) showSteps(hints===2?1:Math.min(current.steps.length-1,Math.max(2,Math.ceil(current.steps.length/2))));
 }
 $('practice').onsubmit=e=>{
   e.preventDefault();
@@ -156,6 +182,7 @@ $('practice').onsubmit=e=>{
     if(records.length>2000) records.shift();
   }
   feedback(ok?'Correcto.':`La opción correcta es ${letter}.`,ok?'ok':'review');
+  fill(idea,current.idea&&`Cómo reconocerlo: ${current.idea}`);
   showSteps(current.steps.length);
   if(!current.custom){stored();stats();}
   finished=true;
@@ -166,12 +193,18 @@ $('practice').onsubmit=e=>{
     if(ok) exam.hits++;
     if(exam.done===exam.total){const result=$('feedback').textContent;stopExam();feedback($('feedback').textContent+' '+result);}
   }
+  const reason=current.options[index].motivo;
+  if(!ok&&reason){
+    const note=el('span',{className:'lab-motivo',textContent:`Tu opción: ${reason}`});
+    $('feedback').append(el('br'),note);
+    mates(note);
+  }
   if(current.custom) return;
   const last=records.slice(-4);
   if(last.length===4&&last.every(x=>x.ok&&x.seconds<=90)) adaptive=Math.min(5,adaptive+1);
   if(last.filter(x=>!x.ok).length>=2) adaptive=Math.max(1,adaptive-1);
 };
-$('hint').onclick=()=>{if(current&&!exam&&!finished){hints=Math.min(3,hints+1);showSteps(hints===3?Math.max(2,Math.ceil(current.steps.length/2)):hints);syncControls();}};
+$('hint').onclick=()=>{if(current&&!exam&&!finished){hints=Math.min(3,hints+1);giveHint();syncControls();}};
 $('next').onclick=()=>{if(exam&&!finished&&current) exam.done++;next();};
 $('mode').onchange=()=>{
   const waiting=$('mode').value==='exam';
@@ -179,6 +212,7 @@ $('mode').onchange=()=>{
   if(waiting){
     current=null;
     $('prompt').textContent='Elige la duración y el número de ejercicios para comenzar.';
+    for(const node of [statement,expected,idea]) fill(node,null);
     for(const id of ['options','steps','topic-label']) $(id).replaceChildren();
     $('code').value='';
     badge('');
@@ -197,7 +231,7 @@ setInterval(()=>{
   if(!exam)return;
   const left=Math.max(0,Math.ceil((exam.until-Date.now())/1000));
   if(left===0){stopExam();return;}
-  $('clock').textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')} · ${exam.done}/${exam.total}`;
+  $('clock').textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}, ejercicio ${Math.min(exam.done+1,exam.total)} de ${exam.total}`;
 },1000);
 $('replay').onclick=()=>{if(!exam) next($('code').value);};
 // El botón de tema (Sistema → Claro → Oscuro) lo gestiona public/tema.js, cargado en <head>.
@@ -245,7 +279,7 @@ function practiceOwn(item,id){
   if(exam) return;
   try {
     current=buildCustom(item,id);
-    present('Ejercicio propio · '+customKinds[item.kind].label,'Propio');
+    present('Ejercicio propio: '+customKinds[item.kind].label,'Propio');
     creatorStatus('');
     $('exercise').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
   } catch(error) {creatorStatus(error.message,'review');}
@@ -298,14 +332,15 @@ $('sheet-make').onclick=()=>{
     try {
       const e=generate(crypto.getRandomValues(new Uint32Array(2)).join('-'),level,index,index===null?null:$('variant').value||null,excluded,null,rotation);
       if(!$('variant').value) trackFamily(rotation,e,index===null);
-      remember(memory,e.prompt);
+      remember(memory,clave(e));
+      const text=el('p',{className:'lab-texto'});fill(text,e.texto);
       const prompt=el('div',{className:'sheet-prompt'});render(prompt,e.prompt,true);
       const options=el('ul',{className:'sheet-options'},...e.options.map((o,k)=>{const body=el('span');if(o.math) render(body,o.math);else body.textContent=o.text;return el('li',{},el('b',{textContent:'ABCD'[k]+') '}),body);}));
       const solution=el('details',{},el('summary',{textContent:'Ver solución'}),
         el('p',{textContent:'Respuesta correcta: '+'ABCD'[e.options.findIndex(o=>o.correct)]}),
-        el('ol',{},...e.steps.map(s=>el('li',{textContent:s}))),
+        el('ol',{},...e.steps.map(stepItem)),
         el('p',{className:'hint',textContent:'Código: '+e.code}));
-      items.push(el('li',{},el('p',{className:'sheet-label',textContent:topics[e.index].variants[e.sub]+' · Nivel '+e.level}),prompt,options,solution));
+      items.push(el('li',{},el('p',{className:'sheet-label',textContent:topics[e.index].variants[e.sub]+', nivel '+e.level}),text,prompt,options,solution));
     } catch {}
   }
   saveSeen(memory);stats();
