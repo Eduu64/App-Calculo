@@ -44,7 +44,7 @@ export async function lector(v, {id, v: vista, a}) {
   v.innerHTML = `
   <div class="lx-barra" role="progressbar" aria-label="Avance de lectura" aria-valuemin="0" aria-valuemax="100"><i></i></div>
   <nav class="migas" aria-label="Estás en">${op ? `<a href="#/${op.ruta}">${op.n}</a> / <a href="${op.temario}">Temario</a> / ` : ''}<span>Tema ${t.n}</span></nav>
-  <header class="lx-cab"><p class="lx-meta">${/^[IV]+$/.test(t.bloque) ? `Bloque ${t.bloque}, tema ${t.n}` : `Tema ${t.n}`}</p><h1>${esc(t.titulo)}</h1>
+  <header class="lx-cab"><p class="lx-meta">${/^[IV]+$/.test(t.bloque) ? `Bloque ${t.bloque}, tema ${t.n}` : op ? `Tema ${t.n}` : 'Fundamentos'}</p><h1>${esc(t.titulo)}</h1>
     <ul class="lx-datos"><li>${t.min} min de estudio</li><li>Dificultad ${t.dif} de 5</li><li>${t.test.length} preguntas</li>${t.ejercicios.length ? `<li>${t.ejercicios.length} ejercicios</li>` : ''}<li>${{elaborado: 'Elaborado, sin segunda revisión', revisado: 'Revisado', verificado: 'Verificado'}[t.estado]} el ${esc(t.rev.split('-').reverse().join('/'))}</li></ul>
     ${t.objetivos.length ? `<details class="lx-det"><summary>Qué sabrás hacer al terminar</summary><ul>${t.objetivos.map(o => `<li>${esc(o)}</li>`).join('')}</ul>${t.oficial ? `<p><b>Epígrafe oficial:</b> ${esc(t.oficial)}</p>` : ''}</details>` : ''}
     <ol class="lx-estados">${Object.entries({leido: 'Leído', estudiado: 'Estudiado', practicado: 'Practicado', dominado: 'Dominado'}).map(([k, n]) => `<li class="${e[k] ? 'si' : ''}" title="${esc(CRITERIOS[k])}">${n}<span class="sr">: ${e[k] ? 'conseguido' : 'pendiente'}</span></li>`).join('')}</ol></header>

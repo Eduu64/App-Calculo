@@ -41,6 +41,8 @@
 html{scroll-padding-top:5rem}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6 var(--body);-webkit-font-smoothing:antialiased}
 img,svg{max-width:100%}
+/* KaTeX dibuja flechas y tildes como SVG dentro de una caja de ancho cero: con el límite anterior desaparecían. */
+.katex svg{max-width:none}
 a{color:var(--contour);text-underline-offset:.18em;text-decoration-thickness:1px}
 a:hover{text-decoration-thickness:2px}
 h1,h2,h3{font-family:var(--display);line-height:1;margin:0;letter-spacing:-.005em}

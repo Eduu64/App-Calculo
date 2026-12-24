@@ -9,6 +9,9 @@ import * as P from './primitivas.js';
 import * as D from './definidas.js';
 import * as E from './edo.js';
 import * as F from './fourier.js';
+import * as N from './series.js';
+import * as I from './multiples.js';
+import * as C from './complejos.js';
 import * as T from './taylor.js';
 import * as V from './vectores.js';
 
@@ -20,8 +23,11 @@ export const familias = [
 ];
 familias[4] = {primitive: P.primitiva, rational: P.racional, substitution: P.sustitucion, parts: P.partes, identity: P.identidad, radical: P.radical, parameterprimitive: P.primitivaDatos};
 familias[5] = {definite: D.definida, improper: D.impropia, weierstrass: D.weierstrass, endpoint: D.extremo, gamma: D.gamma, symmetry: D.simetria, averagevalue: D.valorMedio, accumulation: D.acumulacion};
+familias[6] = {double: I.doble, triple: I.triple, polar: I.polares, cylindrical: I.cilindricas, spherical: I.esfericas, swaporder: I.cambioOrden, jacobian: I.jacobiano};
 familias[7] = {taylor: T.taylor, lagrange: T.lagrange, curvature: T.curvatura, linearization: T.linealizacion, hessian: T.hessiana};
 familias[16] = {pointderivative: T.derivadaPunto, tangent: T.tangente, lhopital: T.lhopital, maclaurin: T.maclaurin, implicit: T.tangenteImplicita, moving: T.limitesMoviles, newton: T.corteTangente, recognize: T.reconocer};
+familias[8] = {convergence: N.convergencia, term: N.terminoGeneral, geometric: N.geometrica, telescope: N.telescopica, radius: N.radio, recurrence: N.recurrencia};
+familias[9] = {power: C.potencia, roots: C.raices, polar: C.formaPolar, modulus: C.lugar, quotient: C.cociente};
 familias[10] = {linear: E.lineal, euler: E.cauchyEuler, bernoulli: E.bernoulli, second: E.segundoOrden, separable: E.separable, equilibrium: E.equilibrio};
 familias[11] = {system: E.sistemaComplejo, triangular: E.sistemaTriangular};
 familias[12] = {cosine: F.coseno, sine: F.seno, heat: F.calor, wave: F.onda, parseval: F.parseval};

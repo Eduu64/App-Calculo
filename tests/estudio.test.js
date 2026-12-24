@@ -90,3 +90,9 @@ test('las opciones que remiten a otras conservan el orden del examen', () => {
   for (const x of ['Todas las anteriores', 'a y b son correctas', 'Ninguna', 'Las respuestas a) y c) son correctas', 'Ambas (A y B)']) assert.ok(ordenFijo(['uno', 'dos', 'tres', x], 0), x);
   assert.equal(ordenFijo(['uno', 'dos', 'Detección y respuesta a errores', 'Minimizar el tiempo de respuesta'], 0), undefined);
 });
+
+test('las flechas de los vectores no quedan recortadas por la hoja general', async () => {
+  const {readFile} = await import('node:fs/promises');
+  const css = await readFile(new URL('../src/app/style.css', import.meta.url), 'utf8');
+  if (/svg\s*\{[^}]*max-width:\s*100%/.test(css)) assert.match(css, /\.katex svg\{max-width:none\}/);
+});
