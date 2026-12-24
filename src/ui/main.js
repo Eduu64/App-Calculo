@@ -164,7 +164,7 @@ function showSteps(count){
 }
 // Primera pista: cómo reconocer el tipo. Después, los primeros pasos, nunca el resultado.
 function giveHint(){
-  if(!current.idea){showSteps(hints===3?Math.max(2,Math.ceil(current.steps.length/2)):hints);return;}
+  if(!current.idea){showSteps(Math.min(Math.max(1,current.steps.length-1),hints===3?Math.max(2,Math.ceil(current.steps.length/2)):hints));return;}
   fill(idea,`Cómo reconocerlo: ${current.idea}`);
   if(hints>1) showSteps(hints===2?1:Math.min(current.steps.length-1,Math.max(2,Math.ceil(current.steps.length/2))));
 }

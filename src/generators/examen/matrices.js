@@ -162,7 +162,7 @@ export function filas(r, l) {
     let B = D; for (const o of lista) B = mul(ops[o][2], B);
     return ej({q: `Una matriz $A$ de orden 3 tiene $\\det A=${d}$. Se obtiene $B$ con ${lista.length === 1 ? 'esta operación' : 'estas operaciones'} por filas. ¿Cuánto vale $\\det B$?`, p: lista.map(o => ops[o][0]).join(',\\qquad '), ok: v,
       mal: [[-v, lista.includes('cambia') ? 'El intercambio de filas cambia el signo del determinante.' : 'No hay intercambio de filas: el signo no cambia.'], [d, 'El determinante sí cambia con estas operaciones.'], [d * k ** 3 * Math.sign(f), `El factor $${k}$ solo afecta a una fila, no a las tres.`], [v * c, `Sumar $${c}$ veces una fila a otra no multiplica el determinante.`], [d + k, 'Escalar una fila multiplica el determinante, no le suma nada.'], [Q(v, k * k), 'Has dividido en lugar de multiplicar.'], [Q(1, d), 'Eso sería el determinante de la inversa.']],
-      s: [['Qué hace cada operación', 'Intercambiar dos filas cambia el signo; multiplicar una fila por un número multiplica el determinante; sumar a una fila un múltiplo de otra no lo altera.'], ['Aplicación', lista.map(o => ops[o][3]).join('; ').replace(/^./, x => x.toUpperCase()) + '.'], ['Cálculo', `$\\det B=${lista.filter(o => o !== 'suma').map(o => par(ops[o][1])).join('\\cdot ')}\\cdot${par(d)}=${v}$.`]],
+      s: [['Operaciones', lista.map(o => ops[o][3]).join('; ').replace(/^./, x => x.toUpperCase()) + '.'], ['Cálculo', `$\\det B=${lista.filter(o => o !== 'suma').map(o => par(ops[o][1])).join('\\cdot ')}\\cdot${par(d)}=${v}$.`]],
       i: 'Las operaciones por filas tienen un efecto fijo en el determinante: no hace falta conocer la matriz.', m: 1, c: () => cerca(det(B), v)});
   }
   if (l === 4) {
@@ -200,7 +200,7 @@ export function ortogonal(r, l) {
   if (l === 3) {
     const s = sg(r), ok = -s * b;
     return ej({q: 'Calcula el valor de $k$ para que la matriz sea ortogonal.', p: `Q=\\frac{1}{${h}}\\begin{pmatrix}${a}&k\\\\${s * b}&${a}\\end{pmatrix}`, ok,
-      mal: [[-ok, 'Con ese signo las columnas no son perpendiculares: su producto escalar no es cero.'], [a, 'Las columnas deben ser perpendiculares, no iguales.'], [h, 'El número 5, 13 o 17 es la norma de las columnas, no el elemento que falta.'], [Q(ok, h), `El factor $1/${h}$ ya está fuera de la matriz.`], [0, 'Con cero, la segunda columna no tiene norma 1.']],
+      mal: [[-ok, 'Con ese signo las columnas no son perpendiculares: su producto escalar no es cero.'], [a, 'Las columnas deben ser perpendiculares, no iguales.'], [h, `${h} es la norma de las columnas, no el elemento que falta.`], [Q(ok, h), `El factor $1/${h}$ ya está fuera de la matriz.`], [0, 'Con cero, la segunda columna no tiene norma 1.']],
       s: [['Condición', 'En una matriz ortogonal las columnas son perpendiculares y tienen norma 1.'], ['Perpendicularidad', `$${a}\\cdot k+${par(s * b)}\\cdot${a}=0$, de donde se despeja $k$.`], ['Norma', `Se comprueba que $${a}^2+${b}^2=${h}^2$.`]],
       i: 'Un parámetro en una matriz ortogonal se halla con el producto escalar de dos columnas igual a cero.', m: 1, c: () => cerca(mul(tr([[a, ok], [s * b, a]]), [[a, ok], [s * b, a]]), [[h * h, 0], [0, h * h]])});
   }

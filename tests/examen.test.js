@@ -11,7 +11,6 @@ const limpia = s => s.replace(/\^\{-1\}/g, '').replace(/\\text\{[^}]*\}/g, '').r
 const formulas = t => { const p = t.split('$'); assert.ok(p.length % 2, 'Falta un $: ' + t); return p.filter((_, i) => i % 2); };
 
 for (const [index, grupo] of familias.entries()) {
-  if (!grupo) continue;
   test('Examen: ' + topics[index].name, () => {
     assert.deepEqual(Object.keys(grupo).sort(), Object.keys(topics[index].variants).sort(), 'faltan subapartados');
     for (const sub of Object.keys(grupo)) for (let level = 1; level <= 5; level++) {

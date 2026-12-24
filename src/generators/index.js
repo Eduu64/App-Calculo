@@ -14,6 +14,25 @@ import {structuralFamilies} from './structural.js';
 import {novel,novelVariants} from './novel.js';
 import {MARCA,construir,esNuevo,familias} from './examen/index.js';
 const topic=(name,generate,variants,weight=1)=>({name,generate,variants,weight});
+// Rótulos de las familias actuales. Las claves no cambian: el progreso guardado depende de ellas.
+const ROTULOS={
+  0:{orthogonal:'Matriz ortogonal',rowoperations:'Operaciones por filas'},
+  1:{eig:'Autovalores y autovectores',compatibility:'Compatibilidad con parámetro'},
+  2:{lateral:'Límites laterales',indeterminate:'Indeterminación uno elevado a infinito'},
+  3:{implicit:'Derivación implícita',logarithmic:'Derivación logarítmica'},
+  4:{primitive:'Primitivas básicas',rational:'Fracciones simples',parts:'Integración por partes',radical:'Integrales con radicales'},
+  5:{definite:'Regla de Barrow',improper:'Integral impropia',gamma:'Función gamma',averagevalue:'Valor medio',accumulation:'Teorema fundamental del cálculo'},
+  6:{double:'Integral doble',triple:'Integral triple',swaporder:'Cambio de orden',jacobian:'Cambio de variables y jacobiano'},
+  7:{taylor:'Desarrollo de Taylor',hessian:'Puntos críticos'},
+  8:{radius:'Radio e intervalo de convergencia',recurrence:'Límite de una recurrencia'},
+  9:{modulus:'Módulo y lugares geométricos',quotient:'Cociente y ecuaciones'},
+  10:{separable:'Variables separables',equilibrium:'Equilibrio y estabilidad'},
+  11:{system:'Sistema con autovalores complejos',triangular:'Sistema triangular'},
+  12:{wave:'Ecuación de ondas',parseval:'Ortogonalidad y Parseval'},
+  13:{conservative:'Campo conservativo y potencial'},
+  14:{mixed:'Producto mixto y dependencia',distanceplane:'Distancias a planos',parallelogram:'Áreas con producto vectorial'},
+  15:{interpolation:'Interpolación',bisection:'Bisección',truncation:'Extrapolación de Richardson'}
+};
 export const topics=[
   topic('Matrices y determinantes',matrices,{det:'Determinante',inverse:'Inversa'},4),
   topic('Sistemas lineales y espectro',(r,l,v)=>v==='system'||v==='spectrum'?matrices(r,l,v):structured(r,l,v),{system:'Resolución de sistemas',rank:'Rango con parámetro',kernel:'Núcleo e imagen',eig:'Espectro real',jordan:'Forma de Jordan',exp:'Exponencial de matriz'},2),
@@ -33,9 +52,11 @@ export const topics=[
   topic('Métodos numéricos',numerical,{newton:'Newton',seidel:'Gauss–Seidel',interpolation:'Lagrange',simpson:'Simpson',euler:'Euler',rk4:'Runge–Kutta 4'}),
   topic('Ejercicios inéditos',novel,novelVariants,3)
 ].map((original, index) => {
+  const rotulos = ROTULOS[index] ?? {};
   const families = structuralFamilies[index] ?? {};
   const variants = {...original.variants};
   for (const [key, {label}] of Object.entries(families)) variants[key] = label;
+  Object.assign(variants, rotulos);
   return {
     ...original,
     variants,

@@ -12,6 +12,7 @@ import * as F from './fourier.js';
 import * as N from './series.js';
 import * as I from './multiples.js';
 import * as C from './complejos.js';
+import * as K from './numerico.js';
 import * as T from './taylor.js';
 import * as V from './vectores.js';
 
@@ -25,6 +26,7 @@ familias[4] = {primitive: P.primitiva, rational: P.racional, substitution: P.sus
 familias[5] = {definite: D.definida, improper: D.impropia, weierstrass: D.weierstrass, endpoint: D.extremo, gamma: D.gamma, symmetry: D.simetria, averagevalue: D.valorMedio, accumulation: D.acumulacion};
 familias[6] = {double: I.doble, triple: I.triple, polar: I.polares, cylindrical: I.cilindricas, spherical: I.esfericas, swaporder: I.cambioOrden, jacobian: I.jacobiano};
 familias[7] = {taylor: T.taylor, lagrange: T.lagrange, curvature: T.curvatura, linearization: T.linealizacion, hessian: T.hessiana};
+familias[15] = {newton: K.newton, seidel: K.seidel, interpolation: K.interpolacion, simpson: K.simpson, euler: K.euler, rk4: K.rungeKutta, bisection: K.biseccion, truncation: K.richardson};
 familias[16] = {pointderivative: T.derivadaPunto, tangent: T.tangente, lhopital: T.lhopital, maclaurin: T.maclaurin, implicit: T.tangenteImplicita, moving: T.limitesMoviles, newton: T.corteTangente, recognize: T.reconocer};
 familias[8] = {convergence: N.convergencia, term: N.terminoGeneral, geometric: N.geometrica, telescope: N.telescopica, radius: N.radio, recurrence: N.recurrencia};
 familias[9] = {power: C.potencia, roots: C.raices, polar: C.formaPolar, modulus: C.lugar, quotient: C.cociente};
