@@ -7,6 +7,8 @@ import * as S from './sistemas.js';
 import * as L from './limites.js';
 import * as P from './primitivas.js';
 import * as D from './definidas.js';
+import * as E from './edo.js';
+import * as F from './fourier.js';
 import * as T from './taylor.js';
 import * as V from './vectores.js';
 
@@ -20,6 +22,9 @@ familias[4] = {primitive: P.primitiva, rational: P.racional, substitution: P.sus
 familias[5] = {definite: D.definida, improper: D.impropia, weierstrass: D.weierstrass, endpoint: D.extremo, gamma: D.gamma, symmetry: D.simetria, averagevalue: D.valorMedio, accumulation: D.acumulacion};
 familias[7] = {taylor: T.taylor, lagrange: T.lagrange, curvature: T.curvatura, linearization: T.linealizacion, hessian: T.hessiana};
 familias[16] = {pointderivative: T.derivadaPunto, tangent: T.tangente, lhopital: T.lhopital, maclaurin: T.maclaurin, implicit: T.tangenteImplicita, moving: T.limitesMoviles, newton: T.corteTangente, recognize: T.reconocer};
+familias[10] = {linear: E.lineal, euler: E.cauchyEuler, bernoulli: E.bernoulli, second: E.segundoOrden, separable: E.separable, equilibrium: E.equilibrio};
+familias[11] = {system: E.sistemaComplejo, triangular: E.sistemaTriangular};
+familias[12] = {cosine: F.coseno, sine: F.seno, heat: F.calor, wave: F.onda, parseval: F.parseval};
 familias[13] = {divergence: V.divergencia, gradient: V.gradiente, curl: V.rotacional, line: V.circulacion, arclength: V.lineaEscalar, surface: V.superficie, flux: V.flujo, stokes: V.stokes, conservative: V.conservativo};
 familias[14] = {mixed: V.mixto, moment: V.momento, distanceplane: V.distanciaPlano, parallelogram: V.areaVectores};
 

@@ -6,7 +6,7 @@ import {familias} from '../src/generators/examen/index.js';
 
 const SEMILLAS = 12;
 // Notación que no debe aparecer: 1x, +-, exponente 1, 0x, valores rotos y raíz de 1.
-const PROHIBIDO = [/(?<![\d,}.])1(?=[a-zA-Z(]|\\pi|\\sqrt|\\ln|\\sin|\\cos)/, /\+-|--|-\+|\+\+/, /\^(1(?!\d)|\{1\})/, /(?<![\d,}.])0(?=[a-zA-Z])/, /NaN|undefined|Infinity|\[object/, /\\sqrt\{1\}/];
+const PROHIBIDO = [/(?<![\d,}._])1(?=[a-zA-Z(]|\\pi|\\sqrt|\\ln|\\sin|\\cos)/, /\+-|--|-\+|\+\+/, /\^(1(?!\d)|\{1\})/, /(?<![\d,}.])0(?=[a-zA-Z])/, /NaN|undefined|Infinity|\[object/, /\\sqrt\{1\}/];
 const limpia = s => s.replace(/\^\{-1\}/g, '').replace(/\\text\{[^}]*\}/g, '').replace(/_(\{(?:[^{}]|\{[^{}]*\})*\}|\w)\^(\{(?:[^{}]|\{[^{}]*\})*\}|\w)/g, '_ ');
 const formulas = t => { const p = t.split('$'); assert.ok(p.length % 2, 'Falta un $: ' + t); return p.filter((_, i) => i % 2); };
 
