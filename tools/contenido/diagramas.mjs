@@ -24,7 +24,7 @@ const PUNTA = id => `<defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY=
 let serie = 0;
 
 function caja(n) {
-  const ls = partir(n.t, 20), w = Math.max(90, Math.max(...ls.map(l => l.length)) * 7.6 + 24), h = ls.length * 17 + 18;
+  const ls = partir(n.t, 20), w = Math.max(90, Math.max(...ls.map(l => l.length)) * 8.3 + 24), h = ls.length * 17 + 18;
   return {...n, ls, w, h};
 }
 const pintaCaja = (c, cls = 'dg-caja') => `<rect x="${c.x - c.w / 2}" y="${c.y}" width="${c.w}" height="${c.h}" rx="8" class="${cls}"/>${texto(c.ls, c.x, c.y + 22)}`;
@@ -41,7 +41,7 @@ function arbol(t, titulo) {
   let y = 10, maxX = 0; const out = [];
   const COL = 220;
   const pon = (nodo, prof) => {
-    const ls = partir(nodo.t, 25), h = ls.length * 17 + 14;
+    const ls = partir(nodo.t, 22), h = ls.length * 17 + 14;
     nodo.w = 195; nodo.alto = h; nodo.x = 10 + prof * COL; maxX = Math.max(maxX, nodo.x + nodo.w);
     if (!nodo.h.length) { nodo.y = y; y += h + 12; }
     else {
@@ -71,26 +71,31 @@ function flujo(t, titulo) {
   const avanza = aristas.filter(e => orden.indexOf(e.b) > orden.indexOf(e.a));
   for (const k of orden) for (const e of avanza) if (e.a === k) nivel[e.b] = Math.max(nivel[e.b], nivel[k] + 1);
   const capas = []; for (const k of orden) (capas[nivel[k]] ??= []).push(nodos.get(k));
-  const anchos = capas.map(c => c.reduce((s, n) => s + n.w + 44, -44)), W = Math.max(...anchos) + 150;
+  const anchos = capas.map(c => c.reduce((s, n) => s + n.w + 44, -44)), 
+    // Los carriles laterales (saltos y vueltas atrás) dejan sitio a su etiqueta más larga.
+    carril = s => Math.max(75, ...aristas.filter(e => e.a !== e.b && nivel[e.b] !== nivel[e.a] + 1 && (nivel[e.b] > nivel[e.a]) === (s > 0)).map(e => e.t.length * 8.6 + 44)),
+    izq = carril(-1), dcha = carril(1), W = Math.max(...anchos) + izq + dcha;
   let y = 12;
-  capas.forEach((c, i) => { let x = (W - anchos[i]) / 2; for (const n of c) { n.x = x + n.w / 2; n.y = y; x += n.w + 44; } y += Math.max(...c.map(n => n.h)) + 48; });
+  capas.forEach((c, i) => { let x = izq + (W - izq - dcha - anchos[i]) / 2; for (const n of c) { n.x = x + n.w / 2; n.y = y; x += n.w + 44; } y += Math.max(...c.map(n => n.h)) + 48; });
+  let der = W; const cabe = (t, x) => { der = Math.max(der, x + t.length * 8.6 + 10); return x; };
   const id = `p${++serie}`;
   const lineas = aristas.map(e => {
     const a = nodos.get(e.a), b = nodos.get(e.b);
     if (e.a === e.b) return '';
     if (nivel[e.b] === nivel[e.a] + 1) {
       const y1 = a.y + a.h, m = b.y - 26, sola = aristas.filter(z => z.b === e.b).length === 1;
-      return `<path class="dg-lin" marker-end="url(#${id})" d="M${a.x} ${y1}V${m}H${b.x}V${b.y - 2}"/>${e.t ? (sola || a.x === b.x ? texto([e.t], b.x + 8, b.y - 11, 'dg-eti', 'start') : texto([e.t], (a.x + b.x) / 2, m - 5, 'dg-eti', 'middle')) : ''}`;
+      return `<path class="dg-lin" marker-end="url(#${id})" d="M${a.x} ${y1}V${m}H${b.x}V${b.y - 2}"/>${e.t ? (sola || a.x === b.x ? texto([e.t], cabe(e.t, b.x + 8), b.y - 11, 'dg-eti', 'start') : aristas.filter(z => z.a === e.a).length === 1 ? texto([e.t], cabe(e.t, a.x + 8), y1 + 15, 'dg-eti', 'start') : texto([e.t], (a.x + b.x) / 2, m - 5, 'dg-eti', 'middle')) : ''}`;
     }
     const lado = nivel[e.b] > nivel[e.a] ? 1 : -1, xl = lado > 0 ? W - 22 : 22;
-    return `<path class="dg-lin" marker-end="url(#${id})" d="M${a.x + lado * a.w / 2} ${a.y + a.h / 2}H${xl}V${b.y + b.h / 2}H${b.x + lado * (b.w / 2 + 2)}"/>${e.t ? texto([e.t], xl - lado * 6, (a.y + b.y) / 2 + 20, 'dg-eti', lado > 0 ? 'end' : 'start') : ''}`;
+    return `<path class="dg-lin" marker-end="url(#${id})" d="M${a.x + lado * a.w / 2} ${a.y + a.h / 2}H${xl}V${b.y + b.h / 2}H${b.x + lado * (b.w / 2 + 2)}"/>${e.t ? texto([e.t], xl - lado * 6, a.y + a.h / 2 - 7, 'dg-eti', lado > 0 ? 'end' : 'start') : ''}`;
   }).join('');
-  return lienzo(W, y - 34, titulo, PUNTA(id) + lineas + [...nodos.values()].map(n => pintaCaja(n, n.dec ? 'dg-caja dg-dec' : 'dg-caja')).join(''));
+  return lienzo(der, y - 34, titulo, PUNTA(id) + lineas + [...nodos.values()].map(n => pintaCaja(n, n.dec ? 'dg-caja dg-dec' : 'dg-caja')).join(''));
 }
 
+const dosColumnas = t => { if (!filas(t).some(l => l.includes('|'))) throw new Error('faltan las dos columnas: separa con «|»'); return t; };
 function capas(t, titulo) {
   let y = 8; const out = filas(t).map((l, i) => {
-    const [a, b = ''] = partes(l), la = partir(a, 24), lb = partir(b, 56), h = Math.max(la.length, lb.length) * 17 + 16;
+    const [a, b = ''] = partes(l), la = partir(a, 24), lb = partir(b, 50), h = Math.max(la.length, lb.length) * 17 + 16;
     const s = `<rect x="8" y="${y}" width="200" height="${h}" rx="6" class="dg-caja dg-n${i % 3}"/>${texto(la, 108, y + 22)}<rect x="212" y="${y}" width="420" height="${h}" rx="6" class="dg-hueco"/>${texto(lb, 224, y + 22, '', 'start')}`;
     y += h + 5; return s;
   });
@@ -98,27 +103,29 @@ function capas(t, titulo) {
 }
 
 function linea(t, titulo) {
-  let y = 14; const out = filas(t).map(l => {
-    const [a, b = ''] = partes(l), lb = partir(b, 62), h = lb.length * 17 + 16;
-    const s = `<circle cx="120" cy="${y + 10}" r="6" class="dg-hito"/>${texto([a], 104, y + 15, 'dg-fuerte', 'end')}${texto(lb, 138, y + 15, '', 'start')}`;
+  // La columna de fechas se ensancha hasta donde pida la más larga.
+  const fs = filas(t), cx = Math.max(120, Math.min(260, Math.max(...fs.map(l => Math.min(26, partes(l)[0].length))) * 8.6 + 28));
+  let y = 14; const out = fs.map(l => {
+    const [a, b = ''] = partes(l), la = partir(a, 26), lb = partir(b, Math.floor((612 - cx) / 8.2)), h = Math.max(la.length, lb.length) * 17 + 16;
+    const s = `<circle cx="${cx}" cy="${y + 10}" r="6" class="dg-hito"/>${texto(la, cx - 16, y + 15, 'dg-fuerte', 'end')}${texto(lb, cx + 18, y + 15, '', 'start')}`;
     y += h; return s;
   });
-  return lienzo(640, y, titulo, `<path class="dg-lin" d="M120 14V${y - 14}"/>` + out.join(''));
+  return lienzo(640, y, titulo, `<path class="dg-lin" d="M${cx} 14V${y - 14}"/>` + out.join(''));
 }
 
 function secuencia(t, titulo) {
   const ms = filas(t).map(l => { const m = l.match(/^\s*(.+?)\s*(-->|->)\s*(.+?)\s*:\s*(.*)$/); if (!m) throw new Error(`mensaje no válido: ${l}`); return {a: m[1], r: m[2] === '-->', b: m[3], t: m[4]}; });
   const act = [...new Set(ms.flatMap(m => [m.a, m.b]))], paso = Math.max(190, 640 / act.length), x = a => 95 + act.indexOf(a) * paso;
-  let y = 74; const id = `p${++serie}`, out = [];
+  let y = 74, der = 0; const id = `p${++serie}`, out = [];
   for (const m of ms) {
     const x1 = x(m.a), x2 = x(m.b);
-    if (m.a === m.b) { out.push(`<path class="dg-lin" marker-end="url(#${id})" d="M${x1} ${y}h26v16h-24"/>${texto(partir(m.t, 26), x1 + 32, y + 6, 'dg-eti', 'start')}`); y += 40; continue; }
+    if (m.a === m.b) { const ls = partir(m.t, 22); der = Math.max(der, x1 + 42 + Math.max(...ls.map(l => l.length)) * 8.6); out.push(`<path class="dg-lin" marker-end="url(#${id})" d="M${x1} ${y}h26v16h-24"/>${texto(ls, x1 + 32, y + 6, 'dg-eti', 'start')}`); y += 40 + (ls.length - 1) * 17; continue; }
     const ls = partir(m.t, Math.max(20, Math.floor(Math.abs(x2 - x1) / 7.2)));
     y += (ls.length - 1) * 17;
     out.push(`${texto(ls, (x1 + x2) / 2, y - 7 - (ls.length - 1) * 17, 'dg-eti')}<path class="dg-lin${m.r ? ' dg-disc' : ''}" marker-end="url(#${id})" d="M${x1} ${y}H${x2 - Math.sign(x2 - x1) * 3}"/>`); y += 36;
   }
   const cab = act.map(a => `<path class="dg-vida" d="M${x(a)} 44V${y}"/><rect x="${x(a) - 82}" y="10" width="164" height="34" rx="8" class="dg-caja"/>${texto([a], x(a), 32)}`).join('');
-  return lienzo(95 + (act.length - 1) * paso + 95, y + 6, titulo, PUNTA(id) + cab + out.join(''));
+  return lienzo(Math.max(der, 95 + (act.length - 1) * paso + 95), y + 6, titulo, PUNTA(id) + cab + out.join(''));
 }
 
 // Plano con ejes para gráficas y escenas de vectores. Lista de elementos «clave: datos | color | etiqueta».
@@ -163,7 +170,11 @@ function plano(t, titulo, {ejes = true} = {}) {
     else if (k === 'texto') { const [a, b] = nums(p[0], 2, k); out.push(eti(p[1], X(a), Y(b))); }
     else throw new Error(`elemento desconocido «${k}»`);
   }
-  return lienzo(W + 70, H + 36, titulo, PUNTA(id) + out.join(''));
+  // Un número del eje que caería debajo de una etiqueta no se lee y la ensucia: se quita.
+  const cajaDe = s => { const m = s.match(/<text x="([-\d.]+)" y="([-\d.]+)"(?: text-anchor="(\w+)")? class="dg-(\w+)"[^>]*>([^<]*)</); if (!m) return null; const w = m[5].length * (m[4] === 'num' ? 7 : 7.8), x = +m[1] - (m[3] === 'end' ? w : m[3] === 'middle' ? w / 2 : 0); return {n: m[4] === 'num', x, y: +m[2] - 15, w, h: 20}; };
+  const etis = out.flatMap(s => [...s.matchAll(/<text [^>]*dg-fuerte[^>]*>[^<]*</g)].map(m => cajaDe(m[0]))).filter(Boolean);
+  const limpio = out.map(s => { const c = cajaDe(s); return c?.n && etis.some(e => c.x < e.x + e.w && e.x < c.x + c.w && c.y < e.y + e.h && e.y < c.y + c.h) ? s.replace(/<text[\s\S]*$/, '') : s; });
+  return lienzo(W + 70, H + 36, titulo, PUNTA(id) + limpio.join(''));
 }
 
 function svgLibre(t, titulo) {
@@ -172,4 +183,4 @@ function svgLibre(t, titulo) {
   return `<figure class="dg"><div class="dg-marco">${t.trim().replace('<svg', `<svg role="img" aria-label="${esc(titulo)}"`)}</div><figcaption>${esc(titulo)}</figcaption></figure>`;
 }
 
-export const DIAGRAMAS = {arbol, flujo, capas, linea, secuencia, grafica: plano, escena: (t, n) => plano(t, n, {ejes: false}), svg: svgLibre};
+export const DIAGRAMAS = {arbol, flujo, capas: (t, n) => capas(dosColumnas(t), n), linea: (t, n) => linea(dosColumnas(t), n), secuencia, grafica: plano, escena: (t, n) => plano(t, n, {ejes: false}), svg: svgLibre};
