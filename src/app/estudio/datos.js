@@ -81,6 +81,17 @@ export function importarTodo(txt) {
   return `Copia del ${new Date(j.fecha).toLocaleDateString('es-ES')} recuperada (${ANTIGUAS.filter(k => j.otras?.[k]).length + 1} registros de progreso).`;
 }
 
+/** Pone a cero el progreso de toda la academia. Lo que ha escrito el usuario y sus ajustes se conservan salvo que pida lo contrario. */
+const REGISTROS = ['cipet.v2', 'ita.v1', 'cipet.fisico', 'calculo-intensivo-v1', 'calculo-vistos-v1'], PROPIOS = 'calculo-propios-v1';
+export function borrarTodo(tambienNotas = false) {
+  clearTimeout(pend);
+  const {notas, sub, fav, rep, cfg} = d();
+  for (const k of REGISTROS) almacen.removeItem(k);
+  if (tambienNotas) almacen.removeItem(PROPIOS);
+  mem = {...vacio(), cfg, ...(tambienNotas ? {} : {notas, sub, fav, rep})};
+  return guardar();
+}
+
 /** Sesión de estudio: reparte los minutos entre repaso, teoría y práctica según lo que hay pendiente. */
 export function planificar({fichas, minutos, examen, ahora = Date.now()}) {
   const pasos = [], pre = fichas[0] ? opDe(fichas[0].id) + '-' : '', x = d();

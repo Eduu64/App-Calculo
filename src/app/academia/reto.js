@@ -7,7 +7,7 @@ import {PREG} from './ita.js';
 const al = a => a[Math.floor(Math.random() * a.length)];
 
 export const retoHTML = `<section class="bloque reto" aria-labelledby="reto-t">
-  <div class="reto-teo"><h2 id="reto-t">Teo te pregunta</h2><div class="reto-pj"></div><p class="reto-dice" aria-live="polite"></p></div>
+  <div class="reto-teo"><h2 id="reto-t">Teo te pregunta</h2><div class="reto-habla"><div class="reto-pj"></div><p class="reto-dice" aria-live="polite"></p></div><p class="ir reto-ir"><span>Más preguntas:</span><a href="#/entrenar">Ingenieros</a><a href="#/ita-entrenar">ITA</a><a href="#/test?op=a2">A2</a></p></div>
   <div class="reto-mazo"><div class="reto-carta"></div></div>
 </section>`;
 

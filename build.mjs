@@ -37,7 +37,8 @@ const out=await build({
       const lab=await readFile(new URL('./src/app/lab.css',import.meta.url),'utf8');
       const academia=await readFile(new URL('./src/app/academia/academia.css',import.meta.url),'utf8');
       const estudio=await readFile(new URL('./src/app/estudio/estudio.css',import.meta.url),'utf8');
-      return {contents:fuentes+'\n'+css+'\n'+await readFile(args.path,'utf8')+'\n'+lab+'\n'+academia+'\n'+estudio,loader:'css'};
+      const movimiento=await readFile(new URL('./src/app/academia/movimiento.css',import.meta.url),'utf8');
+      return {contents:fuentes+'\n'+css+'\n'+await readFile(args.path,'utf8')+'\n'+lab+'\n'+academia+'\n'+estudio+'\n'+movimiento,loader:'css'};
     });
   }}]
 });

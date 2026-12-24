@@ -11,7 +11,7 @@ src/app/data/ita.json
 node_modules/
 dist/
 
-public/fotos/ingenieros.webp
+public/fotos/ingenieros*.webp
 
 # Contenidos privados: temas elaborados y PDF derivados. Nunca se publican.
 /contenido/

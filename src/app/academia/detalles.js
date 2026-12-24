@@ -17,6 +17,7 @@ export function detalles() {
   let pend = 0;
   const pinta = () => {
     pend = 0;
+    document.documentElement.style.setProperty('--sb', `${innerWidth - document.documentElement.clientWidth}px`);
     const max = document.documentElement.scrollHeight - innerHeight;
     const k = max > 0 ? Math.min(1, scrollY / max) : 0;
     barra.style.transform = `scaleX(${k})`;

@@ -12,9 +12,10 @@ import {ficha} from './estudio/temas.js';
 
 // El curso de ITA lleva su banco dentro (casi 1 MB): se descarga al entrar en él.
 let ITA = null;
-const ita = k => async (v, p) => { if (!ITA) { v.innerHTML = '<p class="lx-carga" role="status">Abriendo ITA…</p>'; ITA = await import('./academia/ita.js'); } if (!v.hidden) ITA[k](v, p); if (k === 'itaInicio' && !v.querySelector('.avisos-plazo')) v.insertAdjacentHTML('afterbegin', `<div class="avisos-plazo">${panel.avisoPlazo('ita')}</div>`); };
+const ita = k => async (v, p) => { if (!ITA) { v.innerHTML = '<p class="lx-carga" role="status">Abriendo ITA…</p>'; ITA = await import('./academia/ita.js'); } if (!v.hidden) ITA[k](v, p); if (k === 'itaInicio' && !v.querySelector('.avisos-plazo')) $('.mar', v)?.insertAdjacentHTML('afterend', `<div class="avisos-plazo">${panel.avisoPlazo('ita')}</div>`); if (k === 'itaInicio' && !v.hidden) aparecer(v); };
 import {rutaHTML, ruta} from './academia/guia.js';
 import {detalles} from './academia/detalles.js';
+import {borrado} from './academia/borrado.js';
 import {dotacion} from './academia/dotacion.js';
 import {FASES} from './data/oposicion.js';
 
@@ -41,7 +42,13 @@ const DESCRIPCIONES = {
 };
 let actual = null, actualT = null;
 // Vistas de contenido donde los bloques aparecen al hacer scroll.
-const REVELA = new Set(['ingenieros', 'oposicion', 'temario', 'problemas', 'progreso', 'fisico']);
+const REVELA = new Set(['ingenieros', 'oposicion', 'temario', 'problemas', 'progreso', 'fisico', 'a2', 'ita']);
+
+// Los bloques aparecen al bajar, escalonados. Solo los que ya están en la pantalla recién pintada.
+function aparecer(v) {
+  $$('.bloque, .cifra, .prueba, .prob, .conv, .reqs li, .linea li, .kpi, .sig li, .acc a, .bq, .cae li', v).forEach((e, i) => { e.setAttribute('data-revela', ''); e.style.setProperty('--d', i % 4); });
+  revelar(v);
+}
 
 function leer() {
   const [destino, qs] = location.hash.replace(/^#\/?/, '').split('?');
@@ -63,8 +70,7 @@ function navegar(primera = false) {
     const v = $(`[data-view="${vista}"]`);
     if (VISTAS[nombre]) VISTAS[nombre](v, params);
     if (REVELA.has(nombre)) {
-      $$('.bloque, .cifra, .prueba, .prob, .conv, .reqs li, .linea li, .kpi', v).forEach((e, i) => { e.setAttribute('data-revela', ''); e.style.setProperty('--d', i % 4); });
-      revelar(v);
+      aparecer(v);
     }
     for (const a of $$('#nav a, .sub a')) {
       const h = a.getAttribute('href'), suyo = a.closest('#nav') && curso && h === `#/${curso}` && !['hoy', 'biblioteca', 'apuntes'].includes(nombre);
@@ -89,7 +95,7 @@ menu.onclick = () => {
 };
 
 addEventListener('hashchange', () => navegar());
-addEventListener('beforeunload', e => { if (simEnCurso() || ITA?.simItaEnCurso() || simulacroEnCurso()) e.preventDefault(); });
+addEventListener('beforeunload', e => { if (document.body.dataset.borrando) return; if (simEnCurso() || ITA?.simItaEnCurso() || simulacroEnCurso()) e.preventDefault(); });
 document.addEventListener('keydown', e => {
   if (actual === 'entrenar') teclasEntreno(e, $('[data-view="entrenar"]'));
   if (actual === 'ita-entrenar') ITA?.teclasIta(e, $('[data-view="ita-entrenar"]'));
@@ -100,5 +106,6 @@ $('#quiz').href = `https://${local ? '192.168.1.94' : location.hostname}:8080/`;
 ondas();
 vigilarFormulas();
 detalles();
+borrado();
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 navegar(true);

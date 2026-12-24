@@ -344,7 +344,7 @@ export function progreso(v) {
   <section class="bloque acciones">
     <button type="button" class="btn btn-sec" id="exp">Exportar progreso</button>
     <label class="btn btn-sec">Importar progreso<input type="file" id="imp" accept="application/json,.json" hidden></label>
-    <button type="button" class="btn btn-peligro" id="reset">Borrar todo mi progreso</button>
+    <button type="button" class="btn btn-peligro" id="reset">Borrar este progreso</button>
     <p id="prog-msg" role="status"></p>
   </section>`;
   $('#exp', v).onclick = () => {
@@ -359,7 +359,7 @@ export function progreso(v) {
   reset.onclick = () => {
     if (reset.dataset.confirmar) { borrar(); progreso(v); return; }
     reset.dataset.confirmar = 1; reset.textContent = 'Pulsa otra vez para borrar';
-    setTimeout(() => { delete reset.dataset.confirmar; reset.textContent = 'Borrar todo mi progreso'; }, 4000);
+    setTimeout(() => { delete reset.dataset.confirmar; reset.textContent = 'Borrar este progreso'; }, 4000);
   };
 }
 
