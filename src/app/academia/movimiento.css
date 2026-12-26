@@ -277,7 +277,7 @@ body:is([data-vista=inicio],[data-vista=metodo],[data-vista=faq]) .pie{margin-to
 .vista :is(.mar,.a2-cab,.hero){margin-inline:calc(50% - var(--ancho)/2);border-radius:0;margin-top:calc(clamp(1.5rem,4vw,3rem)*-1)}
 .avisos-plazo:not(:empty){margin-top:1.4rem}
 .vista .a2-cab{padding-inline:var(--margen);padding-block:clamp(2.4rem,6vw,5rem);background:radial-gradient(70% 110% at 78% 10%,#3a48a8,#1f276200),#1f2762}
-.vista .mar-txt{padding-inline:var(--margen);max-width:none;width:min(100%,46rem)}
+.vista .mar-txt{padding-inline:var(--margen) 1rem;max-width:none;width:min(100%,calc(46rem + var(--margen)))}
 .vista .mar-pj{right:var(--margen);width:clamp(100px,17vw,250px)}
 .vista .a2-cab h1{font-size:clamp(3rem,6.4vw,6rem);line-height:.88}
 .vista .hero{padding:clamp(2rem,5vw,4rem) var(--margen);min-height:min(82svh,48rem);background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/48px 48px,var(--map)}
