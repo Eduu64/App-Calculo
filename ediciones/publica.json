@@ -1,0 +1,6 @@
+{
+  "nota": "Lista cerrada de lo que puede entrar en la edición pública. Está vacía hasta confirmar los derechos de cada tema (ver PLAN_VERSION_PAGO.md). Para autorizar un tema, añade su id, por ejemplo «a2-1-01».",
+  "temas": [],
+  "extras": [],
+  "reservado": ["data/ita.json", "data/banco.json", "data/ingles.js", "data/temario-plus.js", "data/fisico.js", "academia/ita", "academia/reto.js", "src/app/vistas.js", "src/app/entrenar.js"]
+}

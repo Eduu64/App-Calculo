@@ -7,6 +7,7 @@ COPY public ./public
 COPY src ./src
 COPY tests ./tests
 COPY tools ./tools
+COPY ediciones ./ediciones
 COPY contenido-ejemplo ./contenido-ejemplo
 # contenido/ es privado y opcional: el comodín evita que falle si no está.
 COPY contenid[o] ./contenido/

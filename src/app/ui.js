@@ -1,10 +1,13 @@
-import renderMathInElement from 'katex/contrib/auto-render';
+// KaTeX pesa 270 KB: se descarga con la primera pantalla que lleva fórmulas, antes de pintarla.
+let renderMathInElement;
+export const prepararMates = async () => { renderMathInElement ??= (await import('katex/contrib/auto-render')).default; };
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 export const fmt = (x, d = 1) => Number(x.toFixed(d)).toLocaleString('es-ES');
 export const reducido = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export function mates(el) {
+  if (!renderMathInElement) { prepararMates().then(() => el.isConnected && mates(el), () => {}); return; }
   renderMathInElement(el, {
     delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}, {left: '\\(', right: '\\)', display: false}],
     throwOnError: false, trust: false, strict: 'ignore', maxExpand: 1000
@@ -38,20 +41,9 @@ export function transicion(fn) {
   if (document.startViewTransition && !reducido()) { const t = document.startViewTransition(fn), nada = () => {}; t.ready.catch(nada); t.finished.catch(nada); } else fn();
 }
 
-// Aparición al hacer scroll: añade .visto a cada [data-revela] cuando entra en pantalla.
-let vigia;
-export function revelar(raiz = document) {
-  const els = $$('[data-revela]:not(.visto)', raiz);
-  if (reducido() || !('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('visto')); return; }
-  vigia ??= new IntersectionObserver(entradas => entradas.forEach(e => {
-    if (e.isIntersecting) { e.target.classList.add('visto'); vigia.unobserve(e.target); }
-  }), {rootMargin: '0px 0px -6% 0px', threshold: .06});
-  els.forEach(e => vigia.observe(e));
-}
-
 // Carrusel con scroll-snap nativo: botones, puntos y flechas del teclado.
 export function carruselHTML(id, titulo, items, extra = '') {
-  return `<section class="carrusel" data-carrusel id="${id}" aria-roledescription="carrusel" aria-label="${esc(titulo)}" data-revela>
+  return `<section class="carrusel" data-carrusel id="${id}" aria-roledescription="carrusel" aria-label="${esc(titulo)}">
     <div class="car-cab"><h2>${titulo}</h2>${extra}<div class="car-nav">
       <button type="button" class="car-btn" data-car="prev" aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button type="button" class="car-btn" data-car="next" aria-label="Siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>

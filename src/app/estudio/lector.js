@@ -5,13 +5,15 @@ import {d, tema as reg, sumarTiempo, guardar, guardarLuego, alternar, estado, CR
 import {montarSimulaciones} from './simulaciones.js';
 import {ejercicioHTML, montarProfesor} from './profesor.js';
 import {montarTest, montarTarjetas} from './practica.js';
+import {mini, CASILLAS} from './hoja.js';
+import {oficiales} from './piezas.js';
 
-const VISTAS = [['cero', 'Desde cero'], ['completo', 'Tema completo'], ['esquemas', 'Esquemas'], ['ejercicios', 'Ejercicios'], ['chuleta', 'Chuleta'], ['tarjetas', 'Tarjetas'], ['test', 'Test'], ['supuestos', 'Supuestos']];
+const VISTAS = [['cero', 'Desde cero'], ['completo', 'Tema completo'], ['esquemas', 'Esquemas'], ['ejercicios', 'Ejercicios'], ['chuleta', 'Chuleta'], ['apuntes', 'Apuntes de examen'], ['tarjetas', 'Tarjetas'], ['test', 'Test'], ['supuestos', 'Supuestos']];
 let limpiar = () => {};
 export const cerrarLector = () => { limpiar(); limpiar = () => {}; document.body.classList.remove('concentracion'); };
 const sec = (a, t, h, cls = '') => h ? `<section class="ts lx-sec ${cls}" id="${a}"><h2>${t}</h2>${h}</section>` : '';
 
-function cuerpo(t, vista) {
+function cuerpo(t, vista, ap) {
   const des = t.desarrollo.map(x => sec(x.a, x.t, x.h)).join('');
   const figs = () => { const caja = document.createElement('div'); caja.innerHTML = t.mapa + t.desarrollo.map(x => x.h).join(''); return $$('.dg, .tabla', caja).map(f => f.outerHTML).join(''); };
   switch (vista) {
@@ -19,6 +21,7 @@ function cuerpo(t, vista) {
     case 'completo': return sec('mapa', 'Mapa del tema', t.mapa) + des + sec('confusiones', 'Conceptos que se confunden', t.confusiones) + sec('memorizar', 'Lo que debes memorizar', t.memorizar) + sec('trampas', 'Trampas de examen', t.trampas) + sec('fuentes', 'Fuentes', t.fuentes, 'lx-fuentes');
     case 'esquemas': return sec('esquemas', 'Esquemas y tablas del tema', figs());
     case 'chuleta': return sec('chuleta', 'Chuleta para repasar en cinco minutos', t.chuleta, 'lx-chuleta') + sec('memorizar', 'Lo que debes memorizar', t.memorizar);
+    case 'apuntes': return (t.op === 'ita' && t.bloque === 'C' ? '<p class="lx-meta">Estos apuntes reúnen los ocho temas comunes.</p>' : '') + ap.map((x, i) => sec(`resumen-${i}`, ap.length > 1 ? `Resumen: ${esc(x.titulo)}` : 'Resumen', `<div class="apunte">${x.teoria}</div>`) + sec(`hoja-${i}`, ap.length > 1 ? `En una hoja: ${esc(x.titulo)}` : 'En una hoja', `<div class="apunte">${x.chuleta}</div>`)).join('');
     case 'ejercicios': return t.ejercicios.length ? `<section class="lx-sec" id="ejercicios"><h2>Ejercicios resueltos</h2>${t.ejercicios.map(ejercicioHTML).join('')}</section>` : '';
     case 'supuestos': return t.supuestos.map(s => `<section class="lx-sec lx-sup"><h2>${s.t}</h2><p class="lx-meta">Tiempo recomendado: ${s.min} minutos. Resuélvelo antes de abrir la solución.</p>${s.p.map(p => /^(Soluci|Estrateg|Altern|Errores|Criterios)/.test(p.t) ? `<details class="lx-det"><summary>${p.t}</summary>${p.h}</details>` : `<h3>${p.t}</h3>${p.h}`).join('')}</section>`).join('');
     default: return '';
@@ -29,13 +32,13 @@ let turno = 0;
 export async function lector(v, {id, v: vista, a}) {
   cerrarLector(); const mio = ++turno;
   const f = ficha(id);
-  if (!f) { v.innerHTML = `<div class="lx-vacio"><h1>Este tema todavía no está elaborado</h1><p>Forma parte del programa oficial, pero aún no tiene contenido en esta academia.</p><a class="btn btn-main" href="#/">Volver al inicio</a></div>`; return; }
+  if (!f) { v.innerHTML = `<div class="lx-vacio"><h1>Este tema todavía no está elaborado</h1><p>Forma parte del programa oficial, pero aún no tiene contenido.</p><a class="btn btn-main" href="#/">Volver al inicio</a></div>`; return; }
   v.innerHTML = `<p class="lx-carga" role="status">Abriendo ${esc(f.titulo)}…</p>`;
-  let t;
-  try { t = await cargar(id); } catch { v.innerHTML = `<div class="lx-vacio"><h1>No se ha podido abrir el tema</h1><p>Puede que la academia se haya actualizado mientras la tenías abierta. Recarga la página.</p><button type="button" class="btn btn-main" data-rec>Recargar</button></div>`; $('[data-rec]', v).onclick = () => location.reload(); return; }
+  let t, ap = [];
+  try { t = await cargar(id); if (!__PUBLICA__ && t.op === 'ita') ap = (await import('../academia/ita-apuntes.js')).apuntesDe(id); } catch { v.innerHTML = `<div class="lx-vacio"><h1>No se ha podido abrir el tema</h1><p>Puede que la aplicación se haya actualizado mientras la tenías abierta. Recarga la página.</p><button type="button" class="btn btn-main" data-rec>Recargar</button></div>`; $('[data-rec]', v).onclick = () => location.reload(); return; }
   if (mio !== turno || !location.hash.includes(id)) return; // se ha navegado a otro sitio mientras cargaba
   const r = reg(id), op = OPS[t.op], lista = deOp(t.op), i = lista.findIndex(x => x.id === id);
-  const hay = {ejercicios: t.ejercicios.length, tarjetas: t.tarjetas.length, test: t.test.length, supuestos: t.supuestos.length, chuleta: t.chuleta, esquemas: f.nd};
+  const hay = {ejercicios: t.ejercicios.length, tarjetas: t.tarjetas.length, test: t.test.length, supuestos: t.supuestos.length, chuleta: t.chuleta, apuntes: ap.length, esquemas: f.nd};
   vista = VISTAS.some(x => x[0] === vista) ? vista : r.vista && !a ? r.vista : 'cero';
   if (vista in hay && !hay[vista]) vista = 'cero';
   r.vista = vista; d().ult[t.op] = id; d().ult.id = id; guardar();
@@ -47,17 +50,18 @@ export async function lector(v, {id, v: vista, a}) {
   <header class="lx-cab"><p class="lx-meta">${/^[IV]+$/.test(t.bloque) ? `Bloque ${t.bloque}, tema ${t.n}` : op ? `Tema ${t.n}` : 'Fundamentos'}</p><h1>${esc(t.titulo)}</h1>
     <ul class="lx-datos"><li>${t.min} min de estudio</li><li>Dificultad ${t.dif} de 5</li><li>${t.test.length} preguntas</li>${t.ejercicios.length ? `<li>${t.ejercicios.length} ejercicios</li>` : ''}<li>${{elaborado: 'Elaborado, sin segunda revisión', revisado: 'Revisado', verificado: 'Verificado'}[t.estado]} el ${esc(t.rev.split('-').reverse().join('/'))}</li></ul>
     ${t.objetivos.length ? `<details class="lx-det"><summary>Qué sabrás hacer al terminar</summary><ul>${t.objetivos.map(o => `<li>${esc(o)}</li>`).join('')}</ul>${t.oficial ? `<p><b>Epígrafe oficial:</b> ${esc(t.oficial)}</p>` : ''}</details>` : ''}
-    <ol class="lx-estados">${Object.entries({leido: 'Leído', estudiado: 'Estudiado', practicado: 'Practicado', dominado: 'Dominado'}).map(([k, n]) => `<li class="${e[k] ? 'si' : ''}" title="${esc(CRITERIOS[k])}">${n}<span class="sr">: ${e[k] ? 'conseguido' : 'pendiente'}</span></li>`).join('')}</ol></header>
+    <ol class="lx-estados">${CASILLAS.map(([k, , n]) => `<li class="${e[k] ? 'si' : ''}" title="${esc(CRITERIOS[k])}"><i aria-hidden="true"></i>${n}<span class="sr">: ${e[k] ? 'conseguido' : 'pendiente'}</span></li>`).join('')}</ol></header>
   <div class="lx-tabs chips" role="group" aria-label="Forma de estudiar el tema">${VISTAS.filter(([k]) => !(k in hay) || hay[k]).map(([k, n]) => `<a class="chip" href="${enlace(k)}" aria-current="${k === vista}">${n}</a>`).join('')}</div>
   <div class="lx-util"><label class="lx-busca"><span class="sr">Buscar en el tema</span><input type="search" placeholder="Buscar en el tema" autocomplete="off"></label><span class="lx-hall" aria-live="polite"></span>
     <button type="button" data-x="menos" aria-label="Letra más pequeña">A−</button><button type="button" data-x="mas" aria-label="Letra más grande">A+</button>
     <button type="button" data-x="foco" aria-pressed="false">Concentración</button><button type="button" data-x="fav" aria-pressed="${fav}">Favorito</button><button type="button" data-x="subraya">Subrayar selección</button><button type="button" data-x="imprime">Imprimir o PDF</button></div>
   <div class="lx-grid"><aside class="lx-indice" aria-label="Índice del tema"><details open><summary>En este tema</summary><ol></ol></details></aside>
-    <article class="lx-txt" style="--letra:${letra}">${cuerpo(t, vista)}</article></div>
+    <article class="lx-txt" style="--letra:${letra}">${cuerpo(t, vista, ap)}</article></div>
   <section class="lx-notas"><h2><label for="lx-nota">Mis notas del tema</label></h2><textarea id="lx-nota" rows="4" placeholder="Escribe aquí tus dudas, reglas o recordatorios. Se guardan solas en este navegador.">${esc(d().notas[id] || '')}</textarea><p class="lx-guardado" role="status"></p></section>
   <div class="lx-fin"><button type="button" class="btn btn-main" data-x="est" aria-pressed="${e.estudiado}">${e.estudiado ? 'Estudiado. Quitar la marca' : 'Marcar como estudiado'}</button>${vista !== 'test' ? `<a class="btn btn-sec" href="${enlace('test')}">Hacer el test</a>` : ''}</div>
+  ${op ? `<nav class="lx-hoja" aria-label="Otros temas de esta parte">${mini(t.op, oficiales(t.op).filter(b => b.temas.some(z => z.id === id)), id)}<button type="button" class="btn btn-sec" data-ir-tema>Ir a otro tema</button></nav>` : ''}
   <div class="pasar">${lista[i - 1] ? `<a class="btn btn-sec" href="#/tema?id=${lista[i - 1].id}">Anterior: ${esc(lista[i - 1].titulo)}</a>` : '<span></span>'}${lista[i + 1] ? `<a class="btn btn-sec" href="#/tema?id=${lista[i + 1].id}">Siguiente: ${esc(lista[i + 1].titulo)}</a>` : ''}</div>`;
-  document.title = `${t.titulo} | Academia Oposiciones`;
+  document.title = `${t.titulo} | Academia Casilla`;
   const art = $('.lx-txt', v), quitar = [];
   if (vista === 'test') montarTest(art, t.test, {volver: `#/tema?id=${id}`, titulo: 'Test del tema'});
   else if (vista === 'tarjetas') montarTarjetas(art, t.tarjetas, {titulo: 'Tarjetas del tema'});
@@ -116,7 +120,7 @@ export async function lector(v, {id, v: vista, a}) {
       const ya = l.findIndex(z => trozos.some(y => z === y || z.includes(y))); if (ya >= 0) l.splice(ya, 1); else l.push(...trozos);
       guardar(); s.removeAllRanges(); pintarSub(); cuantos.textContent = ya >= 0 ? 'Subrayado quitado.' : HL ? 'Subrayado guardado.' : 'Guardado en Mis apuntes. Este navegador no puede resaltarlo aquí.';
     },
-    est: b => { r.est = r.est ? null : dia(); guardar(); b.setAttribute('aria-pressed', !!r.est); b.textContent = r.est ? 'Estudiado. Quitar la marca' : 'Marcar como estudiado'; $$('.lx-estados li', v)[1].classList.toggle('si', !!r.est); }
+    est: b => { r.est = r.est ? null : dia(); guardar(); b.setAttribute('aria-pressed', !!r.est); b.textContent = r.est ? 'Estudiado. Quitar la marca' : 'Marcar como estudiado'; const li = $$('.lx-estados li', v)[1], sr = $('.sr', li); li.classList.toggle('si', !!r.est); if (sr) sr.textContent = r.est ? ': conseguido' : ': pendiente'; }
   };
   const tam = k => { const n = Math.max(.8, Math.min(1.6, (d().cfg.letra || 1) + k)); d().cfg.letra = Number(n.toFixed(1)); art.style.setProperty('--letra', d().cfg.letra); guardar(); };
   $$('[data-x]', v).forEach(b => { b.onclick = () => X[b.dataset.x](b); });

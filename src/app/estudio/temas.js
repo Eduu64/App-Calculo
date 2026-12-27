@@ -3,9 +3,9 @@ import {FICHAS, CARGA, EXTRAS, CIFRAS} from 'contenido:indice';
 import PROGRAMAS from '../data/programas.json';
 export {FICHAS, PROGRAMAS, CIFRAS};
 export const OPS = {
-  ing: {id: 'ing', curso: 'ingenieros', ruta: 'ingenieros', n: 'Ingenieros', largo: 'Cuerpo de Ingenieros Politécnicos del Ejército de Tierra', que: 'Matemáticas, Física e Inglés', entrenar: '#/entrenar', temario: '#/estudio?op=ing'},
-  ita: {id: 'ita', curso: 'ita', ruta: 'ita', n: 'ITA Armada', largo: 'Ingenieros Técnicos de Arsenales de la Armada', que: 'Temas comunes, Informática e Inglés', entrenar: '#/ita-entrenar', temario: '#/estudio?op=ita'},
-  a2: {id: 'a2', curso: 'a2', ruta: 'a2', n: 'A2 AGE', largo: 'Gestión de Sistemas e Informática del Estado', que: '58 temas, test y supuesto práctico', entrenar: '#/test?op=a2', temario: '#/estudio?op=a2'}
+  ing: {id: 'ing', curso: 'ingenieros', ruta: 'ingenieros', n: 'Ingenieros', largo: 'Cuerpo de Ingenieros Politécnicos del Ejército de Tierra', que: 'Matemáticas, Física e Inglés', entrenar: __PUBLICA__ ? '#/test?op=ing' : '#/entrenar', temario: '#/estudio?op=ing'},
+  ita: {id: 'ita', curso: 'ita', ruta: 'ita', n: 'ITA Armada', largo: 'Ingenieros Técnicos de Arsenales de la Armada', que: 'Temas comunes, Informática e Inglés', entrenar: __PUBLICA__ ? '#/test?op=ita' : '#/ita-entrenar', temario: '#/estudio?op=ita'},
+  a2: {id: 'a2', curso: 'a2', ruta: 'a2', n: 'GSI', largo: 'Cuerpo de Gestión de Sistemas e Informática de la AGE, A2', que: '58 temas, test y supuesto práctico', entrenar: '#/test?op=a2', temario: '#/estudio?op=a2'}
 };
 const mapa = new Map(FICHAS.map(f => [f.id, f])), cache = new Map();
 export const ficha = id => mapa.get(id);
@@ -23,3 +23,5 @@ export async function preguntasDe(temas, ids) {
   return ts.flatMap(t => t.test.filter(q => !s || s.has(q.id)).map(q => ({...q, tema: t.id})));
 }
 export const mezclar = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+/** Tema del programa al que corresponde cada materia de los apuntes y del banco de ITA (0 son los comunes). */
+export const temaIta = n => !n ? 'ita-c1' : `ita-e${String(n === 9 ? 8 : n).padStart(2, '0')}`;

@@ -4,7 +4,7 @@ import {personaje} from '../arte.js';
 import {$, $$, reducido} from '../ui.js';
 
 export function rutaHTML({guia, quien, pasos, fuente, titulo = 'El proceso, paso a paso'}) {
-  return `<section class="bloque guia" id="ruta">
+  return `<section class="bloque guia">
     <h2>${titulo}</h2>
     <div class="ruta" style="--n:${pasos.length}">
       <div class="andante"><div class="bote">${personaje(guia)}</div></div>

@@ -11,7 +11,7 @@ const almacen = (ini = {}) => { const m = new Map(Object.entries(ini)); return {
 test('el ejemplo público compila sin problemas y se empaqueta', () => {
   const r = reunir({dir: 'contenido-ejemplo'});
   assert.equal(r.fallos.length, 0); assert.ok(r.temas.length >= 1);
-  assert.ok(r.temas[0].id in r.extras.busqueda); assert.equal(typeof complemento(r).setup, 'function');
+  assert.ok(r.temas[0].id in r.extras['busqueda-' + r.temas[0].op]); assert.equal(typeof complemento(r).setup, 'function');
 });
 test('un tema con un bloque mal escrito se rechaza', () => {
   const txt = readFileSync('contenido-ejemplo/ecuaciones-primer-grado.md', 'utf8').replace('b -> c: Sí', 'b -> zz: Sí');

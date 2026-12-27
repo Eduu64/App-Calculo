@@ -1,6 +1,6 @@
-# Academia Oposiciones
+# Academia Casilla
 
-Tu espacio personal de preparación y entrenamiento para tres oposiciones: Ingenieros Politécnicos del Ejército de Tierra, ITA Armada (Informática) y Gestión de Sistemas e Informática del Estado (A2). Es una web estática en español que funciona en la red local, sin servicios externos, y guarda el progreso en el navegador.
+Cada tema, una casilla: estudiar es rellenarla. Prepara tres oposiciones: Ingenieros Politécnicos del Ejército de Tierra, ITA Armada (Informática) y Gestión de Sistemas e Informática del Estado (A2). Es una web estática en español que funciona en la red local, sin servicios externos, y guarda el progreso en el navegador.
 
 ## Temas guiados
 
@@ -15,11 +15,26 @@ node tools/servir.mjs                 # prueba local con la misma CSP que Nginx
 node tools/generar-pdf.mjs            # PDF en public/materiales (necesita Edge o Chrome)
 ```
 
+## Interfaz
+
+- `src/app/casilla.css`: colores, tipografía y la hoja de respuestas. Va la última; cada proceso solo cambia `--tinta` y `--banda`.
+- `src/app/estudio/hoja.js`: el temario de los tres procesos (cuatro casillas por tema, búsqueda, filtros, regla y tapar títulos). `ir.js` es «Ir a un tema» (Ctrl+K) y `codigo.js` entiende números como «III 12» o «ita e 5».
+- `src/app/main.js` carga al entrar solo la portada y la hoja; cada pantalla se descarga al abrirla.
+
+## Dos ediciones, una base
+
+| Edición | Orden | Salida | Qué lleva |
+| --- | --- | --- | --- |
+| Privada (por defecto) | `npm run build` | `dist/` | Todo. Es la que usa Docker |
+| Pública | `EDICION=publica npm run build` | `dist-publica/` | Solo los temas autorizados en `ediciones/publica.json` |
+
+La lista de la pública está vacía a propósito. Al final del build se revisa qué ficheros han entrado y, si hay alguno reservado, se borra la salida y falla. No tiene cuentas ni pagos.
+
 ## Ingenieros: secciones anteriores
 
 | Sección | Qué ofrece |
 | --- | --- |
-| Inicio | Presentación, cifras clave con su fuente, las tres pruebas y la frecuencia de temas en los exámenes analizados |
+| Portada | Hoja del temario, fases del proceso, datos con su fuente, las tres pruebas y la frecuencia de temas en los exámenes analizados |
 | La oposición | Convocatorias 2025 y 2026, requisitos, fases y pruebas, con cada dato marcado como verificado, pendiente o estimado |
 | Temario | 25 temas por prioridad con ideas, fórmulas, trucos, trampas y PDF descargable |
 | Entrenar | 267 preguntas explicadas (Matemáticas, Física e Inglés B1) más preguntas generadas; modos por tema, puntos débiles y repaso de fallos |

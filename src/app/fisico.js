@@ -1,7 +1,7 @@
 // Vista de preparación física: pruebas, marcas propias, planes por niveles y biblioteca animada.
 import {PRUEBAS_FIS, NIVELES, BIBLIOTECA, FUENTES_FIS, ESTADO_FIS, nivelDe, fmtMarca, plan} from './data/fisico.js';
 import {animar, fotograma, pararTodas, EJERCICIOS} from './fisico-anim.js';
-import {$, $$, esc, fmt, carruselHTML, carruseles, revelar} from './ui.js';
+import {$, $$, esc, fmt, carruselHTML, carruseles} from './ui.js';
 import {hoy} from './store.js';
 import {personaje} from './arte.js';
 
@@ -39,7 +39,7 @@ export function fisico(v) {
 
   const tarjeta = p => {
     const u = ultima(p.id), n = nivelDe(p, u, sexo);
-    return `<article class="fp" data-revela>
+    return `<article class="fp">
       <div class="fp-anim" data-anim="${p.anim}" data-alt="Animación: ${esc(p.nombre)}"></div>
       <p class="fp-cual">${p.cualidad}</p>
       <h3>${p.nombre}</h3>
@@ -88,7 +88,7 @@ export function fisico(v) {
     <div class="fis-hero-art"><div class="fp-anim fis-grande" data-anim="flexiones" data-alt="Soldado haciendo flexiones"></div><div class="fp-anim fis-grande" data-anim="carrera" data-alt="Soldado corriendo"></div></div>
   </section>
 
-  <aside class="salud" data-revela>${personaje('newton', 'firme')}<div><h2>Antes de empezar</h2>
+  <aside class="salud">${personaje('newton', 'firme')}<div><h2>Antes de empezar</h2>
     <p>Estos planes son orientativos y no sustituyen a un profesional. Si llevas tiempo sin entrenar, tienes alguna lesión o una enfermedad, pasa antes un reconocimiento médico. Para presentarte a las pruebas necesitarás además el certificado médico oficial que pida la convocatoria.</p>
     <p>Deja de entrenar y consulta si notas dolor en el pecho, mareo o un dolor en una articulación que no se va al parar.</p>
     <p class="fp-src">${fuente('def420', 'v')}</p></div></aside>
@@ -136,8 +136,7 @@ export function fisico(v) {
   </section>`;
 
   $$('.fp-anim', v).forEach(el => animar(el, el.dataset.anim));
-  carruseles(v);
-  revelar(v);
+  carruseles(v);
 
   const rehacer = () => { const y = scrollY; fisico(v); scrollTo({top: y}); };
   $$('[data-ir]', v).forEach(a => a.onclick = e => { e.preventDefault(); $('#' + a.dataset.ir, v)?.scrollIntoView({behavior: 'smooth'}); });
@@ -158,3 +157,4 @@ export function fisico(v) {
     setTimeout(rehacer, 450);
   });
 }
+export {pararTodas};

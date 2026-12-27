@@ -6,7 +6,7 @@ const AVISO = 'academia-borrado';
 
 const descargar = () => {
   const u = URL.createObjectURL(new Blob([exportarTodo()], {type: 'application/json'}));
-  Object.assign(document.createElement('a'), {href: u, download: `academia-progreso-${dia()}.json`}).click();
+  Object.assign(document.createElement('a'), {href: u, download: `casilla-progreso-${dia()}.json`}).click();
   setTimeout(() => URL.revokeObjectURL(u), 1000);
 };
 
@@ -14,7 +14,7 @@ function abrir() {
   const dl = document.createElement('dialog');
   dl.className = 'borrado'; dl.setAttribute('aria-labelledby', 'borrado-t');
   dl.innerHTML = `<h2 id="borrado-t">¿Borrar todo tu progreso?</h2>
-    <p>Se pondrán a cero Ingenieros, ITA Armada, A2 AGE, el laboratorio y tus marcas físicas, solo en este navegador. No se puede deshacer.</p>
+    <p>Se pondrán a cero Ingenieros, ITA Armada, GSI, el laboratorio y tus marcas físicas, solo en este navegador. No se puede deshacer.</p>
     <label class="borrado-op"><input type="checkbox"> <span>Borrar también mis notas, subrayados, favoritos y ejercicios propios</span></label>
     <p class="borrado-copia">Si dudas, guarda antes una copia. Se recupera desde «Mi avance». <button type="button" class="enlace-copia" data-copia>Descargar copia</button></p>
     <p role="status" class="sr"></p>

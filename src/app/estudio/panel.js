@@ -7,55 +7,19 @@ import {ejercicioHTML, montarProfesor} from './profesor.js';
 import {FAMILIAS, crear} from './familias.js';
 import {oficiales, corto, contar, resumen, situ, sello, tira, detalle, barra, min, paso, SITU, ICO} from './piezas.js';
 import {a2Inicio as portadaA2} from './a2.js';
+import {cabecera, montarHoja, hojaHTML} from './hoja.js';
 
 const op = p => { const u = opDe(d().ult.id || ''); return OPS[p.op] ? p.op : OPS[u] ? u : 'a2'; };
 const cab = (t, l, extra = '') => `<header class="cab"><h1>${t}</h1>${l ? `<p class="lead">${l}</p>` : ''}${extra}</header>`;
 const elegirOp = (o, ruta) => `<div class="chips" role="group" aria-label="Oposición">${Object.values(OPS).map(x => `<a class="chip" href="#/${ruta}?op=${x.id}" aria-current="${x.id === o}">${x.n}</a>`).join('')}</div>`;
 
-// ---------- Plazos de solicitud. Cálculo propio a partir del BOE; caducan solos. ----------
-const PLAZOS = {
-  ita: {hasta: '2026-12-24', t: 'El plazo de solicitud de ITA 2026 acaba en torno al 24 de diciembre', url: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24731'},
-  a2: {hasta: '2026-12-28', t: 'El plazo de solicitud de A2 AGE acaba en torno al 28 de diciembre', url: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24839'}
-};
-/** Plazos que siguen abiertos, para enseñarlos con su fecha en la portada. */
-export const plazosAbiertos = (hoy = dia()) => Object.entries(PLAZOS).filter(([, p]) => hoy <= p.hasta).map(([op, p]) => ({op, ...p}));
-export const avisoPlazo = (o, hoy = dia()) => (o ? [o] : Object.keys(PLAZOS)).filter(k => PLAZOS[k] && hoy <= PLAZOS[k].hasta).map(k => `<p class="aviso"><b>${PLAZOS[k].t}.</b> Son 20 días hábiles contados por nosotros desde la publicación. Confirma la fecha en la sede antes de fiarte. <a href="${PLAZOS[k].url}" target="_blank" rel="noopener noreferrer">Convocatoria en el BOE</a></p>`).join('');
-
-// ---------- Resumen de la portada ----------
-export function resumenInicio() {
-  const h = new Date().getHours(), meta = d().cfg.meta || 60, hoy = segundosHoy(), u = ficha(d().ult.id), r = racha(), o = u ? u.op : null;
-  const plan = o && OPS[o] ? planificar({fichas: deOp(o), minutos: 60, examen: d().cfg['ex-' + o]})[0] : null, act = d().dias[dia()] || {}, q = Object.values(act).reduce((a, x) => a + (x.q || 0), 0);
-  return `<section class="hoy" aria-label="Tu día"><div><h2>${h < 6 || h >= 21 ? 'Buenas noches' : h < 14 ? 'Buenos días' : 'Buenas tardes'}</h2>
-    ${u ? `<p>Lo último que abriste fue <b>${esc(u.titulo)}</b>, de ${OPS[u.op]?.n || 'Fundamentos'}.</p><div class="cta"><a class="btn btn-main" href="#/tema?id=${u.id}">Seguir estudiando</a><a class="btn btn-sec" href="#/hoy?op=${o in OPS ? o : 'a2'}">Qué estudio hoy</a></div>` : `<p>Elige una oposición y abre su primer tema. A partir de ahí, aquí verás por dónde vas.</p><div class="cta"><a class="btn btn-sec" href="#/hoy">Preparar una sesión</a></div>`}</div>
-    <div class="hoy-dat"><p><b>${min(hoy)}</b> de ${meta} min de hoy</p>${barra(Math.min(100, Math.round(hoy / 60 / meta * 100)), 'Objetivo diario')}<p>${q ? `${q} preguntas contestadas hoy. ` : ''}${r > 1 ? `Llevas ${r} días seguidos.` : ''}${plan ? ` Siguiente paso: ${paso(plan, o).t.replace(/^./, c => c.toLowerCase())}.` : ''}</p></div></section>`;
-}
-export const avanceTarjeta = o => { const fs = deOp(o), n = oficiales(o).reduce((a, b) => a + b.temas.length, 0); return {pct: progreso(fs), listos: oficiales(o).flatMap(b => b.temas).filter(t => t.f).length, total: n}; };
-
-export const a2Inicio = v => portadaA2(v, avisoPlazo('a2'));
+export const a2Inicio = portadaA2;
 
 // ---------- Temario oficial ----------
 export function temario(v, p) {
-  const o = op(p), O = OPS[o], bs = oficiales(o), tot = bs.flatMap(b => b.temas), hechos = tot.filter(t => t.f), n = contar(tot);
-  const ant = (b, t) => o === 'ita' && b.id === 'E' ? `#/ita-temario?t=${t.n}` : '';
-  const caen = (b, t) => { const k = o === 'ita' && CIFRAS.ita.frec?.[b.id + t.n]; return k ? `. Han caído ${k} preguntas` : ''; };
-  const fila = (b, t) => {
-    const k = situ(t), url = t.f ? `#/tema?id=${t.id}` : ant(b, t), eti = url ? `a href="${url}"` : 'div';
-    return `<li data-q="${esc(t.id)}" data-s="${k}"><${eti} class="fila f-${k}"><span class="op-n">${t.n}</span><span class="fila-t"><b>${esc(corto(t))}</b>${t.f || url || caen(b, t) ? `<small>${t.f ? detalle(t) : url ? 'Abre los apuntes anteriores' : 'Aún sin clase guiada'}${caen(b, t)}</small>` : ''}</span>${sello(k)}</${url ? 'a' : 'div'}></li>`;
-  };
-  v.innerHTML = cab(`Temario de ${O.n}`, `${hechos.length} de los ${tot.length} temas del programa oficial tienen clase guiada, test y tarjetas.${o === 'a2' ? '' : ` También sigues teniendo el <a href="${o === 'ita' ? '#/ita-temario' : '#/temario'}">temario anterior</a>, completo.`}${o === 'ita' && CIFRAS.ita.anios ? ` «Han caído» cuenta las ${fmt(CIFRAS.ita.preguntas)} preguntas de los ${CIFRAS.ita.examenes} exámenes analizados, de ${CIFRAS.ita.anios[0]} a ${CIFRAS.ita.anios[1]}. Sirve para priorizar, no para predecir.` : ''}`) +
-    `<div class="buscar"><label>Buscar un tema <input type="search" class="buscador" placeholder="Cifrado, recursos, redes…" autocomplete="off"></label>
-      <div class="chips" role="group" aria-label="Filtrar por situación"><button type="button" class="chip" data-f="" aria-pressed="true">Todos <b>${tot.length}</b></button>${Object.keys(SITU).filter(k => n[k]).map(k => `<button type="button" class="chip" data-f="${k}" aria-pressed="false"><i class="pt s-${k}"></i>${SITU[k][0]} <b>${n[k]}</b></button>`).join('')}</div></div><p class="hallados" aria-live="polite"></p>` +
-    bs.map(b => `<section class="op-sec bq-${b.id.toLowerCase()}" id="b-${b.id}"><header class="op-t">${o === 'a2' ? `<span class="bq-ico">${ICO[b.id]}</span>` : ''}<div><h2>${o === 'a2' ? `Bloque ${b.id}` : esc(b.titulo)}</h2>${o === 'a2' ? `<p>${esc(b.titulo)}</p>` : ''}</div>${tira(b.temas)}<p class="bq-r">${resumen(contar(b.temas))}</p>${b.temas.some(t => t.f) ? `<a class="enlace" href="#/test?op=${o}&b=${b.id}">Preguntas ${o === 'a2' ? 'del bloque' : 'de esta parte'}</a>` : ''}</header><ol class="op-l">${b.temas.map(t => fila(b, t)).join('')}</ol></section>`).join('');
-  const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); let idx, filtro = '';
-  const aplicar = async () => {
-    const txt = $('.buscador', v).value.trim(), q = norm(txt); if (q.length > 1) idx ??= await extra('busqueda'); let k = 0;
-    for (const li of $$('.op-l li', v)) { const id = li.dataset.q, t = tot.find(x => x.id === id), ok = (!filtro || li.dataset.s === filtro) && (q.length < 2 || norm(t.t + ' ' + (t.e || []).join(' ') + ' ' + (t.f?.titulo || '')).includes(q) || idx?.[id]?.includes(q)); li.hidden = !ok; k += ok; }
-    for (const s of $$('.op-sec', v)) s.hidden = !$$('.op-l li', s).some(l => !l.hidden);
-    $('.hallados', v).textContent = q.length > 1 ? `${k === 1 ? 'Un tema trata' : `${k} temas tratan`} «${txt}».${k ? '' : ' Prueba con otra palabra o quita el filtro.'}` : '';
-  };
-  $('.buscador', v).oninput = aplicar;
-  $$('[data-f]', v).forEach(b => { b.onclick = () => { filtro = b.dataset.f; $$('[data-f]', v).forEach(x => x.setAttribute('aria-pressed', x === b)); aplicar(); }; });
-  if (p.b) requestAnimationFrame(() => $('#b-' + CSS.escape(p.b), v)?.scrollIntoView());
+  const o = op(p), c = CIFRAS.ita;
+  v.innerHTML = cabecera(o, `Temario de ${OPS[o].n}`) + '<div data-hoja></div>' + (o === 'ing' && !__PUBLICA__ ? '<p class="nota-graf">Las <a href="#/temario">fichas de fórmulas</a> de cada tema siguen disponibles.</p>' : o === 'ita' && c.anios ? `<p class="nota-graf">«Ha caído» cuenta las ${fmt(c.preguntas)} preguntas de los ${c.examenes} exámenes analizados, de ${c.anios[0]} a ${c.anios[1]}. Sirve para priorizar, no para predecir.</p>` : '');
+  montarHoja($('[data-hoja]', v), o, {bloque: p.b});
 }
 
 // ---------- Qué estudio hoy ----------
@@ -91,7 +55,7 @@ export function avance(v, p) {
     <details class="lx-det"><summary>Cómo se calcula cada estado</summary><ul>${Object.values(CRITERIOS).map(c => `<li>${c}</li>`).join('')}</ul><p>Un tema «necesita repaso» cuando tu acierto reciente baja del 70 % con cinco respuestas o más, o cuando hoy te tocan cinco o más de sus preguntas y tarjetas.</p><p>El porcentaje de un tema suma 20 por leerlo, 25 por marcarlo como estudiado, 25 por practicarlo y 30 por dominarlo.</p></details></section>
     <section class="bloque"><h2>Copia de tu progreso</h2><p>Incluye las tres oposiciones, el laboratorio, tus notas y tus subrayados.</p><div class="cta"><button type="button" class="btn btn-main" data-exp>Descargar copia</button><label class="btn btn-sec">Recuperar una copia<input type="file" accept="application/json,.json" class="sr"></label></div><p role="status" class="lx-guardado"></p></section>
     <section class="bloque"><h2>Empezar de cero</h2><p>Borra el progreso de las tres oposiciones, el laboratorio y las marcas físicas. Antes te pedirá confirmación.</p><button type="button" class="btn btn-peligro" data-borrar-todo>Borrar todo mi progreso</button></section>`;
-  $('[data-exp]', v).onclick = () => { const u = URL.createObjectURL(new Blob([exportarTodo()], {type: 'application/json'})), a = Object.assign(document.createElement('a'), {href: u, download: `academia-progreso-${dia()}.json`}); a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); };
+  $('[data-exp]', v).onclick = () => { const u = URL.createObjectURL(new Blob([exportarTodo()], {type: 'application/json'})), a = Object.assign(document.createElement('a'), {href: u, download: `casilla-progreso-${dia()}.json`}); a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); };
   $('input[type=file]', v).onchange = async e => { const s = $('[role=status]', v), fi = e.target.files[0]; if (!fi) return; try { if (!confirm('La copia sustituirá tu progreso actual en este navegador. ¿Continuar?')) return; const m = importarTodo(await fi.text()); avance(v, p); $('[role=status]', v).textContent = m + ' Recarga la página para verlo en todas las secciones.'; } catch (x2) { s.textContent = `No se ha recuperado nada: ${x2.message}`; } };
 }
 
@@ -129,10 +93,10 @@ export async function simulacro(v, p) {
 const SEC = {fundamentos: 'Fundamentos', formulario: 'Formulario', glosario: 'Glosario', legislacion: 'Legislación', practica: 'Generador guiado', descargas: 'Para imprimir', buscar: 'Buscar en todo'};
 export async function biblioteca(v, p) {
   const s = SEC[p.s] ? p.s : 'fundamentos', norm = x => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  v.innerHTML = cab('Biblioteca', 'Lo que sirve para las tres oposiciones, en un sitio.', `<div class="chips" role="group" aria-label="Sección">${Object.entries(SEC).map(([k, n]) => `<a class="chip" href="#/biblioteca?s=${k}" aria-current="${k === s}">${n}</a>`).join('')}</div>`) + '<div class="bib"></div>';
+  v.innerHTML = cab('Biblioteca', 'Lo que sirve para los tres procesos.', `<div class="chips" role="group" aria-label="Sección">${Object.entries(SEC).map(([k, n]) => `<a class="chip" href="#/biblioteca?s=${k}" aria-current="${k === s}">${n}</a>`).join('')}</div>`) + '<div class="bib"></div>';
   const c = $('.bib', v), nada = `<div class="lx-vacio"><p>Esta sección todavía no tiene contenido.</p></div>`;
   const lista = (datos, ph, pinta, texto) => { if (!datos?.length) { c.innerHTML = nada; return; } c.innerHTML = `<label class="filtro">Buscar <input type="search" class="buscador" placeholder="${ph}"></label><p class="hallados" aria-live="polite"></p><div class="bib-l"></div>`; const l = $('.bib-l', c), idx = datos.map(x => norm(texto(x))); const ver = q => { const r = datos.filter((_, i) => !q || idx[i].includes(q)); $('.hallados', c).textContent = q ? `${r.length} resultados.` : `${datos.length} entradas.`; l.innerHTML = r.slice(0, 150).map(pinta).join(''); mates(l); }; $('.buscador', c).oninput = e => ver(norm(e.target.value.trim())); ver(''); };
-  if (s === 'fundamentos') { const fs = deOp('comun'); c.innerHTML = fs.length ? `<p>Lo que hace falta recordar antes de empezar, desde cero.</p><ol class="op-l">${fs.map((f, i) => `<li><a class="fila" href="#/tema?id=${f.id}"><span class="op-n">${i + 1}</span><span class="fila-t"><b>${esc(f.titulo)}</b><small>${detalle({f})}</small></span>${sello(situ({f}))}</a></li>`).join('')}</ol>` : nada; }
+  if (s === 'fundamentos') { const fs = deOp('comun'); c.innerHTML = fs.length ? hojaHTML('comun', [{id: 'base', titulo: 'Lo que conviene saber antes de empezar', temas: fs.map((f, i) => ({id: f.id, n: i + 1, t: f.titulo, f}))}]) : nada; }
   if (s === 'formulario') lista(await extra('formulario'), 'Por ejemplo: partes, Bernoulli, impedancia', x => `<article class="fo"><p class="lx-meta">${esc(x.g)}</p><h3>${esc(x.n)}</h3><div>$$${esc(x.f)}$$</div><p>${x.s}</p><p><b>Cuándo se usa.</b> ${x.c}</p>${x.e ? `<details class="lx-det"><summary>Ejemplo</summary><p>${x.e}</p></details>` : ''}${x.t && ficha(x.t) ? `<a class="enlace" href="#/tema?id=${x.t}">Ver el tema</a>` : ''}</article>`, x => [x.g, x.n, x.s, x.c].join(' '));
   if (s === 'glosario') lista(await extra('glosario'), 'Por ejemplo: ENS, normalización, SOLID', x => `<article class="fo"><h3>${esc(x.n)}</h3>${x.a ? `<p class="lx-meta">${esc(x.a)}</p>` : ''}<p>${x.d}</p>${x.e ? `<p><b>Ejemplo.</b> ${x.e}</p>` : ''}${x.c ? `<p><b>No lo confundas.</b> ${x.c}</p>` : ''}${(x.t || []).filter(ficha).map(t => `<a class="enlace" href="#/tema?id=${t}">${esc(ficha(t).titulo)}</a>`).join(' ')}</article>`, x => [x.n, x.a, x.d].join(' '));
   if (s === 'legislacion') lista(await extra('legislacion'), 'Por ejemplo: recurso de alzada, 39/2015', x => `<article class="fo"><h3>${esc(x.n)}</h3><p class="lx-meta">${esc(x.r)}. Última actualización del texto: ${esc(x.u)}. Consultada el ${esc(x.f)}.</p><p>${x.d}</p>${x.k?.length ? `<details class="lx-det"><summary>Artículos clave</summary><ul>${x.k.map(k => `<li>${k}</li>`).join('')}</ul></details>` : ''}<a class="enlace" href="https://www.boe.es/buscar/act.php?id=${esc(x.r)}" target="_blank" rel="noopener noreferrer">Texto vigente en el BOE</a> ${(x.t || []).filter(ficha).map(t => `<a class="enlace" href="#/tema?id=${t}">${esc(ficha(t).titulo)}</a>`).join(' ')}</article>`, x => [x.n, x.r, x.d, ...(x.k || [])].join(' '));
@@ -142,7 +106,7 @@ export async function biblioteca(v, p) {
     const F = $('form', c), g = $('.gen', c); if (FAMILIAS[p.f]) F.f.value = p.f; if (/^[1-5]$/.test(p.n)) F.n.value = p.n; if (/^\d+$/.test(p.c)) F.c.value = p.c; const haz = () => { const sem = /^\d+$/.test(F.c.value.trim()) ? Number(F.c.value.trim()) : undefined, e = crear(F.f.value, {nivel: Number(F.n.value), semilla: sem}); g.innerHTML = `<p class="lx-meta">Generado automáticamente. Código ${e.id.split('/').at(-1)}.</p>${ejercicioHTML(e)}`; mates(g); montarProfesor(g, [e]); $('[data-modo=practicar]', g).click(); }; F.onsubmit = e => { e.preventDefault(); haz(); }; haz();
   }
   if (s === 'buscar') {
-    c.innerHTML = '<label class="filtro">Buscar en todos los temas <input type="search" class="buscador" placeholder="Por ejemplo: silencio administrativo"></label><p class="hallados" aria-live="polite"></p><ul class="bus"></ul>'; const idx = await extra('busqueda') || {};
+    c.innerHTML = '<label class="filtro">Buscar en todos los temas <input type="search" class="buscador" placeholder="Por ejemplo: silencio administrativo"></label><p class="hallados" aria-live="polite"></p><ul class="bus"></ul>'; const idx = Object.assign({}, ...await Promise.all(['a2', 'ita', 'ing', 'comun'].map(o => extra('busqueda-' + o))));
     $('.buscador', c).oninput = e => { const q = norm(e.target.value.trim()), r = q.length > 2 ? Object.entries(idx).filter(([, t]) => t.includes(q)).map(([id, t]) => ({id, n: t.split(q).length - 1, i: t.indexOf(q), t})).sort((a, b) => b.n - a.n) : []; $('.hallados', c).textContent = q.length > 2 ? `${r.length} temas lo mencionan.` : 'Escribe al menos tres letras.'; $('.bus', c).innerHTML = r.slice(0, 40).map(x => `<li><a href="#/tema?id=${x.id}&v=completo"><b>${esc(ficha(x.id).titulo)}</b></a> <small>${OPS[ficha(x.id).op]?.n || 'Fundamentos'}, ${x.n} veces</small><p>…${esc(x.t.slice(Math.max(0, x.i - 60), x.i))}<mark>${esc(q)}</mark>${esc(x.t.slice(x.i + q.length, x.i + q.length + 90))}…</p></li>`).join(''); };
     $('.buscador', c).focus();
   }

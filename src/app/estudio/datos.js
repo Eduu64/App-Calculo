@@ -6,7 +6,16 @@ export const usarAlmacen = a => { almacen = a; mem = null; }; // para las prueba
 export function d() {
   if (mem) return mem;
   try { mem = {...vacio(), ...JSON.parse(almacen.getItem(KEY) || '{}')}; } catch { mem = vacio(); }
+  traerHechosIta();
   return mem;
+}
+// Los apuntes de ITA tenían su propia marca de «estudiado». Se pasa una sola vez al tema; ita.v1 no se toca.
+function traerHechosIta() {
+  if (mem.cfg.ita1) return;
+  let l; try { l = JSON.parse(almacen.getItem('ita.v1'))?.hechos; } catch { /* sin registro anterior */ }
+  if (!l?.length) return;
+  for (const n of l) if (n && n !== 9) (mem.t[`ita-e${String(n).padStart(2, '0')}`] ??= {seg: 0}).est ??= dia();
+  mem.cfg.ita1 = 1;
 }
 export function guardar() { try { almacen.setItem(KEY, JSON.stringify(mem)); return true; } catch { return false; } }
 export const guardarLuego = () => { clearTimeout(pend); pend = setTimeout(guardar, 400); };
@@ -75,9 +84,9 @@ export function exportarTodo() {
 export function importarTodo(txt) {
   const j = JSON.parse(txt);
   if (j.version === 2 && j.temas) { almacen.setItem('cipet.v2', JSON.stringify({temas: j.temas, fallos: j.fallos || {}, sims: j.sims || [], dias: j.dias || {}})); return 'Progreso antiguo de Ingenieros recuperado.'; }
-  if (j.formato !== 'academia-oposiciones' || j.academia?.v !== 3) throw new Error('El archivo no es una copia de Academia Oposiciones.');
+  if (j.formato !== 'academia-oposiciones' || j.academia?.v !== 3) throw new Error('El archivo no es una copia de progreso de esta aplicación.');
   for (const [k, v] of Object.entries(j.otras || {})) if (typeof v === 'string') almacen.setItem(k, v);
-  mem = {...vacio(), ...j.academia}; guardar();
+  mem = {...vacio(), ...j.academia}; traerHechosIta(); guardar();
   return `Copia del ${new Date(j.fecha).toLocaleDateString('es-ES')} recuperada (${ANTIGUAS.filter(k => j.otras?.[k]).length + 1} registros de progreso).`;
 }
 
@@ -99,17 +108,17 @@ export function planificar({fichas, minutos, examen, ahora = Date.now()}) {
   const fl = pendientes('f', pre, ahora), fa = fallos(pre), pr = pendientes('q', pre, ahora).filter(k => !fa.includes(k));
   const dias = examen ? Math.ceil((new Date(examen + 'T09:00') - ahora) / DIA) : null, cerca = dias !== null && dias >= 0 && dias <= 30;
   if (fl.length) add('tarjetas', Math.min(minutos * .2, Math.max(3, fl.length * .4)), {n: fl.length, por: `${fl.length} tarjetas tocan hoy`});
-  if (fa.length) add('fallos', Math.min(minutos * (cerca ? .35 : .2), Math.max(3, fa.length * 1.5)), {n: fa.length, por: `${fa.length} preguntas falladas sin recuperar`});
+  if (fa.length) add('fallos', Math.min(minutos * (cerca ? .35 : .2), Math.max(3, fa.length * 1.5)), {n: fa.length, por: `${fa.length === 1 ? 'tienes 1 pregunta fallada' : `tienes ${fa.length} preguntas falladas`} sin recuperar`});
   const con = fichas.map(f => ({f, e: estado(f), t: x.t[f.id]}));
   const debil = con.filter(z => z.e.n >= 5 && z.e.acierto < .7).sort((a, b) => a.e.acierto - b.e.acierto)[0];
   if (debil) add('ejercicios', minutos * .2, {id: debil.f.id, titulo: debil.f.titulo, por: `tu acierto reciente es del ${Math.round(debil.e.acierto * 100)} %`});
   const nuevo = con.find(z => z.t?.pos && !z.e.estudiado) || con.find(z => !z.e.estudiado);
   if (nuevo && (!cerca || !pasos.length) && q >= 8) {
     const lee = q * .65; add('leer', lee, {id: nuevo.f.id, titulo: nuevo.f.titulo, por: nuevo.t?.pos ? 'lo dejaste a medias' : 'es el siguiente tema sin estudiar'});
-    add('test', q, {id: nuevo.f.id, titulo: nuevo.f.titulo, por: 'para fijar lo que acabas de leer'});
+    add('test', q, {id: nuevo.f.id, titulo: nuevo.f.titulo, por: 'fija lo que acabas de leer'});
   }
   if (q >= 3 && pr.length) add('repaso', q, {n: pr.length, por: `${pr.length} preguntas acertadas hace días`});
-  if (q >= 3) add('mixto', q, {por: cerca ? `quedan ${dias} días para el examen` : 'preguntas de temas ya vistos'});
+  if (q >= 3) add('mixto', q, {por: cerca ? dias === 1 ? 'el examen es mañana' : `quedan ${dias} días para el examen` : 'preguntas de temas ya vistos'});
   return pasos;
 }
 // Identificador del tema guiado que corresponde a cada tema del programa oficial.

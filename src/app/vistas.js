@@ -1,12 +1,13 @@
-import {heroe, personaje, ICONO} from './arte.js';
+import {personaje, ICONO} from './arte.js';
 import {CIFRAS, CONVOCATORIAS, REQUISITOS, FASES, PRUEBAS, NO_VERIFICADO, FUENTES, ESTADO} from './data/oposicion.js';
 import {DATA, TOP, PDF, FRECUENCIA, AREAS, area, debiles, BANCO, encaja, barajar, preparar} from './banco.js';
 import {PLUS, FUENTES_TEMA} from './data/temario-plus.js';
 import {BLOQUES, ORDEN_FICHAS, BOE_PROGRAMA, oficiales} from './data/programa.js';
+import {landingIng, activar} from './landing/landing.js';
 import {indiceLateral} from './academia/detalles.js';
 import {ESQUEMAS} from './esquemas.js';
 import {datos, racha, borrar, exportar, importar, registrar} from './store.js';
-import {$, $$, esc, fmt, mates, prioridad, reducido, revelar, carruselHTML, carruseles} from './ui.js';
+import {$, $$, esc, fmt, mates, prioridad, reducido, carruselHTML, carruseles} from './ui.js';
 
 // La copia publicada como artefacto no lleva los PDF: lo indica una meta en su HTML.
 const HAY_PDF = !document.querySelector('meta[name="cipet-sin-pdf"]');
@@ -29,70 +30,14 @@ const agrupar = filas => { const m = {}; for (const [t, v] of filas) m[t] = (m[t
 export function inicio(v) {
   const fm = agrupar(FRECUENCIA.mat), ff = agrupar(FRECUENCIA.fis);
   const nM = fm.reduce((a, b) => a + b[1], 0), nF = ff.reduce((a, b) => a + b[1], 0);
-  const d = datos(), resp = Object.values(d.temas).reduce((a, r) => a + r.n, 0);
-  v.innerHTML = `
-  <section class="hero">
-    <div class="hero-txt">
-      <h1>Ensaya el examen de Ingenieros hasta que te resulte familiar</h1>
-      <p class="lead">Matemáticas, Física e Inglés para las oposiciones a los Cuerpos de Ingenieros del Ejército de Tierra, la Armada y el Ejército del Aire y del Espacio. Temario ordenado por lo que más cae, tests corregidos al momento y simulacros con la penalización real.</p>
-      <div class="cta"><a class="btn btn-main" href="#/entrenar">Empezar a entrenar</a><a class="btn btn-sec" href="#/oposicion">Cómo es la oposición</a></div>
-      ${resp ? `<p class="hero-prog">Llevas <b>${resp}</b> preguntas contestadas${racha() ? ` y <b>${racha()}</b> días seguidos` : ''}. <a href="#/progreso">Ver tu progreso</a></p>` : ''}
-    </div>
-    <div class="hero-img">${heroe()}</div>
-  </section>
-
-  <section class="cifras" aria-label="Datos clave">
-    ${CIFRAS.map(c => `<div class="cifra"><span class="c-n">${c.n}</span><span class="c-l">${c.l}</span>${fuente(c.f, c.s)}</div>`).join('')}
-  </section>
-
-  <section class="bloque">
-    <h2>Tres pruebas, tres compañeros de estudio</h2>
-    <p class="lead">Cada materia tiene sus reglas. Conocerlas cambia cómo contestas.</p>
-    <div class="pruebas">
-      ${PRUEBAS.map(p => `<article class="prueba prueba-${p.k}">
-        ${personaje(p.pj, 'feliz')}
-        <h3>${p.t}</h3>
-        <p class="pj-nombre">${{integral: 'El teniente Integral', newton: 'El sargento Newton', speak: 'El cabo Speak'}[p.pj]}</p>
-        <ul>${p.items.map(i => `<li>${i}</li>`).join('')}</ul>
-        <a class="enlace" href="#/entrenar?f=${p.k}">Entrenar ${p.t}</a>
-      </article>`).join('')}
-    </div>
-  </section>
-
-  <section class="bloque dos">
-    <div>
-      <h2>Qué cae en Matemáticas</h2>
-      <p class="nota-graf">Porcentaje de las ${nM} preguntas de test clasificadas en 7 exámenes oficiales. La letra indica la prioridad de estudio.</p>
-      ${barras(fm.slice(0, 8), nM)}
-    </div>
-    <div>
-      <h2>Qué cae en Física</h2>
-      <p class="nota-graf">Porcentaje de las ${nF} preguntas de Física clasificadas, sin Química.</p>
-      ${barras(ff.slice(0, 8), nF)}
-    </div>
-  </section>
-
-  <section class="bloque">
-    <h2>Cómo se entrena aquí</h2>
-    <ol class="pasos">
-      <li>${ICONO.estudia}<h3>Estudia el tema</h3><p>Ideas, fórmulas, trucos y trampas típicas de los ${DATA.T.length} temas, con ${HAY_PDF ? 'su PDF descargable' : 'sus fórmulas en KaTeX'}.</p><a href="#/temario">Abrir el temario</a></li>
-      <li>${ICONO.entrena}<h3>Entrena por tema</h3><p>${BANCO.length} preguntas explicadas y otras generadas con números nuevos cada vez.</p><a href="#/entrenar">Entrenar</a></li>
-      <li>${ICONO.simula}<h3>Haz un simulacro</h3><p>Con el reloj del examen, el reparto real de temas y la nota aciertos − fallos/3.</p><a href="#/simulacro">Hacer un simulacro</a></li>
-      <li>${ICONO.corrige}<h3>Corrige tus puntos débiles</h3><p>La plataforma detecta los temas donde fallas y te los vuelve a proponer.</p><a href="#/progreso">Ver mis puntos débiles</a></li>
-    </ol>
-  </section>
-
-  ${carruselHTML('car-trucos', 'Trucos que dan puntos', DATA.T.filter(t => t.p !== 'C').map(t => `<article class="truco-card truco-${t.a}">
+  const trucos = carruselHTML('car-trucos', 'Trucos que dan puntos', DATA.T.filter(t => t.p !== 'C').map(t => `<article class="truco-card truco-${t.a}">
       <p class="tc-tema">${esc(TOP[t.id === 'f-mec' ? 'f-din' : t.id]?.[0] ?? t.n)} ${prioridad(t.p)}</p>
       <p class="tc-txt">${t.tr[0]}</p>
-      <a class="enlace" href="#/temario?t=${t.id}">Ver el tema completo</a></article>`), '<p class="car-sub">Uno por tema, sacados del temario. Desliza o usa las flechas.</p>')}
-
-
-  <section class="bloque final">
-    <h2>Empieza por lo que más puntúa</h2>
-    <p>EDO, integrales y funciones suman el 68 % del test de Matemáticas. En Física, mecánica, campo eléctrico y termodinámica.</p>
-    <div class="cta"><a class="btn btn-main" href="#/entrenar?f=A">Entrenar los temas de prioridad A</a></div>
-  </section>`;
+      <a class="enlace" href="#/temario?t=${t.id}">Ver el tema completo</a></article>`), '<p class="car-sub">Uno por tema, sacados del temario. Desliza o usa las flechas.</p>');
+  const cae = `<div class="l-cae"><div><h3>Matemáticas</h3><p>Porcentaje de las ${nM} preguntas de test clasificadas en 7 exámenes oficiales. La letra indica la prioridad de estudio.</p>${barras(fm.slice(0, 8), nM)}</div>
+    <div><h3>Física</h3><p>Porcentaje de las ${nF} preguntas de Física clasificadas, sin Química.</p>${barras(ff.slice(0, 8), nF)}</div></div>`;
+  v.innerHTML = landingIng({fases: FASES, cifras: CIFRAS.map(c => ({...c, url: FUENTES[c.f].url, ref: esc(FUENTES[c.f].ref)})), cae, trucos});
+  activar(v);
   carruseles(v);
   mates(v);
 }
@@ -157,7 +102,6 @@ export function temario(v, params = {}) {
   espia?.disconnect(); espia = null;
   const t = params.t && DATA.T.find(x => x.id === params.t);
   if (t) temaVista(v, t); else temarioIndice(v);
-  revelar(v);
 }
 
 function temarioIndice(v) {
@@ -166,13 +110,13 @@ function temarioIndice(v) {
   const vale = (o, b) => filtroTemario === 'all' || b.area === filtroTemario || o.fichas.some(id => ficha(id).p === filtroTemario);
   const fila = o => {
     const f = ficha(o.fichas[0]);
-    return `<li class="pg-tema" data-revela><a href="#/temario?t=${f.id}"><span class="pg-n">${o.n}</span>
+    return `<li class="pg-tema"><a href="#/temario?t=${f.id}"><span class="pg-n">${o.n}</span>
       <span class="pg-txt"><b>${o.titulo}</b><span>${o.epigrafes}</span></span>
       <span class="pg-meta">${prioridad(f.p)}${PLUS[f.id]?.esq ? '<span class="t-tag">Con esquema</span>' : ''}${barraAcierto(aciertoTema(f.id))}</span></a></li>`;
   };
   const bloques = BLOQUES.map(b => ({...b, lista: b.temas.filter(o => vale(o, b))})).filter(b => b.lista.length);
   v.innerHTML = `
-  <header class="cab t-portada" data-revela>
+  <header class="cab t-portada">
     <h1>Temario oficial de Matemáticas y Física</h1>
     <p class="lead">Los 30 temas del programa, con su número oficial y agrupados por bloques. Cada ficha trae teoría, fórmulas, método, ejemplo resuelto, trucos y preguntas.</p>
     <p class="t-orig">Programa: <a href="${BOE_PROGRAMA}" rel="noopener noreferrer" target="_blank">anexo III de la Orden DEF/420/2020</a>. Teoría redactada con palabras propias a partir de tus apuntes de la carpeta «ejercito».</p>
@@ -219,20 +163,20 @@ function temaVista(v, t) {
   <div class="tema-grid">
     <aside class="tema-indice"><p class="ti-tit">En este tema</p><ol>${secciones.map(([id, l]) => `<li><a href="#/temario?t=${t.id}" data-ir="${id}">${l}</a></li>`).join('')}</ol></aside>
     <article class="tema-cuerpo">
-      <section id="s-programa" class="ts" data-revela><h2>Qué pide el programa</h2><ul class="t-ideas">${prog.map(o => `<li><b>Tema ${o.n}. ${o.titulo}.</b> ${o.epigrafes}</li>`).join('')}</ul></section>
-      <section id="s-esencial" class="ts" data-revela><h2>Lo esencial</h2><ul class="t-ideas">${t.ideas.map(y => `<li>${y}</li>`).join('')}</ul></section>
-      ${x.sec ? `<section id="s-teoria" class="ts" data-revela><h2>Teoría</h2>${x.sec.map(s => `<div class="t-sec"><h3>${s.t}</h3><p>${s.p}</p>${s.f ? `<div class="t-sec-f">${s.f.map(f => `<div>$$${f}$$</div>`).join('')}</div>` : ''}</div>`).join('')}</section>` : ''}
-      ${esq ? `<section id="s-esquema" class="ts" data-revela><h2>Esquema</h2><figure class="t-esq">${esq()}</figure></section>` : ''}
-      <section id="s-formulas" class="ts" data-revela><h2>Fórmulas de memoria</h2><div class="t-forms">${t.form.map(f => `<div class="t-form">$$${f}$$</div>`).join('')}</div></section>
-      ${x.met ? `<section id="s-metodo" class="ts" data-revela><h2>Método paso a paso</h2><ol class="t-metodo">${x.met.map(m => `<li>${m}</li>`).join('')}</ol></section>` : ''}
-      ${x.ej ? `<section id="s-ejemplo" class="ts t-ej" data-revela><h2>Ejemplo resuelto</h2><p class="t-ej-e">${x.ej.e}</p>
+      <section id="s-programa" class="ts"><h2>Qué pide el programa</h2><ul class="t-ideas">${prog.map(o => `<li><b>Tema ${o.n}. ${o.titulo}.</b> ${o.epigrafes}</li>`).join('')}</ul></section>
+      <section id="s-esencial" class="ts"><h2>Lo esencial</h2><ul class="t-ideas">${t.ideas.map(y => `<li>${y}</li>`).join('')}</ul></section>
+      ${x.sec ? `<section id="s-teoria" class="ts"><h2>Teoría</h2>${x.sec.map(s => `<div class="t-sec"><h3>${s.t}</h3><p>${s.p}</p>${s.f ? `<div class="t-sec-f">${s.f.map(f => `<div>$$${f}$$</div>`).join('')}</div>` : ''}</div>`).join('')}</section>` : ''}
+      ${esq ? `<section id="s-esquema" class="ts"><h2>Esquema</h2><figure class="t-esq">${esq()}</figure></section>` : ''}
+      <section id="s-formulas" class="ts"><h2>Fórmulas de memoria</h2><div class="t-forms">${t.form.map(f => `<div class="t-form">$$${f}$$</div>`).join('')}</div></section>
+      ${x.met ? `<section id="s-metodo" class="ts"><h2>Método paso a paso</h2><ol class="t-metodo">${x.met.map(m => `<li>${m}</li>`).join('')}</ol></section>` : ''}
+      ${x.ej ? `<section id="s-ejemplo" class="ts t-ej"><h2>Ejemplo resuelto</h2><p class="t-ej-e">${x.ej.e}</p>
         <ol class="t-ej-pasos">${x.ej.pasos.map(p => `<li hidden>${p}</li>`).join('')}</ol>
         <p class="t-ej-sol" hidden><b>Solución:</b> ${x.ej.sol}</p>
         <div class="cta"><button type="button" class="btn btn-main" data-paso>Ver el primer paso</button><button type="button" class="btn btn-sec" data-todo>Ver la solución completa</button></div></section>` : ''}
-      <section id="s-trucos" class="ts" data-revela><h2>Trucos y trampas</h2><div class="t-tt">
+      <section id="s-trucos" class="ts"><h2>Trucos y trampas</h2><div class="t-tt">
         <div class="caja truco"><h3>Trucos que ahorran tiempo</h3><ul>${t.tr.map(y => `<li>${y}</li>`).join('')}</ul></div>
         <div class="caja trampa"><h3>Trampas típicas</h3><ul>${t.tp.map(y => `<li>${y}</li>`).join('')}</ul></div></div></section>
-      <section id="s-test" class="ts" data-revela><h2>Ponte a prueba</h2><p class="nota-graf">Tres preguntas del banco sobre este tema. Cuentan para tu progreso.</p><div class="mt">${miniTest(t)}</div>
+      <section id="s-test" class="ts"><h2>Ponte a prueba</h2><p class="nota-graf">Tres preguntas del banco sobre este tema. Cuentan para tu progreso.</p><div class="mt">${miniTest(t)}</div>
         <div class="cta"><button type="button" class="btn btn-sec" data-otras>Otras tres preguntas</button><a class="btn btn-main" href="#/entrenar?f=tema:${t.id}">Seguir entrenando este tema</a></div></section>
       ${x.src ? `<p class="t-fuente"><b>Fuente:</b> ${FUENTES_TEMA[x.src]}</p>` : ''}
     </article>

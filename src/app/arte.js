@@ -1,4 +1,3 @@
-import {dotacionSVG, SUELO, TIRO} from './academia/dotacion.js';
 // Ilustraciones propias en SVG. Un único estilo: trazo de tinta de 3 px con
 // remates redondos, rellenos planos de la paleta y cabezas grandes de caricatura.
 const INK = 'var(--ink)';
@@ -88,33 +87,6 @@ const PJ = Object.fromEntries(['teo','integral','ada','newton','speak'].map((nam
 export function personaje(nombre, mood = 'feliz', etiqueta = '') {
   const label = etiqueta ? `role="img" aria-label="${etiqueta}"` : 'aria-hidden="true"';
   return `<svg class="pj pj-${nombre}" viewBox="0 0 210 226" ${label}>${PJ[nombre](mood)}</svg>`;
-}
-
-// Escena del héroe: plano cartesiano, fórmula del tiro parabólico, el teniente y su dotación.
-export function heroe() {
-  const rejilla = [];
-  for (let x = 40; x < 560; x += 80) rejilla.push(`<path d="M${x} 0 V460"/>`);
-  for (let y = 40; y < 460; y += 80) rejilla.push(`<path d="M0 ${y} H560"/>`);
-  const coords = 'ABCDEFG'.split('').map((c, i) => `<text x="${80 * i + 44}" y="16">${c}</text>`).join('')
-    + [1, 2, 3, 4, 5, 6].map((n, i) => `<text x="6" y="${80 * i + 56}">${n}</text>`).join('');
-  return `<svg class="hero-art" viewBox="0 0 560 460" role="img" aria-label="Plano cartesiano en el que dos artilleros cargan una pieza, se tapan los oídos y disparan hacia una bandera; el teniente Integral observa">
-    <rect x="0" y="0" width="560" height="460" rx="18" fill="var(--map)"/>
-    <g class="rejilla" stroke="var(--grid)" stroke-width="1">${rejilla.join('')}</g>
-    <g class="coords" fill="var(--muted)" font-family="var(--display)" font-size="13">${coords}</g>
-    <g class="ejes" stroke="var(--contour)" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M40 ${SUELO} H544 M40 ${SUELO} V30"/><path d="M536 ${SUELO - 6} L545 ${SUELO} L536 ${SUELO + 6} M34 39 L40 30 L46 39"/></g>
-    <g fill="var(--contour)" font-family="var(--display)" font-size="16" font-weight="700"><text x="538" y="${SUELO + 24}">x</text><text x="50" y="34">y</text></g>
-    <g opacity=".17" fill="var(--contour)">
-    <path d="M2 380L87 312L132 328L220 262L264 292L320 274L384 310L450 242L520 263L559 241V398H2Z" opacity=".38"/>
-    <path d="M0 389L95 364L152 331L217 352L298 327L368 361L462 297L508 312L560 289V398H0Z" opacity=".46"/></g>
-    <g class="montana">
-      <g class="curvas" fill="none" stroke="var(--contour)" stroke-width="2">${[[84, 56], [56, 38], [28, 19]].map(([rx, ry], i) => `<ellipse pathLength="1" style="--i:${i}" cx="466" cy="128" rx="${rx}" ry="${ry}"/>`).join('')}</g>
-      <text x="466" y="176" text-anchor="middle" class="cota" font-family="var(--display)" font-size="14" fill="var(--contour)">cota 412</text>
-    </g>
-    <path d="${TIRO}" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="3 7" opacity=".64"/>
-    <g class="bandera"><path d="M466 128 V78" ${S}/><path d="M466 80 L500 90 L466 102 Z" fill="var(--alert)" ${S}/><circle cx="466" cy="128" r="5" fill="var(--signal)" ${S}/></g>
-    <g class="pj-g" transform="translate(1 270) scale(.67)">${PJ.integral('feliz')}</g>
-    <g class="pj-g">${dotacionSVG()}</g>
-  </svg>`;
 }
 
 // Iconos de línea para los pasos y las herramientas, en el mismo trazo.

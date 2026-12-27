@@ -12,7 +12,7 @@ import {sumarReales, datosReales} from './contenido/reales.mjs';
 
 const NAV = [process.env.NAVEGADOR, 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/chromium', '/usr/bin/google-chrome'].find(p => p && existsSync(p));
 if (!NAV) throw new Error('No encuentro Edge ni Chrome. Indica la ruta en NAVEGADOR.');
-const OP = {ing: 'Ingenieros Ejército de Tierra', ita: 'ITA Armada', a2: 'A2 AGE', comun: 'Fundamentos'}, SAL = 'public/materiales', filtro = process.argv[2] || '';
+const OP = {ing: 'Ingenieros Ejército de Tierra', ita: 'ITA Armada', a2: 'GSI (A2 AGE)', comun: 'Fundamentos'}, SAL = 'public/materiales', filtro = process.argv[2] || '';
 const BL = {C: 'Temas comunes', E: 'Temas específicos', M: 'Matemáticas', F: 'Física', I: 'Bloque I', II: 'Bloque II', III: 'Bloque III', IV: 'Bloque IV'};
 const PROC = {propia: 'Elaboración propia', oficial: 'Oficial', adaptada: 'Oficial adaptada', academia: 'Academia'};
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]), des = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#36;/g, '\\$').replace(/&amp;/g, '&');
@@ -51,7 +51,7 @@ const estilo = createHash('sha1').update(CSS).digest('hex').slice(0, 8);
 const fecha = t => `${{elaborado: 'Elaborado, sin segunda revisión,', revisado: 'Revisado', verificado: 'Verificado'}[t.estado] || 'Preparado'} el ${t.rev.split('-').reverse().join('/')}`;
 function encola({clave, rutaWeb, linea, titulo, pie, h}) {
   if (filtro && !clave.includes(filtro)) return;
-  const html = `<!doctype html><html lang="es" data-theme="light"><meta charset="utf-8"><title>${esc(titulo)}</title><link rel="stylesheet" href="/assets/${hoja}"><style>${CSS}</style><body><main><div class="cab"><p>Academia Oposiciones. ${linea}</p><h1>${esc(titulo)}</h1><p>${pie} Uso personal.</p></div><div class="lx-txt">${mates(h)}</div></main></body></html>`;
+  const html = `<!doctype html><html lang="es" data-theme="light"><meta charset="utf-8"><title>${esc(titulo)}</title><link rel="stylesheet" href="/assets/${hoja}"><style>${CSS}</style><body><main><div class="cab"><p>Casilla. ${linea}</p><h1>${esc(titulo)}</h1><p>${pie} Uso personal.</p></div><div class="lx-txt">${mates(h)}</div></main></body></html>`;
   const marca = createHash('sha1').update(html.replace(hoja, '')).digest('hex') + estilo, sal = join(SAL, rutaWeb);
   if (cache[rutaWeb] === marca && existsSync(sal)) return;
   paginas.set(`p/${clave}.html`, html); cola.push({url: base + `p/${clave}.html`, sal, k: rutaWeb, marca});
@@ -84,7 +84,7 @@ async function obrero(n) {
   }
   try { rmSync(perfil, {recursive: true, force: true}); } catch { /* el navegador puede tardar en soltarlo */ }
 }
-await Promise.all([1, 2].map(obrero));
+await Promise.all(Array.from({length: Number(process.env.OBREROS) || 2}, (_, i) => obrero(i)));
 writeFileSync(CACHE, JSON.stringify(cache)); mkdirSync('contenido/extras', {recursive: true});
 writeFileSync('contenido/extras/descargas.json', JSON.stringify(Object.entries(grupos).map(([g, l]) => ({g, l: l.filter(x => existsSync(join(SAL, x.a)))})).filter(x => x.l.length)));
 srv.close(); console.log(`${hechos} generados, ${mal.length} con error${mal.length ? ': ' + mal.join(', ') : ''}`); process.exit(mal.length ? 1 : 0);
