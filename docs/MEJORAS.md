@@ -52,3 +52,12 @@ Arreglos:
 - El tema m9 ya no se desborda en móvil. Tres fórmulas con «<» se veían cortadas.
 
 Para verla sin publicar: `node tools/ver.mjs`.
+
+## 31/12/2026, tercera tanda
+
+14. Fuera el buscador «Ir a un tema» de la cabecera (y su atajo Ctrl+K). El temario conserva su filtro.
+15. Portadas: las bandas vuelven a ocupar todo el ancho (las cortaba un arreglo de la tanda anterior) y los botones llevan a Estudiar y Practicar.
+16. Estudiar: avance de cada bloque y el tema por el que seguir.
+17. Practicar: test de 10 preguntas por bloque y los temas que peor llevas, o los leídos sin practicar.
+
+Seguridad: probados en el navegador los ataques de la guía de OWASP para la parte del cliente (inyección, robo de datos, redirección, contaminación de prototipo, datos rotos). Sin fallos.

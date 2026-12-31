@@ -5,6 +5,7 @@ import {esc} from '../ui.js';
 import {OPS, deOp} from './temas.js';
 import {d, pendientes, fallos, progreso, estado} from './datos.js';
 import {banda, siguiente} from './hoja.js';
+import {oficiales, contar, situ, barra} from './piezas.js';
 
 import {iconos} from '../landing/dibujos.js';
 
@@ -67,19 +68,44 @@ const tarjeta = (o, x) => { const e = extraDe(o, x.n); return `<li><a href="#/${
 /** Al final de cada pantalla: el resto de su sección y el paso a la siguiente. */
 export function sigueHTML(o, nombre) {
   const s = seccionDe(o, nombre); if (!s || nombre === 'tema' || ['estudiar', 'practicar'].includes(nombre)) return '';
-  const l = lista(o, s).filter(x => x.n !== nombre), sig = {estudiar: 'practicar', practicar: 'examenes', examenes: 'avance', avance: 'estudiar'}[s];
+  const l = lista(o, s).filter(x => x.n !== nombre).slice(0, 3), sig = {estudiar: 'practicar', practicar: 'examenes', examenes: 'avance', avance: 'estudiar'}[s];
   const FRASE = {practicar: 'Pasar a practicar', examenes: 'Hacer un examen', avance: 'Ver mi avance', estudiar: 'Volver a estudiar'};
-  return `<div class="sg"><h2>Sigue por aquí</h2><ul class="hub">${l.slice(0, 3).map(x => tarjeta(o, x)).join('')}<li class="hub-p"><a href="#/${sig}?op=${enl(o)}"><span><b>${FRASE[sig]}</b></span></a></li></ul></div>`;
+  return `<div class="sg"><h2>Sigue por aquí</h2>${l.length ? `<ul class="hub">` : `<ul hidden>`}${l.map(x => tarjeta(o, x)).join('')}</ul><ul class="hub"><li class="hub-p"><a href="#/${sig}?op=${enl(o)}"><span><b>${FRASE[sig]}</b></span></a></li></ul></div>`;
+}
+const visto = (f, x) => Object.keys(x.q).filter(k => k.startsWith(f.id + '/')).length;
+/** Estudiar: cada bloque con su avance y el tema por el que seguir. */
+function bloquesHTML(o) {
+  const l = oficiales(o).filter(b => b.temas.some(t => t.f)); if (!l.length) return '';
+  return `<section class="sc"><h2>${l.length === 1 ? 'Tu avance' : 'Elige un bloque'}</h2><ul class="sc-l">${l.map(b => {
+    const con = b.temas.filter(t => t.f), n = contar(b.temas), h = Math.round(con.reduce((a, t) => a + (t.f.min || 0), 0) / 60), sig = con.find(t => t.id === d().ult[o] && situ(t) !== 'dominado') || con.find(t => situ(t) !== 'dominado');
+    return `<li><div class="sc-t"><h3>${o === 'a2' ? `<span>${b.id}</span> ` : ''}${esc(b.titulo)}</h3><p>${b.temas.length} temas, unas ${h} horas de lectura</p></div>
+      <div class="sc-p">${barra(progreso(con.map(t => t.f)), `Avance de ${esc(b.titulo)}`)}<p>${n.dominado} de ${b.temas.length} dominados</p></div>
+      <div class="sc-a">${sig ? `<a class="btn btn-main" href="#/tema?id=${enl(sig.id)}"><span>Tema ${sig.n}<span class="sr"> de ${esc(b.titulo)}</span></span></a>` : ''}<a class="btn btn-sec" href="#/estudio?op=${enl(o)}&b=${enl(b.id)}">Ver los ${b.temas.length}<span class="sr"> temas de ${esc(b.titulo)}</span></a></div></li>`;
+  }).join('')}</ul></section>`;
+}
+/** Practicar: un test corto de cada bloque y los temas que más falta hace practicar. */
+function testsHTML(o) {
+  const x = d(), l = oficiales(o).filter(b => b.temas.some(t => t.f)); if (!l.length) return '';
+  const con = deOp(o).map(f => ({f, e: estado(f), v: visto(f, x)}));
+  const flojos = con.filter(z => z.e.n >= 5 && z.e.acierto < .7).sort((a, b) => a.e.acierto - b.e.acierto).slice(0, 5), leidos = con.filter(z => z.e.leido && !z.e.practicado && !flojos.includes(z)).slice(0, 5), lista = flojos.length ? flojos : leidos;
+  return `<section class="sc"><h2>Test de 10 preguntas</h2><ul class="sc-l">${l.map(b => {
+    const suyos = b.temas.filter(t => t.f), nt = suyos.reduce((a, t) => a + (t.f.nt || 0), 0), ids = suyos.map(t => t.id + '/'), r = Object.entries(x.q).filter(([k]) => ids.some(i => k.startsWith(i))), n = r.reduce((a, [, q]) => a + (q.n || 0), 0), ok = r.reduce((a, [, q]) => a + (q.ok || 0), 0);
+    return `<li><div class="sc-t"><h3>${o === 'a2' ? `<span>${b.id}</span> ` : ''}${esc(b.titulo)}</h3><p>${nt} preguntas, cada opción explicada</p></div>
+      <div class="sc-p">${barra(nt ? Math.round(r.length / nt * 100) : 0, `Preguntas vistas de ${esc(b.titulo)}`)}<p>${r.length ? `${r.length} vistas, ${n ? Math.round(ok / n * 100) : 0} % de acierto` : 'Sin empezar'}</p></div>
+      <div class="sc-a"><a class="btn btn-main" href="#/test?op=${enl(o)}&b=${enl(b.id)}&n=10">Empezar<span class="sr"> un test de ${esc(b.titulo)}</span></a></div></li>`;
+  }).join('')}</ul></section>${lista.length ? `<section class="sc"><h2>${flojos.length ? 'Los temas que peor llevas' : 'Leídos y sin practicar'}</h2><ul class="sc-f">${lista.map(z => `<li><a href="#/tema?id=${enl(z.f.id)}&v=test"><b>${z.f.n}. ${esc(z.f.titulo)}</b><span>${flojos.length ? `${Math.round(z.e.acierto * 100)} % de acierto` : `${z.f.nt} preguntas`}</span></a></li>`).join('')}</ul></section>` : ''}`;
 }
 /** Página que guía: qué hacer ahora y a dónde ir. */
 function pagina(v, o, s) {
-  const [texto] = TODO[o][s], sig = siguiente(o), f = fallos(o + '-').length, leidos = deOp(o).filter(x => estado(x).leido).length;
-  const ahora = s === 'estudiar' ? sig && [sig.url, sig.rotulo, `${sig.codigo}. ${esc(sig.t.f.titulo)}`, 'Abrir el tema']
-    : f ? [`#/test?op=${enl(o)}&f=fallos`, 'Lo más útil ahora', f === 1 ? 'Recuperar una pregunta fallada' : `Recuperar ${f} preguntas falladas`, 'Empezar']
-      : [`#/${lista(o, s)[0].r}`, leidos ? 'Lo más útil ahora' : 'Empieza por aquí', lista(o, s)[0].t, 'Empezar'];
+  const [texto] = TODO[o][s], sig = siguiente(o), f = fallos(o + '-').length, est = s === 'estudiar';
+  const ahora = est ? sig && [sig.url, sig.rotulo, `${sig.codigo}. ${esc(sig.t.f.titulo)}`, sig.accion]
+    : !deOp(o).length ? null : f ? [`#/test?op=${enl(o)}&f=fallos`, 'Lo más útil ahora', f === 1 ? 'Recuperar una pregunta fallada' : `Recuperar ${f} preguntas falladas`, 'Empezar']
+      : [`#/test?op=${enl(o)}&f=dia`, 'Para hoy', deOp(o).some(z => estado(z).leido) ? 'Mezcla del día: diez preguntas de lo que has estudiado' : 'Diez preguntas del primer tema', 'Empezar'];
   v.innerHTML = `${banda(o, `${NOMBRE[s]} ${OPS[o].n}`, `<p>${texto}</p>`)}
     ${ahora ? `<a class="tm-s" href="${ahora[0]}"><span><small>${ahora[1]}</small><b>${ahora[2]}</b></span><span class="btn">${ahora[3]}</span></a>` : ''}
-    <ul class="hub">${lista(o, s).map(x => tarjeta(o, x)).join('')}<li class="hub-p"><a href="#/${s === 'estudiar' ? 'practicar' : 'examenes'}?op=${enl(o)}"><span><b>${s === 'estudiar' ? 'Pasar a practicar' : 'Hacer un examen'}</b></span></a></li></ul>`;
+    <ul class="hub">${lista(o, s).map(x => tarjeta(o, x)).join('')}</ul>
+    ${est ? bloquesHTML(o) : testsHTML(o)}
+    <ul class="hub"><li class="hub-p"><a href="#/${est ? 'practicar' : 'examenes'}?op=${enl(o)}"><span><b>${est ? 'Pasar a practicar' : 'Hacer un examen'}</b></span></a></li></ul>`;
 }
 const opo = p => p.op || (OPS[(d().ult.id || '').split('-')[0]] ? d().ult.id.split('-')[0] : 'a2');
 export const estudiar = (v, p) => pagina(v, opo(p), 'estudiar');

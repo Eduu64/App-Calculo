@@ -48,7 +48,7 @@ export const temario = {
 };
 const lamina = (t, f, c) => svg(420, 220, t, r(-200, -200, 820, 620, f) + c, 'preserveAspectRatio="xMidYMid slice"');
 export const pruebas = {
-  mat: lamina('El área bajo una curva', CIELO.ing, l('M60 150H360M60 90H360M150 30V190M240 30V190M330 30V190', '#c3d0c4', 2) + p('M130 180V118Q190 38 250 92T310 104V180Z', PRADO) + l('M76 172Q120 128 130 118Q190 38 250 92T350 78', '#2c6136', 6) + l('M60 24V180H366', N, 4)),
+  mat: lamina('El área bajo una curva', CIELO.ing, l('M60 150H360M60 90H360M150 30V190M240 30V190M330 30V190', '#c3d0c4', 2) + p('M130 180V118Q190 38 250 92Q286 124 315 113V180Z', PRADO) + l('M76 172Q120 128 130 118Q190 38 250 92T350 78', '#2c6136', 6) + l('M60 24V180H366', N, 4)),
   fis: lamina('Las líneas de campo entre dos cargas', CIELO.a2, [-1, 1].map(s => [26, 56, 88].map(k => l(`M130 110Q210 ${110 + s * k * 1.7} 290 110`, '#a08a57', 3)).join('')).join('') + l('M130 110H290M130 110H40M290 110H380', '#a08a57', 3) + o(130, 110, 26, ROJO) + o(290, 110, 26, MAR) + l('M119 110H141M130 99V121M279 110H301', '#fff', 5)),
   ing: lamina('Un texto en inglés con frases subrayadas', CIELO.ita, r(86, 34, 248, 200, '#fff', 4) + r(110, 58, 92, 12, N) + r(128, 100, 128, 16, '#f6dc97') + [88, 106, 124, 142, 160, 178].map((y, i) => r(110, y, [196, 146, 200, 180, 196, 120][i], 5, '#9fb0ba')).join(''))
 };

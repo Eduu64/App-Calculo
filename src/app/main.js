@@ -4,7 +4,6 @@ import {$, $$, transicion, ondas, vigilarFormulas, prepararMates} from './ui.js'
 import {portada} from './academia/portada.js';
 import {ficha, temaIta} from './estudio/temas.js';
 import {detalles} from './academia/detalles.js';
-import {atajoIr} from './estudio/ir.js';
 import {borrado} from './academia/borrado.js';
 import {seccionDe, rutaHTML, sigueHTML} from './estudio/secciones.js';
 
@@ -114,6 +113,5 @@ ondas();
 vigilarFormulas();
 detalles();
 borrado();
-atajoIr();
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 navegar(true);
