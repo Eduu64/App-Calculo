@@ -138,3 +138,4 @@ body.cargando .sitio::after{content:"Abriendo…";position:absolute;left:50%;top
 .vista svg,.vista svg *{animation-iteration-count:1!important}
 @media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
 .vista input:focus-visible,.vista select:focus-visible,.vista textarea:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.marca svg{flex:none}@media(max-width:24rem){.sitio .marca span{font-size:1.12rem}}

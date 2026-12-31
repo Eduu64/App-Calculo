@@ -27,6 +27,14 @@ export function ajustarFormulas(raiz = document) {
     return sitio > 0 && ancho > sitio + 1 ? sitio / ancho : 1;
   });
   ks.forEach((k, i) => { if (medidas[i] === 1) return; k.dataset.aj = 1; k.style.fontSize = `${(TAM * Math.max(MINIMO, medidas[i] * .985)).toFixed(3)}em`; if (medidas[i] < MINIMO && !k.closest('.katex-display')) k.classList.add('kx-ancha'); });
+  desplazables(raiz);
+}
+/** Lo que se desplaza en horizontal dentro de su caja tiene que poder alcanzarse con el teclado. */
+export function desplazables(raiz = document) {
+  for (const x of $$('.katex-display,.tabla,.dg-marco', raiz)) {
+    const ancho = x.clientWidth > 0 && x.scrollWidth > x.clientWidth + 1;
+    if (ancho || x.matches('.lx-txt .dg-marco')) x.tabIndex = 0; else x.removeAttribute('tabindex');
+  }
 }
 export function vigilarFormulas() {
   let ancho = innerWidth, t = 0;

@@ -45,8 +45,9 @@ function siguiente() {
 }
 
 export function entrenar(v, params) {
-  if (params.f && params.f !== st.f) { st.f = params.f; st.modo = 'libre'; st.q = null; }
-  if (params.modo && params.modo !== st.modo) { st.modo = params.modo; st.q = null; }
+  // Un enlace con filtro o modo empieza pregunta nueva: la respuesta anterior no puede quedarse puesta.
+  const modo = params.modo || (params.f ? 'libre' : st.modo), f = params.f || st.f;
+  if (f !== st.f || modo !== st.modo) Object.assign(st, {f, modo, q: null, resp: null, orden: []});
   if (!st.q) siguiente();
   pintarEntreno(v);
 }

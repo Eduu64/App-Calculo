@@ -1,11 +1,20 @@
 // Progreso de los temas guiados, común a las tres oposiciones. Convive con cipet.v2, ita.v1 y el laboratorio, que no se tocan.
 const KEY = 'academia.v3', DIA = 864e5;
-export const vacio = () => ({v: 3, t: {}, q: {}, f: {}, e: {}, fav: [], rep: [], notas: {}, sub: {}, err: {}, ses: [], sims: [], dias: {}, ult: {}, cfg: {}});
+export const vacio = () => ({v: 3, t: {}, q: {}, f: {}, e: {}, fav: [], rep: [], notas: {}, sub: {}, err: {}, ses: [], sims: [], dias: {}, ult: {}, cfg: {}, conf: {}, cs: {}});
 let mem = null, almacen = globalThis.localStorage, pend = 0;
 export const usarAlmacen = a => { almacen = a; mem = null; }; // para las pruebas
+/** Completa un registro leído del navegador y descarta los campos con un tipo que no toca. */
+export function sanear(base, j) {
+  const clase = x => Array.isArray(x) ? 'lista' : x === null ? 'nulo' : typeof x, r = {...base, ...(clase(j) === 'object' ? j : {})};
+  for (const k in base) if (base[k] !== null && clase(r[k]) !== clase(base[k])) r[k] = base[k];
+  return r;
+}
+// Si otra pestaña guarda, lo que hay en memoria ya es antiguo: se vuelve a leer antes de escribir encima.
+globalThis.addEventListener?.('storage', e => { if (e.key === KEY || e.key === null) { clearTimeout(pend); pend = 0; mem = null; } });
+globalThis.addEventListener?.('pagehide', () => { if (pend) guardar(); });
 export function d() {
   if (mem) return mem;
-  try { mem = {...vacio(), ...JSON.parse(almacen.getItem(KEY) || '{}')}; } catch { mem = vacio(); }
+  try { mem = sanear(vacio(), JSON.parse(almacen.getItem(KEY) || '{}')); } catch { mem = vacio(); }
   traerHechosIta();
   return mem;
 }
@@ -17,15 +26,17 @@ function traerHechosIta() {
   for (const n of l) if (n && n !== 9) (mem.t[`ita-e${String(n).padStart(2, '0')}`] ??= {seg: 0}).est ??= dia();
   mem.cfg.ita1 = 1;
 }
-export function guardar() { try { almacen.setItem(KEY, JSON.stringify(mem)); return true; } catch { return false; } }
+export function guardar() { clearTimeout(pend); pend = 0; try { almacen.setItem(KEY, JSON.stringify(d())); return true; } catch { return false; } }
 export const guardarLuego = () => { clearTimeout(pend); pend = setTimeout(guardar, 400); };
 export const dia = (ms = Date.now()) => new Date(ms).toLocaleDateString('sv');
+/** Fecha de hace `n` días de calendario. Restar 24 horas falla los días en que cambia la hora. */
+export const diaAtras = (n, ms = Date.now()) => { const f = new Date(ms); f.setHours(12, 0, 0, 0); f.setDate(f.getDate() - n); return dia(f); };
 export const tema = id => d().t[id] ??= {seg: 0};
 export const opDe = id => id.split('-')[0];
 const temaDe = id => id.split('/')[0];
 
 function actividad(op, k, n = 1) { const x = d().dias[dia()] ??= {}; const o = x[op] ??= {q: 0, ok: 0, f: 0, e: 0, seg: 0}; o[k] = (o[k] || 0) + n; }
-export function sumarTiempo(id, seg) { tema(id).seg += seg; actividad(opDe(id), 'seg', seg); guardarLuego(); }
+export function sumarTiempo(id, seg) { tema(id).seg += seg; actividad(opDe(id), 'seg', seg); guardar(); }
 
 // Repetición espaciada (cajas de Leitner). Acertar sube una caja; fallar vuelve a la primera.
 export const ESPERA = [0, 1, 3, 7, 16, 35, 75];
@@ -36,11 +47,21 @@ export function repasar(reg, ok, ahora = Date.now()) {
   r.p = ok ? ahora + ESPERA[r.c] * DIA : ahora; r.u = ok ? 1 : 0; r.d = ahora;
   return r;
 }
-export function responder(q, ok, seg = 0) {
+/** Preguntas de otros bancos (Ingenieros e ITA): cuentan para la racha y el mapa de constancia. */
+export function contarPregunta(op, ok) { actividad(op, 'q'); if (ok) actividad(op, 'ok'); guardar(); }
+/** Seguridad con que se contesta: s, d o a. Guarda [respuestas, aciertos] por oposición. */
+export function anotarSeguridad(op, nivel, ok) { const r = (d().conf[op] ??= {})[nivel] ??= [0, 0]; r[0]++; if (ok) r[1]++; }
+export const confiados = prefijo => Object.keys(d().cs).filter(k => k.startsWith(prefijo));
+export function responder(q, ok, seg = 0, nivel = '') {
   const x = d(); x.q[q.id] = repasar(x.q[q.id], ok); if (seg) x.q[q.id].s = Math.round(((x.q[q.id].s || seg) + seg) / 2);
   const t = tema(temaDe(q.id)); (t.h ??= []).push([ok ? 1 : 0, dia()]); if (t.h.length > 40) t.h.shift();
   if (ok) delete x.err[q.id];
-  const op = opDe(q.id); actividad(op, 'q'); if (ok) actividad(op, 'ok'); guardar();
+  const op = opDe(q.id);
+  if (nivel) anotarSeguridad(op, nivel, ok);
+  if (ok) delete x.cs[q.id]; else if (nivel === 's') x.cs[q.id] = 1;
+  // Acertar a ciegas no demuestra nada: la pregunta vuelve mañana.
+  if (ok && nivel === 'a') { x.q[q.id].c = 1; x.q[q.id].p = Date.now() + DIA; }
+  actividad(op, 'q'); if (ok) actividad(op, 'ok'); guardar();
 }
 export function tarjeta(id, ok) { const x = d(); x.f[id] = repasar(x.f[id], ok); actividad(opDe(id), 'f'); guardar(); }
 export function ejercicio(id, modo, ok) { const x = d(), r = x.e[id] ??= {n: 0, ok: 0}; r.n++; if (ok) r.ok++; r.m = modo; r.d = Date.now(); actividad(opDe(id), 'e'); guardar(); }
@@ -71,7 +92,7 @@ export const progreso = fichas => fichas.length ? Math.round(fichas.reduce((a, f
 export const pendientes = (tipo, prefijo, ahora = Date.now()) => Object.entries(d()[tipo]).filter(([k, r]) => k.startsWith(prefijo) && r.p <= ahora).sort((a, b) => a[1].p - b[1].p).map(x => x[0]);
 export const fallos = prefijo => Object.entries(d().q).filter(([k, r]) => k.startsWith(prefijo) && !r.u).map(x => x[0]);
 export function alternar(lista, id) { const l = d()[lista], i = l.indexOf(id); if (i < 0) l.push(id); else l.splice(i, 1); guardar(); return i < 0; }
-export function racha() { const x = d().dias; let n = 0, t = Date.now(); if (!x[dia(t)]) t -= DIA; while (x[dia(t)]) { n++; t -= DIA; } return n; }
+export function racha() { const x = d().dias; const ini = x[dia()] ? 0 : 1; let n = 0; while (x[diaAtras(ini + n)]) n++; return n; }
 export const segundosHoy = () => Object.values(d().dias[dia()] || {}).reduce((a, o) => a + (o.seg || 0), 0);
 
 // Copia completa: incluye también el progreso de las secciones anteriores.
@@ -86,7 +107,7 @@ export function importarTodo(txt) {
   if (j.version === 2 && j.temas) { almacen.setItem('cipet.v2', JSON.stringify({temas: j.temas, fallos: j.fallos || {}, sims: j.sims || [], dias: j.dias || {}})); return 'Progreso antiguo de Ingenieros recuperado.'; }
   if (j.formato !== 'academia-oposiciones' || j.academia?.v !== 3) throw new Error('El archivo no es una copia de progreso de esta aplicación.');
   for (const [k, v] of Object.entries(j.otras || {})) if (typeof v === 'string') almacen.setItem(k, v);
-  mem = {...vacio(), ...j.academia}; traerHechosIta(); guardar();
+  mem = sanear(vacio(), j.academia); traerHechosIta(); guardar();
   return `Copia del ${new Date(j.fecha).toLocaleDateString('es-ES')} recuperada (${ANTIGUAS.filter(k => j.otras?.[k]).length + 1} registros de progreso).`;
 }
 
@@ -106,7 +127,7 @@ export function planificar({fichas, minutos, examen, ahora = Date.now()}) {
   const pasos = [], pre = fichas[0] ? opDe(fichas[0].id) + '-' : '', x = d();
   let q = minutos; const add = (tipo, min, extra) => { min = Math.min(Math.round(min), q); if (min >= 3) { pasos.push({tipo, min, ...extra}); q -= min; } };
   const fl = pendientes('f', pre, ahora), fa = fallos(pre), pr = pendientes('q', pre, ahora).filter(k => !fa.includes(k));
-  const dias = examen ? Math.ceil((new Date(examen + 'T09:00') - ahora) / DIA) : null, cerca = dias !== null && dias >= 0 && dias <= 30;
+  const dias = examen ? Math.round((Date.parse(examen) - Date.parse(dia(ahora))) / DIA) : null, cerca = dias !== null && dias >= 0 && dias <= 30;
   if (fl.length) add('tarjetas', Math.min(minutos * .2, Math.max(3, fl.length * .4)), {n: fl.length, por: `${fl.length} tarjetas tocan hoy`});
   if (fa.length) add('fallos', Math.min(minutos * (cerca ? .35 : .2), Math.max(3, fa.length * 1.5)), {n: fa.length, por: `${fa.length === 1 ? 'tienes 1 pregunta fallada' : `tienes ${fa.length} preguntas falladas`} sin recuperar`});
   const con = fichas.map(f => ({f, e: estado(f), t: x.t[f.id]}));
@@ -118,7 +139,7 @@ export function planificar({fichas, minutos, examen, ahora = Date.now()}) {
     add('test', q, {id: nuevo.f.id, titulo: nuevo.f.titulo, por: 'fija lo que acabas de leer'});
   }
   if (q >= 3 && pr.length) add('repaso', q, {n: pr.length, por: `${pr.length} preguntas acertadas hace días`});
-  if (q >= 3) add('mixto', q, {por: cerca ? dias === 1 ? 'el examen es mañana' : `quedan ${dias} días para el examen` : 'preguntas de temas ya vistos'});
+  if (q >= 3) add('mixto', q, {por: cerca ? dias === 0 ? 'el examen es hoy' : dias === 1 ? 'el examen es mañana' : `quedan ${dias} días para el examen` : 'preguntas de temas ya vistos'});
   return pasos;
 }
 // Identificador del tema guiado que corresponde a cada tema del programa oficial.

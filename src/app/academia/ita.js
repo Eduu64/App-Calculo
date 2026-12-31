@@ -5,7 +5,7 @@ import {$, $$, esc, fmt, reducido, reloj} from '../ui.js';
 import {generar, GENERADORES} from './ita-gen.js';
 import {landingIta, activar} from '../landing/landing.js';
 import {temaIta, deOp} from '../estudio/temas.js';
-import {estado} from '../estudio/datos.js';
+import {estado, sanear, contarPregunta} from '../estudio/datos.js';
 
 export const TEMAS = ITA.temas, PREG = ITA.preguntas;
 const porId = new Map(PREG.map(q => [q.id, q]));
@@ -18,10 +18,11 @@ const titulo = n => TEMAS.find(t => t.n === n)?.titulo ?? '';
 
 const KEY = 'ita.v1';
 let mem;
+addEventListener('storage', e => { if (e.key === KEY || e.key === null) mem = null; });
 export function datosIta() {
   if (!mem) {
     try { mem = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { mem = {}; }
-    mem = {hechos: [], fallos: {}, temas: {}, sims: [], ...mem};
+    mem = sanear({hechos: [], fallos: {}, temas: {}, sims: []}, mem);
   }
   return mem;
 }
@@ -30,7 +31,7 @@ function anotar(q, ok) {
   const d = datosIta(), r = d.temas[q.t] ??= {n: 0, ok: 0};
   r.n++; if (ok) r.ok++;
   if (q.id) { if (ok) delete d.fallos[q.id]; else d.fallos[q.id] = 1; }
-  guardar();
+  guardar(); contarPregunta('ita', ok);
 }
 const barajar = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
 
@@ -165,7 +166,7 @@ export function itaSimulacro(v) {
     const bien = sim.qs.filter((q, i) => sim.r[i] === q.a).length, mal = Object.keys(sim.r).length - bien;
     sim.qs.forEach((q, i) => { if (sim.r[i] !== undefined) anotar(q, sim.r[i] === q.a); });
     datosIta().sims.push({f: new Date().toLocaleDateString('es-ES'), ac: bien, fa: mal, nota: Math.max(0, (bien - mal / 4) / 2)});
-    guardar(); itaSimulacro(v); scrollTo({top: 0});
+    guardar(); itaSimulacro(v); if (!v.hidden) scrollTo({top: 0});
   };
   $('.hoja', v).onclick = e => {
     const b = e.target.closest('.opcion');

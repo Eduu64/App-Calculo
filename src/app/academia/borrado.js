@@ -4,6 +4,12 @@ import {$} from '../ui.js';
 
 const AVISO = 'academia-borrado';
 
+/** Recarga la página y enseña el aviso al volver. Así ninguna sección escribe encima lo que tenía en memoria. */
+export function recargarCon(aviso) {
+  document.body.dataset.borrando = 1;
+  try { sessionStorage.setItem(AVISO, aviso); } catch { /* modo privado */ }
+  location.reload();
+}
 const descargar = () => {
   const u = URL.createObjectURL(new Blob([exportarTodo()], {type: 'application/json'}));
   Object.assign(document.createElement('a'), {href: u, download: `casilla-progreso-${dia()}.json`}).click();
@@ -25,11 +31,8 @@ function abrir() {
     if (e.target === dl || e.target.closest('[data-no]')) return dl.close();
     if (e.target.closest('[data-copia]')) { descargar(); $('[role=status]', dl).textContent = 'Copia descargada.'; return; }
     if (!e.target.closest('[data-si]')) return;
-    // Recargar vacía también lo que cada sección tiene en memoria; si no, volvería a guardarse.
-    document.body.dataset.borrando = 1;
     borrarTodo($('input', dl).checked);
-    try { sessionStorage.setItem(AVISO, 1); } catch { /* modo privado */ }
-    location.reload();
+    recargarCon('Progreso borrado. Empiezas de cero.');
   });
   dl.showModal();
 }
@@ -42,6 +45,6 @@ export function borrado() {
   const p = Object.assign(document.createElement('p'), {className: 'borrado-hecho'});
   p.setAttribute('role', 'status');
   document.body.append(p);
-  setTimeout(() => { p.textContent = 'Progreso borrado. Empiezas de cero.'; }, 100);
+  setTimeout(() => { p.textContent = hecho; }, 100);
   setTimeout(() => p.remove(), 6000);
 }

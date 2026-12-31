@@ -82,15 +82,16 @@ export async function lector(v, {id, v: vista, a}) {
   const mover = () => {
     const c = art.getBoundingClientRect(), p = Math.max(0, Math.min(1, (innerHeight - c.top) / Math.max(1, c.height)));
     $('i', barra).style.transform = `scaleX(${p})`; barra.setAttribute('aria-valuenow', Math.round(p * 100));
+    const r = reg(id);
     if (lectura && scrollY > 200) { r.pos = {v: vista, y: Math.round(-c.top), p: Math.round(p * 100)}; if (p > .97 && !r.leido) { r.leido = dia(); } guardarLuego(); }
   };
   addEventListener('scroll', mover, {passive: true}); quitar.push(() => removeEventListener('scroll', mover)); 
   requestAnimationFrame(() => {
     if (a) $('#' + CSS.escape(a), art)?.scrollIntoView();
     else if (lectura && r.pos?.v === vista && r.pos.y > 300) {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-main lx-seguir'; b.textContent = 'Seguir donde lo dejaste';
-      b.onclick = () => { scrollTo({top: art.getBoundingClientRect().top + scrollY + r.pos0, behavior: reducido() ? 'auto' : 'smooth'}); b.remove(); };
-      r.pos0 = r.pos.y; $('.lx-cab', v)?.append(b);
+      const y0 = r.pos.y, b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-main lx-seguir'; b.textContent = 'Seguir donde lo dejaste';
+      b.onclick = () => { scrollTo({top: art.getBoundingClientRect().top + scrollY + y0, behavior: reducido() ? 'auto' : 'smooth'}); b.remove(); };
+      $('.lx-cab', v)?.append(b);
     }
     mover(); pintarSub();
   });
@@ -106,8 +107,10 @@ export async function lector(v, {id, v: vista, a}) {
   caja.oninput = () => { hall = caja.value.trim().length > 1 ? buscar(caja.value.trim()) : []; cual = -1; HL?.set('busqueda', new Highlight(...hall)); cuantos.textContent = caja.value.trim().length > 1 ? `${hall.length} resultados${hall.length ? '. Intro para ir al siguiente' : ''}` : ''; };
   caja.onkeydown = ev => { if (ev.key === 'Enter' && hall.length) { ev.preventDefault(); cual = (cual + 1) % hall.length; hall[cual].startContainer.parentElement.scrollIntoView({block: 'center'}); cuantos.textContent = `${cual + 1} de ${hall.length}`; } };
 
-  const nota = $('#lx-nota', v); let tn;
-  nota.oninput = () => { clearTimeout(tn); tn = setTimeout(() => { if (nota.value.trim()) d().notas[id] = nota.value; else delete d().notas[id]; $('.lx-guardado', v).textContent = guardar() ? 'Nota guardada.' : 'No se ha podido guardar: el navegador no tiene espacio.'; }, 500); };
+  const nota = $('#lx-nota', v); const aviso = $('.lx-guardado', v); let tn = 0;
+  const apuntar = () => { if (!tn) return; clearTimeout(tn); tn = 0; if (nota.value.trim()) d().notas[id] = nota.value; else delete d().notas[id]; aviso.textContent = guardar() ? 'Nota guardada.' : 'No se ha podido guardar: el navegador no tiene espacio.'; };
+  nota.oninput = () => { clearTimeout(tn); tn = setTimeout(apuntar, 500); };
+  nota.onchange = apuntar; addEventListener('pagehide', apuntar); quitar.push(() => { apuntar(); removeEventListener('pagehide', apuntar); });
   const X = {
     menos: () => tam(-.1), mas: () => tam(.1),
     foco: b => { const s = document.body.classList.toggle('concentracion'); b.setAttribute('aria-pressed', s); },
@@ -120,7 +123,7 @@ export async function lector(v, {id, v: vista, a}) {
       const ya = l.findIndex(z => trozos.some(y => z === y || z.includes(y))); if (ya >= 0) l.splice(ya, 1); else l.push(...trozos);
       guardar(); s.removeAllRanges(); pintarSub(); cuantos.textContent = ya >= 0 ? 'Subrayado quitado.' : HL ? 'Subrayado guardado.' : 'Guardado en Mis apuntes. Este navegador no puede resaltarlo aquí.';
     },
-    est: b => { r.est = r.est ? null : dia(); guardar(); b.setAttribute('aria-pressed', !!r.est); b.textContent = r.est ? 'Estudiado. Quitar la marca' : 'Marcar como estudiado'; const li = $$('.lx-estados li', v)[1], sr = $('.sr', li); li.classList.toggle('si', !!r.est); if (sr) sr.textContent = r.est ? ': conseguido' : ': pendiente'; }
+    est: b => { const r = reg(id); r.est = r.est ? null : dia(); guardar(); b.setAttribute('aria-pressed', !!r.est); b.textContent = r.est ? 'Estudiado. Quitar la marca' : 'Marcar como estudiado'; const li = $$('.lx-estados li', v)[1], sr = $('.sr', li); li.classList.toggle('si', !!r.est); if (sr) sr.textContent = r.est ? ': conseguido' : ': pendiente'; }
   };
   const tam = k => { const n = Math.max(.8, Math.min(1.6, (d().cfg.letra || 1) + k)); d().cfg.letra = Number(n.toFixed(1)); art.style.setProperty('--letra', d().cfg.letra); guardar(); };
   $$('[data-x]', v).forEach(b => { b.onclick = () => X[b.dataset.x](b); });
@@ -132,6 +135,7 @@ export async function lector(v, {id, v: vista, a}) {
   const cron = setInterval(() => { if (!document.hidden && Date.now() - act < 12e4) sumarTiempo(id, 15); }, 15000);
   quitar.push(() => { clearInterval(cron); ev.forEach(k => removeEventListener(k, viva)); });
   // Ampliar diagramas.
+  art.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.matches('.dg-marco')) ev.target.click(); });
   art.addEventListener('click', ev => { const g = ev.target.closest('.dg-marco'); if (!g) return; const dl = document.createElement('dialog'); dl.className = 'lx-zoom'; dl.innerHTML = `<form method="dialog"><button class="btn btn-sec">Cerrar</button></form>${g.outerHTML}`; document.body.append(dl); dl.onclose = () => dl.remove(); dl.showModal(); });
   limpiar = () => quitar.forEach(q => q?.());
 }

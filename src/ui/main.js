@@ -13,6 +13,11 @@ const el=(tag,props={},...children)=>{const node=Object.assign(document.createEl
 let dailyIndex=0;
 let records=load(), current, started, finished=false, hints=0, adaptive=3, exam=null;
 let own=loadOwn();
+// Otra pestaña ha guardado: se relee para no escribir encima.
+addEventListener('storage',e=>{
+  if(e.key==='calculo-intensivo-v1'||e.key===null){records=load();stats();}
+  if(e.key==='calculo-propios-v1'||e.key===null){own=loadOwn();renderOwn();}
+});
 const recent=new Set(), seen=new Map(), mixedSeen=new Map();
 const memory=loadSeen();
 // Excluye tanto los enunciados recientes como cualquier huella vista en sesiones anteriores.
