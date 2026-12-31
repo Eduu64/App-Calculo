@@ -3,7 +3,7 @@ let renderMathInElement;
 export const prepararMates = async () => { renderMathInElement ??= (await import('katex/contrib/auto-render')).default; };
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-export const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+export const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 export const fmt = (x, d = 1) => Number(x.toFixed(d)).toLocaleString('es-ES');
 export const reducido = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export function mates(el) {
@@ -41,6 +41,8 @@ export function vigilarFormulas() {
   addEventListener('resize', () => { if (innerWidth === ancho) return; ancho = innerWidth; clearTimeout(t); t = setTimeout(() => ajustarFormulas(), 120); });
   document.addEventListener('toggle', e => { if (e.target.open) ajustarFormulas(e.target); }, true);
   document.fonts?.ready.then(() => ajustarFormulas());
+  // Cada tamaño de paréntesis o integral trae su tipo de letra y puede llegar después de pintar.
+  document.fonts?.addEventListener('loadingdone', () => ajustarFormulas());
 }
 export function prioridad(p) { return `<span class="prio prio-${p}" title="Prioridad ${p}">Prioridad ${p}</span>`; }
 export const reloj = ms => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };

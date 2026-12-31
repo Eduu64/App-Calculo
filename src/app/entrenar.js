@@ -1,6 +1,8 @@
 import {BANCO, TOP, AREAS, area, encaja, generada, preparar, barajar, simulacro, debiles, porId, DATA} from './banco.js';
 import {datos, registrar, registrarSimulacro} from './store.js';
 import {personaje} from './arte.js';
+import {anotarSeguridad} from './estudio/datos.js';
+import {segurHTML, atarSegur, trasSegur} from './estudio/seguridad.js';
 import {$, $$, esc, fmt, mates, prioridad, reloj, transicion} from './ui.js';
 
 const LETRAS = 'ABCD';
@@ -27,10 +29,10 @@ function filtroSelect(actual) {
 }
 
 // ---------- Entrenamiento libre ----------
-const st = {f: 'all', modo: 'libre', gen: true, q: null, resp: null, ses: {ok: 0, ko: 0, bl: 0}, orden: [], clave: ''};
+const st = {f: 'all', modo: 'libre', gen: true, q: null, resp: null, niv: '', ses: {ok: 0, ko: 0, bl: 0}, orden: [], clave: ''};
 
 function siguiente() {
-  let pool;
+  let pool; st.niv = '';
   if (st.modo === 'fallos') pool = Object.keys(datos().fallos).map(id => porId.get(id)).filter(Boolean);
   else if (st.modo === 'debiles') {
     const deb = debiles().slice(0, 5).map(x => x.t);
@@ -77,7 +79,8 @@ function pintarEntreno(v) {
     ${q ? `<article class="pregunta" aria-live="polite">
       <div class="q-meta">${area(q.t) !== 'ing' ? prioridad(TOP[q.t]?.[1] ?? 'C') : ''}<span>${AREAS[area(q.t)]} · ${esc(nombreTema(q.t))}</span>${q.gen ? '<span class="q-gen">Generada ahora</span>' : ''}</div>
       <div class="q-txt">${q.q}</div>
-      <div class="opciones" role="group" aria-label="Opciones">${opciones(q, st.resp, respondida)}</div>
+      ${respondida ? '' : segurHTML(st.niv)}<div class="opciones" role="group" aria-label="Opciones">${opciones(q, st.resp, respondida)}</div>
+      ${respondida && st.resp >= 0 ? trasSegur(st.niv, ok, false) : ''}
       ${respondida ? `<div class="sol sol-${st.resp === -1 ? 'bl' : ok ? 'ok' : 'ko'}">
         ${personaje(area(q.t) === 'ing' ? 'speak' : area(q.t) === 'fis' ? 'newton' : 'integral', st.resp === -1 ? 'firme' : ok ? 'feliz' : 'triste')}
         <div><p class="sol-tit">${st.resp === -1 ? 'En blanco.' : ok ? '¡Correcta!' : 'Incorrecta.'}</p><div>${q.s}</div></div></div>` : ''}
@@ -90,6 +93,7 @@ function pintarEntreno(v) {
   const sel = $('#f-sel', v); if (sel) sel.onchange = () => { st.f = sel.value; st.resp = null; st.orden = []; siguiente(); pintarEntreno(v); history.replaceState(null, '', `#/entrenar?f=${encodeURIComponent(st.f)}`); };
   const gen = $('#gen', v); if (gen) gen.onchange = () => { st.gen = gen.checked; };
   if (q) {
+    atarSegur(v, x => { st.niv = x; });
     $$('.opcion', v).forEach(b => b.onclick = () => contestar(v, +b.dataset.pos));
     const bl = $('#blanco', v); if (bl) bl.onclick = () => { st.resp = -1; s.bl++; pintarEntreno(v); };
     $('#sig', v).onclick = () => avanzar(v);
@@ -100,6 +104,7 @@ function contestar(v, pos) {
   if (st.resp !== null) return;
   st.resp = pos; const ok = st.q.perm[pos] === 0;
   ok ? st.ses.ok++ : st.ses.ko++;
+  if (st.niv) anotarSeguridad('ing', st.niv, ok);
   registrar(st.q, ok);
   pintarEntreno(v);
   $('.sol', v)?.scrollIntoView({block: 'nearest', behavior: 'smooth'});

@@ -208,6 +208,7 @@ body[data-vista=tema] .lectura-barra{display:none}
 .desc{padding:0;list-style:none;columns:2 22rem}.desc li{break-inside:avoid;padding:.35rem 0}.desc small{display:block;color:var(--muted)}
 
 @media print{
+  .cu-m{display:none!important}.cu li{break-inside:avoid}
   :root{--paper:#fff;--paper-hi:#fff;--ink:#000;--muted:#333;--line:#999;--map:#f3f3f3}
   @page{size:A4;margin:16mm 14mm}
   body{background:#fff;font-size:10.5pt}main{width:100%;padding:0}
@@ -229,3 +230,9 @@ body[data-vista=tema] .lectura-barra{display:none}
 .g1{--g:30%}.g2{--g:55%}.g3{--g:78%}.g4{--g:100%}.mapa-d .gx{visibility:hidden}
 .mz{display:flex;flex-wrap:wrap;gap:.8rem 1.2rem;align-items:center;justify-content:space-between;margin:1.4rem 0 0;padding:1rem 1.2rem;background:var(--banda);border-radius:var(--r-m)}.mz span{flex:1 1 16rem}
 @media(max-width:40rem){.segur>span{flex-basis:100%}}
+
+/* Cuaderno de fallos */
+.cu-m{display:flex;flex-wrap:wrap;gap:.6rem .8rem;align-items:end;margin:1.2rem 0 .8rem}
+.cu-t ol{padding-left:1.4rem;max-width:56rem}.cu-t li{padding:1rem 0;border-bottom:1px solid var(--line)}.cu-t li::marker{font-weight:700}
+.cu-r p{margin:.4rem 0}.cu-r small{display:block;color:var(--muted)}.cu-mal b{color:var(--alert)}.cu-bien b{color:var(--good)}
+.tapado .cu-r{visibility:hidden}.tapado li:is(:hover,:focus-within) .cu-r{visibility:visible}

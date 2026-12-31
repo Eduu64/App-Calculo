@@ -14,7 +14,7 @@ const DUDAS = [
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
 const RETO = `<section class="reto" aria-labelledby="reto-t">
-  <div class="reto-teo"><h2 id="reto-t">Tres preguntas para probarte</h2><div class="reto-habla"><p class="reto-dice" aria-live="polite"></p></div><p class="ir reto-ir"><span>Más preguntas:</span><a href="#/entrenar">Ingenieros</a><a href="#/ita-entrenar">ITA</a><a href="#/test?op=a2">GSI</a></p></div>
+  <div class="reto-teo"><h2 id="reto-t">Tres preguntas para probarte</h2><div class="reto-habla"><p class="reto-dice" aria-live="polite"></p></div><p class="ir reto-ir"><span>Más preguntas:</span><a href="#/entrenar">Ingenieros</a><a href="#/ita-entrenar">ITA</a><a href="#/test?op=gsi">GSI</a></p></div>
   <div class="reto-mazo"><div class="reto-carta"><p role="status">Barajando preguntas…</p></div></div>
 </section>`;
 // El reto usa los bancos completos: se descargan solo si te acercas a él.

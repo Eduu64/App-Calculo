@@ -28,7 +28,8 @@ await rm(DIST,{force:true,recursive:true});
 const out=await build({
   entryPoints:{app:'src/app/main.js',style:'src/app/style.css'},
   outdir:DIST+'/assets',define:{__PUBLICA__:String(PUBLICA)},entryNames:'[name]-[hash]',assetNames:'[name]-[hash]',chunkNames:'t-[hash]',splitting:true,
-  bundle:true,minify:true,format:'esm',metafile:true,target:'es2022',loader:{'.woff2':'file','.woff':'file'},
+  // Con utf8 las tildes salen tal cual. Escapadas como \xE1, el antivirus tomaba los temas por código ofuscado.
+  bundle:true,minify:true,charset:'utf8',format:'esm',metafile:true,target:'es2022',loader:{'.woff2':'file','.woff':'file'},
   plugins:[contenido,{name:'local-katex-fonts',setup(api){
     api.onLoad({filter:/src[\\/]app[\\/]style\.css$/},async args=>{
       const dir=new URL('./node_modules/katex/dist/',import.meta.url);
@@ -72,7 +73,7 @@ if(PUBLICA){
 }
 if(!PUBLICA&&!process.env.SIN_COPIA_LOCAL){
 // Copia para abrir con doble clic (dist/academia.html): todo dentro salvo fotos y PDF.
-const local=await build({entryPoints:{app:'src/app/main.js'},plugins:[contenido],define:{__PUBLICA__:'false'},bundle:true,minify:true,format:'iife',target:'es2022',write:false});
+const local=await build({entryPoints:{app:'src/app/main.js'},plugins:[contenido],define:{__PUBLICA__:'false'},bundle:true,minify:true,charset:'utf8',format:'iife',target:'es2022',write:false});
 let css=await readFile('dist/'+pathFor('src/app/style.css'),'utf8');
 for(const [url,nombre] of [...css.matchAll(/url\("?\.\/([^)"]+)"?\)/g)].map(m=>[m[0],m[1]]))
   css=css.replace(url,`url(data:font/${nombre.split('.').pop()};base64,${(await readFile('dist/assets/'+nombre)).toString('base64')})`);

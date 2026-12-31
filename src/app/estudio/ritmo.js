@@ -32,6 +32,11 @@ export function mezclaDia({fallos, repaso, nuevas}, n = 10) {
   for (const l of [nuevas, repaso, fallos]) mete(l, n);
   return [...out];
 }
+/** Nota si el examen fuera hoy, con el mismo peso por tema. Un tema con menos de 5 respuestas cuenta en blanco, y también uno en que contestar restaría. */
+export function notaEstimada(temas, resta, max) {
+  const con = temas.filter(t => t.n >= 5), suma = con.reduce((a, t) => a + Math.max(0, t.acierto - (1 - t.acierto) * resta), 0);
+  return {nota: temas.length ? suma / temas.length * max : 0, sobre: con.length ? suma / con.length * max : 0, con: con.length, total: temas.length};
+}
 export function mejorRacha(dias) {
   let mejor = 0, n = 0, ant = null;
   for (const k of Object.keys(dias).sort()) { n = ant && entre(ant, k) === 1 ? n + 1 : 1; mejor = Math.max(mejor, n); ant = k; }

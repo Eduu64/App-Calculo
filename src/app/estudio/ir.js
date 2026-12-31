@@ -1,4 +1,5 @@
 // «Ir a un tema»: abre cualquiera de los temas escribiendo su número, su bloque y número, o parte del título.
+import {enl} from '../enlace.js';
 import {$, $$, esc} from '../ui.js';
 import {OPS, FICHAS, ficha} from './temas.js';
 import {d} from './datos.js';
@@ -22,7 +23,7 @@ export function irATema() {
     if (q) l = todos().filter(t => encaja(q, t)).sort((a, b) => (b.op === curso) - (a.op === curso));
     else { const x = d(), u = new Set([x.ult.id, ...Object.values(x.ult)].filter(id => ficha(id))); l = [...todos().filter(t => u.has(t.id)), ...todos().filter(t => !u.has(t.id) && situ(t) === 'repaso')]; }
     $('.ir-q', dl).textContent = q ? l.length ? `${l.length} ${l.length === 1 ? 'tema' : 'temas'}. Intro abre el primero.` : `Ningún tema coincide con «${q}». Prueba con el número o con otra palabra.` : l.length ? 'Lo último que abriste y lo que toca repasar.' : 'Escribe el número o parte del título. Busca en los tres procesos.';
-    ul.innerHTML = l.map(t => `<li><a href="#/tema?id=${t.id}"><span class="ir-n">${t.cod}</span><b>${esc(t.titulo)}</b><span class="sello s-${situ(t)}">${SITU[situ(t)][0]}</span></a></li>`).join('');
+    ul.innerHTML = l.map(t => `<li><a href="#/tema?id=${enl(t.id)}"><span class="ir-n">${t.cod}</span><b>${esc(t.titulo)}</b><span class="sello s-${situ(t)}">${SITU[situ(t)][0]}</span></a></li>`).join('');
   };
   campo.oninput = pinta; pinta();
   dl.addEventListener('close', () => dl.remove());

@@ -1,4 +1,5 @@
 // Lector de temas: vistas, índice, posición, notas, subrayado, buscador y modo concentración.
+import {enl} from '../enlace.js';
 import {$, $$, esc, mates, reducido} from '../ui.js';
 import {cargar, ficha, OPS, deOp} from './temas.js';
 import {d, tema as reg, sumarTiempo, guardar, guardarLuego, alternar, estado, CRITERIOS, dia} from './datos.js';
@@ -36,21 +37,21 @@ export async function lector(v, {id, v: vista, a}) {
   v.innerHTML = `<p class="lx-carga" role="status">Abriendo ${esc(f.titulo)}…</p>`;
   let t, ap = [];
   try { t = await cargar(id); if (!__PUBLICA__ && t.op === 'ita') ap = (await import('../academia/ita-apuntes.js')).apuntesDe(id); } catch { v.innerHTML = `<div class="lx-vacio"><h1>No se ha podido abrir el tema</h1><p>Puede que la aplicación se haya actualizado mientras la tenías abierta. Recarga la página.</p><button type="button" class="btn btn-main" data-rec>Recargar</button></div>`; $('[data-rec]', v).onclick = () => location.reload(); return; }
-  if (mio !== turno || !location.hash.includes(id)) return; // se ha navegado a otro sitio mientras cargaba
-  const r = reg(id), op = OPS[t.op], lista = deOp(t.op), i = lista.findIndex(x => x.id === id);
+  if (mio !== turno || !location.hash.includes(enl(id))) return; // se ha navegado a otro sitio mientras cargaba
+  const r = reg(id), esP = t.op === 'itap', op = esP ? null : OPS[t.op], lista = deOp(t.op), i = lista.findIndex(x => x.id === id);
   const hay = {ejercicios: t.ejercicios.length, tarjetas: t.tarjetas.length, test: t.test.length, supuestos: t.supuestos.length, chuleta: t.chuleta, apuntes: ap.length, esquemas: f.nd};
   vista = VISTAS.some(x => x[0] === vista) ? vista : r.vista && !a ? r.vista : 'cero';
   if (vista in hay && !hay[vista]) vista = 'cero';
   r.vista = vista; d().ult[t.op] = id; d().ult.id = id; guardar();
   const e = estado(f), fav = d().fav.includes(id), letra = d().cfg.letra || 1;
-  const enlace = k => `#/tema?id=${id}&v=${k}`;
+  const enlace = k => `#/tema?id=${enl(id)}&v=${k}`;
   v.innerHTML = `
   <div class="lx-barra" role="progressbar" aria-label="Avance de lectura" aria-valuemin="0" aria-valuemax="100"><i></i></div>
-  <nav class="migas" aria-label="Estás en">${op ? `<a href="#/${op.ruta}">${op.n}</a> / <a href="${op.temario}">Temario</a> / ` : ''}<span>Tema ${t.n}</span></nav>
-  <header class="lx-cab"><p class="lx-meta">${/^[IV]+$/.test(t.bloque) ? `Bloque ${t.bloque}, tema ${t.n}` : op ? `Tema ${t.n}` : 'Fundamentos'}</p><h1>${esc(t.titulo)}</h1>
-    <ul class="lx-datos"><li>${t.min} min de estudio</li><li>Dificultad ${t.dif} de 5</li><li>${t.test.length} preguntas</li>${t.ejercicios.length ? `<li>${t.ejercicios.length} ejercicios</li>` : ''}<li>${{elaborado: 'Elaborado, sin segunda revisión', revisado: 'Revisado', verificado: 'Verificado'}[t.estado]} el ${esc(t.rev.split('-').reverse().join('/'))}</li></ul>
+  <nav class="migas" aria-label="Estás en">${op ? `<a href="#/${op.ruta}">${op.n}</a> / <a href="${op.temario}">Temario</a> / ` : esP ? '<a href="#/ita">ITA Armada</a> / <a href="#/supuestos?op=ita">Supuestos</a> / ' : ''}<span>${esP ? 'Clase' : 'Tema'} ${t.n}</span></nav>
+  <header class="lx-cab"><p class="lx-meta">${/^[IV]+$/.test(t.bloque) ? `Bloque ${t.bloque}, tema ${t.n}` : op ? `Tema ${t.n}` : esP ? `Clase ${t.n} de supuestos` : 'Fundamentos'}</p><h1>${esc(t.titulo)}</h1>
+    <ul class="lx-datos"><li>${t.min} min de estudio</li><li>Dificultad ${t.dif} de 5</li><li>${t.test.length ? `${t.test.length} preguntas` : `${t.supuestos.length} supuestos`}</li>${t.ejercicios.length ? `<li>${t.ejercicios.length} ejercicios</li>` : ''}<li>${{elaborado: 'Elaborado, sin segunda revisión', revisado: 'Revisado', verificado: 'Verificado'}[t.estado]} el ${esc(t.rev.split('-').reverse().join('/'))}</li></ul>
     ${t.objetivos.length ? `<details class="lx-det"><summary>Qué sabrás hacer al terminar</summary><ul>${t.objetivos.map(o => `<li>${esc(o)}</li>`).join('')}</ul>${t.oficial ? `<p><b>Epígrafe oficial:</b> ${esc(t.oficial)}</p>` : ''}</details>` : ''}
-    <ol class="lx-estados">${CASILLAS.map(([k, , n]) => `<li class="${e[k] ? 'si' : ''}" title="${esc(CRITERIOS[k])}"><i aria-hidden="true"></i>${n}<span class="sr">: ${e[k] ? 'conseguido' : 'pendiente'}</span></li>`).join('')}</ol></header>
+    <ol class="lx-estados">${CASILLAS.slice(0, esP ? 2 : 4).map(([k, , n]) => `<li class="${e[k] ? 'si' : ''}" title="${esc(CRITERIOS[k])}"><i aria-hidden="true"></i>${n}<span class="sr">: ${e[k] ? 'conseguido' : 'pendiente'}</span></li>`).join('')}</ol></header>
   <div class="lx-tabs chips" role="group" aria-label="Forma de estudiar el tema">${VISTAS.filter(([k]) => !(k in hay) || hay[k]).map(([k, n]) => `<a class="chip" href="${enlace(k)}" aria-current="${k === vista}">${n}</a>`).join('')}</div>
   <div class="lx-util"><label class="lx-busca"><span class="sr">Buscar en el tema</span><input type="search" placeholder="Buscar en el tema" autocomplete="off"></label><span class="lx-hall" aria-live="polite"></span>
     <button type="button" data-x="menos" aria-label="Letra más pequeña">A−</button><button type="button" data-x="mas" aria-label="Letra más grande">A+</button>
@@ -58,12 +59,12 @@ export async function lector(v, {id, v: vista, a}) {
   <div class="lx-grid"><aside class="lx-indice" aria-label="Índice del tema"><details open><summary>En este tema</summary><ol></ol></details></aside>
     <article class="lx-txt" style="--letra:${letra}">${cuerpo(t, vista, ap)}</article></div>
   <section class="lx-notas"><h2><label for="lx-nota">Mis notas del tema</label></h2><textarea id="lx-nota" rows="4" placeholder="Escribe aquí tus dudas, reglas o recordatorios. Se guardan solas en este navegador.">${esc(d().notas[id] || '')}</textarea><p class="lx-guardado" role="status"></p></section>
-  <div class="lx-fin"><button type="button" class="btn btn-main" data-x="est" aria-pressed="${e.estudiado}">${e.estudiado ? 'Estudiado. Quitar la marca' : 'Marcar como estudiado'}</button>${vista !== 'test' ? `<a class="btn btn-sec" href="${enlace('test')}">Hacer el test</a>` : ''}</div>
+  <div class="lx-fin"><button type="button" class="btn btn-main" data-x="est" aria-pressed="${e.estudiado}">${e.estudiado ? 'Estudiado. Quitar la marca' : 'Marcar como estudiado'}</button>${esP ? (vista === 'supuestos' ? '<a class="btn btn-sec" href="#/supuestos?op=ita">Volver al curso</a>' : `<a class="btn btn-sec" href="${enlace('supuestos')}">Resolver los supuestos</a>`) : vista !== 'test' ? `<a class="btn btn-sec" href="${enlace('test')}">Hacer el test</a>` : ''}</div>
   ${op ? `<nav class="lx-hoja" aria-label="Otros temas de esta parte">${mini(t.op, oficiales(t.op).filter(b => b.temas.some(z => z.id === id)), id)}<button type="button" class="btn btn-sec" data-ir-tema>Ir a otro tema</button></nav>` : ''}
-  <div class="pasar">${lista[i - 1] ? `<a class="btn btn-sec" href="#/tema?id=${lista[i - 1].id}">Anterior: ${esc(lista[i - 1].titulo)}</a>` : '<span></span>'}${lista[i + 1] ? `<a class="btn btn-sec" href="#/tema?id=${lista[i + 1].id}">Siguiente: ${esc(lista[i + 1].titulo)}</a>` : ''}</div>`;
+  <div class="pasar">${lista[i - 1] ? `<a class="btn btn-sec" href="#/tema?id=${enl(lista[i - 1].id)}">Anterior: ${esc(lista[i - 1].titulo)}</a>` : '<span></span>'}${lista[i + 1] ? `<a class="btn btn-sec" href="#/tema?id=${enl(lista[i + 1].id)}">Siguiente: ${esc(lista[i + 1].titulo)}</a>` : ''}</div>`;
   document.title = `${t.titulo} | Academia Casilla`;
   const art = $('.lx-txt', v), quitar = [];
-  if (vista === 'test') montarTest(art, t.test, {volver: `#/tema?id=${id}`, titulo: 'Test del tema'});
+  if (vista === 'test') montarTest(art, t.test, {volver: `#/tema?id=${enl(id)}`, titulo: 'Test del tema'});
   else if (vista === 'tarjetas') montarTarjetas(art, t.tarjetas, {titulo: 'Tarjetas del tema'});
   else { mates(art); quitar.push(montarSimulaciones(art)); if (vista === 'ejercicios') montarProfesor(art, t.ejercicios, id); }
 

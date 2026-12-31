@@ -3,11 +3,24 @@ import {PRUEBAS_FIS, NIVELES, BIBLIOTECA, FUENTES_FIS, ESTADO_FIS, nivelDe, fmtM
 import {animar, fotograma, pararTodas, EJERCICIOS} from './fisico-anim.js';
 import {$, $$, esc, fmt, carruselHTML, carruseles} from './ui.js';
 import {hoy} from './store.js';
+import {sanear} from './estudio/datos.js';
+import {calendario, partes, numeros, consejo, ics, sumar, lunes, entre, semanal, DIAS} from './data/fisico-diario.js';
 import {personaje} from './arte.js';
 
 const KEY = 'cipet.fisico';
 const vacio = () => ({sexo: 'H', marcas: {}, hechas: {}, nivel: null});
-function leer() { try { return {...vacio(), ...JSON.parse(localStorage.getItem(KEY) || '{}')}; } catch { return vacio(); } }
+const FECHA = /^\d{4}-\d\d-\d\d$/;
+/** Lee el registro y descarta lo que no tenga la forma esperada. */
+function leer() {
+  let d; try { d = sanear(vacio(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { return vacio(); }
+  const nivel = x => NIVELES.some(n => n.id === x), p = d.diario;
+  if (d.sexo !== 'M') d.sexo = 'H';
+  if (!nivel(d.nivel)) d.nivel = null;
+  for (const k in d.marcas) d.marcas[k] = Array.isArray(d.marcas[k]) ? d.marcas[k].filter(m => Array.isArray(m) && FECHA.test(m[0]) && Number.isFinite(m[1])) : [];
+  if (d.esf && typeof d.esf !== 'object') delete d.esf;
+  if (p && !(nivel(p.nivel) && Array.isArray(p.dias) && p.dias.length && p.dias.every(x => Number.isInteger(x) && x >= 0 && x < 7) && FECHA.test(p.ini) && (!p.examen || FECHA.test(p.examen)))) delete d.diario;
+  return d;
+}
 function guardar(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* sin espacio o modo privado */ } }
 
 const fuente = (k, s) => { const f = FUENTES_FIS[k], e = ESTADO_FIS[s]; return `<span class="fuente"><span class="estado estado-${e.cls}">${e.txt}</span> <a href="${f.url}" rel="noopener noreferrer" target="_blank">${esc(f.ref)}</a></span>`; };
@@ -23,6 +36,69 @@ function parsear(p, txt) {
     return Number.isFinite(v) && v > 0 ? v : null;
   }
   const v = +txt; return Number.isFinite(v) && v > 0 ? v : null;
+}
+
+const fechaLarga = f => new Date(f + 'T12:00').toLocaleDateString('es-ES', {weekday: 'long', day: 'numeric', month: 'long'}), Mayus = t => t.replace(/^./, c => c.toUpperCase());
+const RESTO = {movilidad: ['Movilidad suave', 'Diez o quince minutos: cadera, hombros y gemelos, sin cansarte. Un paseo también vale.'], descanso: ['Descanso', 'Hoy no toca entrenar. El cuerpo mejora mientras descansa: duerme bien y come con normalidad.'], examen: ['Día de las pruebas', 'Desayuna lo de siempre, llega con tiempo y calienta 15 minutos. Lleva la documentación y el certificado médico.']};
+const ESF = [['facil', 'Fácil'], ['bien', 'Bien'], ['duro', 'Dura']];
+let diaVista = null, editar = false;
+
+/** Formulario del planning: nivel, días, inicio y fecha de las pruebas. */
+function montarHTML(d, nivel) {
+  const c = d.diario || {nivel, dias: [0, 2, 4], ini: hoy(), examen: ''};
+  return `<form class="fd-form" novalidate><div class="fd-dias" role="group" aria-label="Días en los que puedes entrenar"><p>¿Qué días puedes entrenar?</p><div class="chips">${DIAS.map((n, i) => `<button type="button" class="chip" data-dia="${i}" aria-pressed="${c.dias.includes(i)}">${Mayus(n)}</button>`).join('')}</div></div>
+    <label>Nivel <select name="nivel">${NIVELES.map(n => `<option value="${n.id}"${n.id === c.nivel ? ' selected' : ''}>${n.n}, ${n.dias} días por semana</option>`).join('')}</select></label>
+    <label>Empiezo el <input type="date" name="ini" value="${c.ini}" required></label>
+    <label>Fecha de las pruebas <input type="date" name="examen" value="${c.examen}"></label>
+    <p class="fd-av" role="status">Si aún no sabes la fecha de las pruebas, déjala vacía.</p>
+    <div class="cta"><button class="btn btn-main">${d.diario ? 'Guardar los cambios' : 'Crear mi planning'}</button>${d.diario ? '<button type="button" class="btn btn-sec" data-cancela>Cancelar</button>' : ''}</div></form>`;
+}
+/** Planning diario: la sesión del día elegido y la semana completa. */
+function diarioHTML(d, nivel) {
+  if (!d.diario || editar) return `<section class="fd" id="fis-hoy"><h2>${d.diario ? 'Cambiar mi planning' : 'Monta tu planning diario'}</h2><p>Dinos qué días puedes y te decimos qué hacer cada día, con calentamiento, minutos y tus ritmos.</p>${montarHTML(d, nivel)}</section>`;
+  const cal = calendario(d.diario), H = hoy(), mapa = new Map(cal.map(x => [x.f, x])), ini = cal[0].f, fin = cal.at(-1).f;
+  if (!diaVista || !mapa.has(diaVista)) diaVista = H < ini ? ini : H > fin ? fin : H;
+  const x = mapa.get(diaVista), l0 = lunes(diaVista), sem = Array.from({length: 7}, (_, i) => sumar(l0, i)), hecha = x.s && d.hechas[x.s.id], esf = d.esf || {}, P = x.s && partes(x.s), N = x.s ? numeros(x.s, d.marcas, d.sexo) : [];
+  const ses = cal.filter(z => z.s), hechas = ses.filter(z => d.hechas[z.s.id]).length, con = consejo(cal, x.clave, esf), sig = x.s ? null : cal.find(z => z.f > x.f && z.s);
+  const cuando = diaVista === H ? 'Hoy' : diaVista === sumar(H, 1) ? 'Mañana' : diaVista === sumar(H, -1) ? 'Ayer' : '';
+  const titulo = x.s ? x.s.t : RESTO[x.tipo][0];
+  const ex = d.diario.examen, faltan = ex ? entre(H, ex) : -1;
+  return `<section class="fd" id="fis-hoy">
+    <div class="fd-cab"><p>${H > fin ? 'Has llegado al final del planning.' : `Semana ${x.sem} de ${x.total}, nivel ${NOMBRE_NIVEL[x.nivel].toLowerCase()}${x.descarga ? ', de descarga' : ''}.`}${faltan > 0 ? ` ${faltan === 1 ? 'Las pruebas son mañana.' : `Quedan ${faltan} días para las pruebas.`}` : ''}</p><p><b>${hechas}</b> de ${ses.length} sesiones hechas</p></div>
+    <div class="fd-hoy${hecha ? ' hecha' : ''}"><div class="fd-tx"><p class="fd-f">${cuando ? `<b>${cuando}</b>, ${fechaLarga(diaVista)}` : `<b>${Mayus(fechaLarga(diaVista))}</b>`}</p><h2>${titulo}</h2>
+      ${x.s ? `<p class="fd-min">Unos ${P.min} minutos</p><ol class="fd-p">${P.antes ? `<li><b>Calienta, ${P.antes[0]} minutos</b><span>${P.antes[1]}</span></li>` : ''}<li><b>Entrena</b><ul>${x.s.items.map(i => `<li>${i}</li>`).join('')}</ul>${N.length ? `<div class="fd-n"><b>Tus números</b>${N.map(t => `<span>${t}</span>`).join('')}</div>` : ''}</li>${P.despues ? `<li><b>Vuelve a la calma, ${P.despues[0]} minutos</b><span>${P.despues[1]}</span></li>` : ''}</ol>
+      ${hecha ? `<div class="fd-e" role="group" aria-label="Cómo ha ido"><span>Sesión hecha. ¿Cómo ha sido?</span>${ESF.map(([k, n]) => `<button type="button" class="chip" data-esf="${k}" aria-pressed="${esf[x.s.id] === k}">${n}</button>`).join('')}<button type="button" class="enlace-btn" data-deshacer>Quitar la marca</button></div>` : `<div class="cta"><button type="button" class="btn btn-main" data-hecha>Marcar como hecha</button></div>`}`
+      : `<p>${RESTO[x.tipo][1]}</p>${sig ? `<p class="fd-sig">Próxima sesión: <button type="button" class="enlace-btn" data-f="${sig.f}">${sig.s.t}, ${fechaLarga(sig.f)}</button></p>` : ''}`}</div>
+      <div class="fd-an">${(x.s ? x.s.ej.slice(0, 2) : []).map(k => `<div class="fp-anim" data-anim="${k}" data-alt="Animación del ejercicio"></div>`).join('')}</div></div>
+    ${con ? `<div class="fd-con"><p>${con.t}</p>${con.k === 'repetir' ? `<button type="button" class="btn btn-sec" data-rep="${x.clave}">Repetir esta semana</button>` : '<a class="btn btn-sec" href="#/fisico" data-ir="fis-marcas">Apuntar mis marcas</a>'}</div>` : ''}
+    <div class="fd-nav"><button type="button" class="btn btn-sec" data-f="${sumar(l0, -7) < ini ? ini : sumar(l0, -7)}" ${l0 <= ini ? 'disabled' : ''}>Semana anterior</button>${diaVista !== H && mapa.has(H) ? '<button type="button" class="btn btn-sec" data-f="' + H + '">Ir a hoy</button>' : ''}<button type="button" class="btn btn-sec" data-f="${sumar(l0, 7)}" ${sumar(l0, 7) > fin ? 'disabled' : ''}>Semana siguiente</button></div>
+    <ol class="fd-sem" aria-label="Semana">${sem.map(f => { const z = mapa.get(f), ok = z?.s && d.hechas[z.s.id]; return `<li class="${z?.s ? `t-${z.s.tipo}` : z?.tipo === 'examen' ? 't-test' : ''}${ok ? ' ok' : ''}">${z ? `<button type="button" data-f="${f}" aria-pressed="${f === diaVista}"${f === H ? ' aria-current="date"' : ''}>` : '<div>'}<span class="fd-d">${DIAS[semanal(f)].slice(0, 3)} <b>${Number(f.slice(8))}</b></span><span class="fd-t">${z ? z.s ? z.s.t : RESTO[z.tipo][0] : 'Fuera del plan'}</span><small>${ok ? 'Hecha' : z?.s ? `${partes(z.s).min} min` : ''}</small>${z ? '</button>' : '</div>'}</li>`; }).join('')}</ol>
+    <div class="fd-ac"><button type="button" class="btn btn-sec" data-ics>Llevarlo a mi calendario</button><button type="button" class="btn btn-sec" data-imp>Imprimir la semana</button><button type="button" class="enlace-btn" data-edita>Cambiar días, nivel o fechas</button></div></section>`;
+}
+function atarDiario(v, d, rehacer) {
+  const S = $('#fis-hoy', v), F = $('form', S);
+  if (F) {
+    const av = $('.fd-av', S);
+    $$('[data-dia]', S).forEach(b => { b.onclick = () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); });
+    $('[data-cancela]', S)?.addEventListener('click', () => { editar = false; rehacer(); });
+    F.onsubmit = e => {
+      e.preventDefault(); const dias = $$('[data-dia][aria-pressed=true]', S).map(b => Number(b.dataset.dia)), ini = F.ini.value, examen = F.examen.value;
+      const mal = !dias.length ? 'Elige al menos un día.' : !ini ? 'Pon la fecha en la que empiezas.' : examen && entre(ini, examen) < 3 ? 'La fecha de las pruebas tiene que ser al menos tres días después del inicio.' : examen && entre(ini, examen) > 420 ? 'El planning llega como mucho a 60 semanas. Acerca la fecha o déjala vacía.' : '';
+      if (mal) { av.textContent = mal; av.classList.add('mal'); return; }
+      d.diario = {nivel: F.nivel.value, dias, ini, examen, rep: d.diario?.nivel === F.nivel.value ? d.diario.rep || {} : {}}; editar = false; diaVista = null; guardar(d); rehacer();
+    };
+    return;
+  }
+  const cal = calendario(d.diario), x = cal.find(z => z.f === diaVista);
+  $$('[data-f]', S).forEach(b => { b.onclick = () => { diaVista = b.dataset.f; rehacer(); $(`#fis-hoy .fd-sem [data-f="${diaVista}"]`, v)?.focus({preventScroll: true}); }; });
+  const clic = (s, fn) => $(s, S)?.addEventListener('click', fn);
+  clic('[data-hecha]', () => { d.hechas[x.s.id] = hoy(); guardar(d); rehacer(); $('[data-esf]', v)?.focus({preventScroll: true}); });
+  clic('[data-deshacer]', () => { delete d.hechas[x.s.id]; if (d.esf) delete d.esf[x.s.id]; guardar(d); rehacer(); });
+  $$('[data-esf]', S).forEach(b => { b.onclick = () => { (d.esf ??= {})[x.s.id] = b.dataset.esf; guardar(d); rehacer(); }; });
+  clic('[data-rep]', e => { const r = d.diario.rep ??= {}; r[e.currentTarget.dataset.rep] = 1; guardar(d); rehacer(); });
+  clic('[data-edita]', () => { editar = true; rehacer(); $('#fis-hoy', v)?.scrollIntoView(); });
+  clic('[data-imp]', () => { document.body.classList.add('imprime-plan'); print(); document.body.classList.remove('imprime-plan'); });
+  clic('[data-ics]', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics(cal)], {type: 'text/calendar'})); a.download = 'planning-fisico.ics'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); });
 }
 
 let nivelVista = null;
@@ -82,11 +158,13 @@ export function fisico(v) {
   <section class="fis-hero">
     <div>
       <h1>Preparación física</h1>
-      <p class="lead">Las cinco pruebas de ingreso explicadas con animaciones, tus marcas guardadas en este navegador y planes por semanas para cada nivel, también para llegar en forma a la academia.</p>
-      <div class="cta"><a class="btn btn-main" href="#/fisico" data-ir="fis-planes">Ver mi plan</a><a class="btn btn-sec" href="#/fisico" data-ir="fis-marcas">Apuntar mis marcas</a></div>
+      <p class="lead">Las cinco pruebas de ingreso explicadas con animaciones, tus marcas guardadas en este navegador y un planning que te dice qué hacer cada día hasta las pruebas.</p>
+      <div class="cta"><a class="btn btn-main" href="#/fisico" data-ir="fis-hoy">${d.diario ? 'Ver qué toca hoy' : 'Montar mi planning'}</a><a class="btn btn-sec" href="#/fisico" data-ir="fis-marcas">Apuntar mis marcas</a></div>
     </div>
     <div class="fis-hero-art"><div class="fp-anim fis-grande" data-anim="flexiones" data-alt="Soldado haciendo flexiones"></div><div class="fp-anim fis-grande" data-anim="carrera" data-alt="Soldado corriendo"></div></div>
   </section>
+
+  ${diarioHTML(d, recomendado || nivelVista)}
 
   <aside class="salud">${personaje('newton', 'firme')}<div><h2>Antes de empezar</h2>
     <p>Estos planes son orientativos y no sustituyen a un profesional. Si llevas tiempo sin entrenar, tienes alguna lesión o una enfermedad, pasa antes un reconocimiento médico. Para presentarte a las pruebas necesitarás además el certificado médico oficial que pida la convocatoria.</p>
@@ -109,7 +187,7 @@ export function fisico(v) {
   </section>
 
   <section class="bloque" id="fis-planes">
-    <h2>Planes por niveles</h2>
+    <h2>Los planes completos, semana a semana</h2>
     <div class="niveles" role="tablist" aria-label="Nivel">${NIVELES.map(n => `<button type="button" role="tab" class="nivel-tab nivel-${n.id}" aria-selected="${n.id === nivelVista}" data-nivel="${n.id}"><span class="nt-n">${n.n}</span><span class="nt-r">${n.pj}</span></button>`).join('')}</div>
     <div class="plan-cab">
       <p>${N.d} ${N.semanas} semanas, ${N.dias} días por semana.${nivelVista === 'academia' ? ` Al terminar el año de formación te pedirán más: ${PRUEBAS_FIS.map(p => `${p.nombre.toLowerCase()}, ${fmtMarca(p, p.fin[sexo])}`).join('; ')}. En la escala de oficiales de Ingenieros de la Armada las marcas de formación son otras.` : ''}</p>
@@ -139,6 +217,7 @@ export function fisico(v) {
   carruseles(v);
 
   const rehacer = () => { const y = scrollY; fisico(v); scrollTo({top: y}); };
+  atarDiario(v, d, rehacer);
   $$('[data-ir]', v).forEach(a => a.onclick = e => { e.preventDefault(); $('#' + a.dataset.ir, v)?.scrollIntoView({behavior: 'smooth'}); });
   $$('[data-sexo]', v).forEach(b => b.onclick = () => { d.sexo = b.dataset.sexo; guardar(d); rehacer(); });
   $$('[data-nivel]', v).forEach(b => b.onclick = () => { nivelVista = d.nivel = b.dataset.nivel; guardar(d); rehacer(); });

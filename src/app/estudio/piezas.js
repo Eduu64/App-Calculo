@@ -1,4 +1,5 @@
 // Piezas que comparten las pantallas de estudio: temas oficiales, situación de cada tema, iconos y barras.
+import {enl} from '../enlace.js';
 import {esc} from '../ui.js';
 import {PROGRAMAS, ficha, idOficial} from './temas.js';
 import {estado, situacion} from './datos.js';
@@ -49,5 +50,5 @@ export const PASO_ICO = {tarjetas: 'tarjetas', fallos: 'test', repaso: 'test', m
 export function paso(s, o) {
   const x = {tarjetas: {t: 'Repasar tarjetas', h: 'flash'}, fallos: {t: 'Repasar tus fallos', h: 'test', q: '&f=fallos'}, repaso: {t: 'Repasar preguntas antiguas', h: 'test', q: '&f=repaso'}, mixto: {t: 'Preguntas mezcladas', h: 'test', q: '&n=20'},
     leer: {t: `Estudiar «${s.titulo}»`, h: 'tema', id: s.id}, test: {t: `Hacer el test de «${s.titulo}»`, h: 'tema', id: s.id, q: '&v=test'}, ejercicios: {t: `Reforzar «${s.titulo}»`, h: 'tema', id: s.id, q: '&v=test'}}[s.tipo];
-  return {...x, url: `#/${x.h}?${x.id ? `id=${x.id}` : `op=${o}`}${x.q || ''}`};
+  return {...x, url: `#/${x.h}?${x.id ? `id=${enl(x.id)}` : `op=${enl(o)}`}${x.q || ''}`};
 }

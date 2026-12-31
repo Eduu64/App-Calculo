@@ -605,3 +605,6 @@ body:is([data-vista=entrenar],[data-vista=simulacro],[data-vista=problemas],[dat
 @media(min-width:80rem){.fps{grid-template-columns:repeat(5,minmax(0,1fr));gap:1.1rem}}
 /* Problemas en dos columnas cuando caben. */
 @media(min-width:75rem){.probs{grid-template-columns:1fr 1fr;align-items:start}.prob{max-width:none}}
+
+/* El texto oculto de KaTeX para lectores de pantalla no debe ensanchar la página. */
+.katex .katex-mathml{left:0;top:0}

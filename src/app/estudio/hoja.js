@@ -1,4 +1,5 @@
 // El temario de cada proceso: bloques con su avance y una fila por tema, con su estado solo cuando ya lo has empezado.
+import {enl} from '../enlace.js';
 import {$, $$, esc} from '../ui.js';
 import {OPS, CIFRAS, extra} from './temas.js';
 import {d, guardar, estado, progreso, CRITERIOS} from './datos.js';
@@ -8,26 +9,25 @@ import {temario as motivo} from '../landing/dibujos.js';
 
 export const CASILLAS = [['leido', 'L', 'Leído'], ['estudiado', 'E', 'Estudiado'], ['practicado', 'P', 'Practicado'], ['dominado', 'D', 'Dominado']];
 const CODIGO = {C: 'Comunes', E: 'Específicos', M: 'Matemáticas', F: 'Física'};
-export const cuatro = f => { const e = f ? estado(f) : {}; return `<span class="h-c" aria-hidden="true">${CASILLAS.map(([k]) => `<i${e[k] ? ' class="si"' : ''}></i>`).join('')}</span>`; };
 const logrado = f => { const e = f ? estado(f) : {}, l = CASILLAS.filter(([k]) => e[k]).map(c => c[2].toLowerCase()); return l.length ? `. Casillas rellenas: ${l.join(', ')}` : ''; };
 export const epigrafe = t => [t.t, ...(t.e || [])].join(' ').trim();
 const plano = s => normal(s).replace(/[.,;:]/g, '');
 
 function fila(o, b, t) {
-  const k = situ(t), url = t.f ? `#/tema?id=${t.id}` : '', caen = o === 'ita' && CIFRAS.ita.frec?.[b.id + t.n], epi = epigrafe(t);
+  const k = situ(t), url = t.f ? `#/tema?id=${enl(t.id)}` : '', caen = o === 'ita' && CIFRAS.ita.frec?.[b.id + t.n], epi = epigrafe(t);
   const aqui = d().ult[o] === t.id, p = d().t[t.id]?.pos?.p;
   return `<li data-id="${esc(t.id)}" data-b="${b.id}" data-n="${t.n}" data-s="${k}"${aqui ? ' data-aqui' : ''}><${url ? `a href="${url}"` : 'div'} class="h-f">
     <span class="h-n">${t.n}</span><span class="h-t"><b>${esc(corto(t))}</b>${plano(epi) !== plano(corto(t)) ? `<span class="h-e">${esc(epi)}</span>` : ''}<span class="h-d">${t.f ? detalle(t) : 'En preparación'}${caen ? `. <strong>Ha caído ${caen} ${caen === 1 ? 'vez' : 'veces'}</strong>` : ''}</span>
-    ${aqui ? `<span class="h-a">Lo dejaste aquí${p > 3 && !estado(t.f).leido ? `, al ${p} %` : ''}</span>` : ''}</span>${['pendiente', 'sin'].includes(k) ? `<span class="sr">. ${SITU[k][0]}</span>` : `<span class="h-s"><span class="h-k k-${k}">${k === 'repaso' ? 'Toca repasar' : SITU[k][0]}</span>${cuatro(t.f)}<span class="sr">${logrado(t.f)}</span></span>`}</${url ? 'a' : 'div'}></li>`;
+    ${aqui ? `<span class="h-a">Lo dejaste aquí${p > 3 && !estado(t.f).leido ? `, al ${p} %` : ''}</span>` : ''}</span>${['pendiente', 'sin'].includes(k) ? `<span class="sr">. ${SITU[k][0]}</span>` : `<span class="h-s"><span class="h-k k-${k}">${k === 'repaso' ? 'Toca repasar' : SITU[k][0]}</span><span class="sr">${logrado(t.f)}</span></span>`}</${url ? 'a' : 'div'}></li>`;
 }
 const media = b => progreso(b.temas.map(t => t.f).filter(Boolean));
 /** Marcado del temario para una lista de bloques. */
 export const hojaHTML = (o, bs) => `<div class="hoja hoja-${o}">${bs.map(b => `<section class="h-b h-b-${b.id.toLowerCase()}" data-bloque="${b.id}" aria-label="${esc(o === 'a2' ? `Bloque ${b.id}. ${b.titulo}` : b.titulo)}">
   <header>${o === 'a2' ? `<span class="h-id" aria-hidden="true">${b.id}</span>` : ''}<div><h2>${esc(b.titulo)}</h2><p>${b.temas.length} temas. ${resumen(contar(b.temas)).replace(/^./, c => c.toUpperCase())}.</p></div>
-  ${OPS[o] ? `<div class="h-pg"><p><b>${media(b)} %</b> completado</p>${barra(media(b), 'Avance del bloque')}</div><a class="btn btn-sec" href="#/test?op=${o}&b=${b.id}">Hacer preguntas</a>` : ''}</header>
+  ${OPS[o] ? `<div class="h-pg"><p><b>${media(b)} %</b> completado</p>${barra(media(b), 'Avance del bloque')}</div><a class="btn btn-sec" href="#/test?op=${enl(o)}&b=${b.id}">Hacer preguntas</a>` : ''}</header>
   <ol class="h-ol">${b.temas.map(t => fila(o, b, t)).join('')}</ol></section>`).join('')}</div>`;
 
-const chips = n => `<button type="button" class="chip" data-f="" aria-pressed="true">Todos <b>${Object.values(n).reduce((a, x) => a + x, 0)}</b></button>${['repaso', 'iniciado', 'pendiente', 'dominado', 'sin'].map(k => !n[k] ? '' : `<button type="button" class="chip" data-f="${k}" aria-pressed="false"><i class="pt s-${k}"></i>${SITU[k][0]} <b>${n[k]}</b></button>`).join('')}`;
+const chips = n => `<button type="button" class="chip" data-f="" aria-pressed="true">Todos <b>${Object.values(n).reduce((a, x) => a + x, 0)}</b></button>${['repaso', 'iniciado', 'pendiente', 'dominado', 'sin'].map(k => !n[k] ? '' : `<button type="button" class="chip" data-f="${k}" aria-pressed="false">${SITU[k][0]} <b>${n[k]}</b></button>`).join('')}`;
 
 /** Hoja con buscador, filtros, salto entre bloques, regla para el pulgar y modo «tapar títulos». */
 export function montarHoja(caja, o, {bloque = ''} = {}) {
@@ -104,19 +104,21 @@ export function siguiente(o) {
   if (!t) return null;
   const e = estado(t.f), p = x.t[t.id]?.pos?.p || 0, sigue = t === u, leyendo = sigue && !e.leido && p > 3;
   return {t, p: leyendo ? p : 0, rotulo: sigue ? 'Lo dejaste aquí' : con.some(z => situ(z) !== 'pendiente') ? 'Lo siguiente' : 'Empieza por aquí',
-    codigo: o === 'a2' ? `${t.b} ${t.n}` : `${t.n}`, url: `#/tema?id=${t.id}${sigue && e.leido ? '&v=test' : ''}`, accion: sigue && e.leido ? 'Hacer su test' : leyendo ? 'Seguir leyendo' : 'Abrir el tema',
+    codigo: o === 'a2' ? `${t.b} ${t.n}` : `${t.n}`, url: `#/tema?id=${enl(t.id)}${sigue && e.leido ? '&v=test' : ''}`, accion: sigue && e.leido ? 'Hacer su test' : leyendo ? 'Seguir leyendo' : 'Abrir el tema',
     dato: leyendo ? `Has leído el ${p} %.` : sigue && e.practicado ? `Llevas un ${Math.round(e.acierto * 100)} % de acierto reciente.` : sigue && e.leido ? 'Ya lo has leído. Falta comprobar qué ha quedado.' : `Se lee en ${t.f.min} minutos y tiene ${t.f.nt} preguntas.`};
 }
 
 const EXAMEN = {a2: ['100 preguntas en 100 minutos', 'Un tercio'], ita: ['70 preguntas en 90 minutos', 'Un cuarto'], ing: ['Hasta 100 preguntas en 2 horas', 'Un tercio']};
 const fecha = s => new Date(s + 'T12:00').toLocaleDateString('es-ES', {day: 'numeric', month: 'long', year: 'numeric'});
+/** Cabecera ilustrada para las pantallas de una oposición que no son el temario. */
+export const banda = (o, h1, txt) => `<header class="tm tm-${o}"><div class="tm-t"><h1>${h1}</h1>${txt}</div><div class="tm-d">${motivo[o]}</div></header>`;
 /** Cabecera del temario: avance, por dónde seguir y las reglas del examen en una línea. */
 export function cabecera(o, titulo) {
   const O = OPS[o], ts = oficiales(o).flatMap(b => b.temas), ex = d().cfg['ex-' + o], s = siguiente(o), pct = progreso(ts.map(t => t.f).filter(Boolean));
   return `<header class="tm tm-${o}"><div class="tm-t"><h1>${titulo || O.n}</h1><p>${ts.length} temas. ${resumen(contar(ts)).replace(/^./, c => c.toUpperCase())}.</p><div class="tm-p">${barra(pct, 'Avance del temario')}<b>${pct} %</b></div>
-    <p class="tm-x">Examen tipo test: ${EXAMEN[o][0].replace(/^./, c => c.toLowerCase())}. Cada fallo resta ${EXAMEN[o][1].toLowerCase()}. ${ex ? `Tu fecha: ${fecha(ex)}.` : ''} <a href="#/hoy?op=${o}">${ex ? 'Cambiar fecha' : 'Poner la fecha de mi examen'}</a></p></div><div class="tm-d">${motivo[o]}</div></header>
+    <p class="tm-x">Examen tipo test: ${EXAMEN[o][0].replace(/^./, c => c.toLowerCase())}. Cada fallo resta ${EXAMEN[o][1].toLowerCase()}. ${ex ? `Tu fecha: ${fecha(ex)}.` : ''} <a href="#/hoy?op=${enl(o)}">${ex ? 'Cambiar fecha' : 'Poner la fecha de mi examen'}</a></p></div><div class="tm-d">${motivo[o]}</div></header>
     ${s ? `<a class="tm-s" href="${s.url}"><span><small>${s.rotulo}</small><b>${s.codigo}. ${esc(s.t.f.titulo)}</b><small>${s.dato}</small></span><span class="btn">${s.accion}</span></a>` : ts.some(t => t.f) ? '<p class="tm-s"><b>Has dominado todo el temario.</b></p>' : ''}`;
 }
 /** Una marca por tema, enlazada. Para la portada y el pie del lector. */
-export const mini = (o, bs, actual = '') => `<div class="mini-h">${bs.map(b => `<p>${o === 'a2' ? `<b>${b.id}</b>` : ''}<span>${b.temas.map(t => `<a href="#/tema?id=${t.id}" class="s-${situ(t)}"${t.id === actual ? ' aria-current="true"' : ''} title="${t.n}. ${esc(corto(t))}"><span aria-hidden="true">${t.n}</span><span class="sr">Tema ${t.n}, ${esc(corto(t))}. ${SITU[situ(t)][0]}</span></a>`).join('')}</span></p>`).join('')}</div>`;
+export const mini = (o, bs, actual = '') => `<div class="mini-h">${bs.map(b => `<p>${o === 'a2' ? `<b>${b.id}</b>` : ''}<span>${b.temas.map(t => `<a href="#/tema?id=${enl(t.id)}" class="s-${situ(t)}"${t.id === actual ? ' aria-current="true"' : ''} title="${t.n}. ${esc(corto(t))}"><span aria-hidden="true">${t.n}</span><span class="sr">Tema ${t.n}, ${esc(corto(t))}. ${SITU[situ(t)][0]}</span></a>`).join('')}</span></p>`).join('')}</div>`;
 export const metodo = () => `<ol class="met">${CASILLAS.map(([k, l, n]) => `<li><span class="met-c" aria-hidden="true">${l}</span><h3>${n}</h3><p>${CRITERIOS[k]}</p></li>`).join('')}</ol>`;

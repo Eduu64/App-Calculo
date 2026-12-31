@@ -1,17 +1,19 @@
 // Arranque: solo la portada, la hoja del temario y el buscador. Cada pantalla se descarga al abrirla.
+import {enl, interno, canonico, parametros} from './enlace.js';
 import {$, $$, transicion, ondas, vigilarFormulas, prepararMates} from './ui.js';
 import {portada} from './academia/portada.js';
 import {ficha, temaIta} from './estudio/temas.js';
 import {detalles} from './academia/detalles.js';
 import {atajoIr} from './estudio/ir.js';
 import {borrado} from './academia/borrado.js';
+import {seccionDe, rutaHTML, sigueHTML} from './estudio/secciones.js';
 
-const MODULOS = {panel: () => import('./estudio/panel.js'), lector: () => import('./estudio/lector.js'), practica: () => import('./estudio/practica.js')};
+const MODULOS = {panel: () => import('./estudio/panel.js'), lector: () => import('./estudio/lector.js'), practica: () => import('./estudio/practica.js'), secciones: () => import('./estudio/secciones.js')};
 const DE = (modulo, ...ks) => ks.map(([ruta, fn]) => [ruta, [modulo, fn]]);
 // Ruta: [módulo, función]. La portada no necesita ninguno.
 const VISTAS = {inicio: v => portada(v), metodo: v => portada(v, 'metodo'), faq: v => portada(v, 'faq'), ...Object.fromEntries([
-  ...DE('panel', ['a2', 'a2Inicio'], ['estudio', 'temario'], ['hoy', 'hoy'], ['avance', 'avance'], ['test', 'test'], ['flash', 'flash'], ['supuestos', 'supuestos'], ['simulacro-guiado', 'simulacro'], ['biblioteca', 'biblioteca'], ['apuntes', 'apuntes']),
-  ...DE('lector', ['tema', 'lector'])])};
+  ...DE('panel', ['a2', 'a2Inicio'], ['estudio', 'temario'], ['hoy', 'hoy'], ['avance', 'avance'], ['test', 'test'], ['errores', 'errores'], ['flash', 'flash'], ['supuestos', 'supuestos'], ['examenes', 'examenes'], ['simulacro-guiado', 'simulacro'], ['biblioteca', 'biblioteca'], ['apuntes', 'apuntes']),
+  ...DE('lector', ['tema', 'lector']), ...DE('secciones', ['estudiar', 'estudiar'], ['practicar', 'practicar'])])};
 // La edición pública no incluye estos módulos ni los datos que traen dentro (ver ediciones/publica.json).
 if (!__PUBLICA__) {
   Object.assign(MODULOS, {vistas: () => import('./vistas.js'), entrenar: () => import('./entrenar.js'), fisico: () => import('./fisico.js'), ita: () => import('./academia/ita.js'), lab: () => import('../ui/main.js')});
@@ -26,9 +28,9 @@ async function preparar(nombre) {
   const [m] = await Promise.all([MODULOS[k](), prepararMates(), k === 'panel' || k === 'lector' ? MODULOS.practica().then(x => { M.practica = x; }) : 0]); M[k] = m;
 }
 // Pantallas que comparten un mismo contenedor.
-const GUIADAS = new Set(['a2', 'estudio', 'tema', 'hoy', 'avance', 'test', 'flash', 'supuestos', 'simulacro-guiado', 'biblioteca', 'apuntes']);
-const CURSO = {ing: 'ingenieros', ita: 'ita', a2: 'a2'};
-const TITULOS = {inicio: 'Tus temarios', metodo: 'Método', faq: 'Preguntas frecuentes', ingenieros: 'Cuerpos de Ingenieros', ita: 'ITA Armada', 'ita-entrenar': 'Entrenar ITA', 'ita-ilimitados': 'Ejercicios sin límite de ITA', 'ita-simulacro': 'Simulacro ITA', 'ita-progreso': 'Progreso ITA', oposicion: 'La oposición', temario: 'Temario', entrenar: 'Entrenar', simulacro: 'Simulacro', problemas: 'Problemas resueltos', fisico: 'Preparación física', progreso: 'Mi progreso', laboratorio: 'Laboratorio de cálculo', a2: 'GSI', estudio: 'Temario guiado', tema: 'Tema', hoy: 'Qué estudio hoy', avance: 'Mi avance', test: 'Preguntas', flash: 'Tarjetas', supuestos: 'Supuestos prácticos', 'simulacro-guiado': 'Simulacro', biblioteca: 'Biblioteca', apuntes: 'Mis apuntes'};
+const GUIADAS = new Set(['a2', 'estudiar', 'practicar', 'estudio', 'tema', 'hoy', 'avance', 'test', 'errores', 'flash', 'supuestos', 'examenes', 'simulacro-guiado', 'biblioteca', 'apuntes']);
+const CURSO = {itap: 'ita', ing: 'ingenieros', ita: 'ita', a2: 'a2'};
+const TITULOS = {estudiar: 'Estudiar', practicar: 'Practicar', inicio: 'Tus temarios', metodo: 'Método', faq: 'Preguntas frecuentes', ingenieros: 'Cuerpos de Ingenieros', ita: 'ITA Armada', 'ita-entrenar': 'Entrenar ITA', 'ita-ilimitados': 'Ejercicios sin límite de ITA', 'ita-simulacro': 'Simulacro ITA', 'ita-progreso': 'Progreso ITA', oposicion: 'La oposición', temario: 'Temario', entrenar: 'Entrenar', simulacro: 'Simulacro', problemas: 'Problemas resueltos', fisico: 'Preparación física', progreso: 'Mi progreso', laboratorio: 'Laboratorio de cálculo', a2: 'GSI', estudio: 'Temario guiado', tema: 'Tema', hoy: 'Qué estudio hoy', avance: 'Mi avance', test: 'Preguntas', errores: 'Cuaderno de fallos', flash: 'Tarjetas', supuestos: 'Supuestos prácticos', examenes: 'Exámenes', 'simulacro-guiado': 'Simulacro', biblioteca: 'Biblioteca', apuntes: 'Mis apuntes'};
 const PORTADA = document.title;
 const DESCRIPCIONES = {
   '': $('meta[name="description"]').content,
@@ -40,10 +42,11 @@ let actual = null, actualT = null, turno = 0;
 function leer() {
   // Los apuntes de ITA viven ahora dentro de cada tema: los enlaces antiguos llevan allí.
   const viejo = !__PUBLICA__ && location.hash.match(/^#\/ita-temario(?:\?(.*))?$/);
-  if (viejo) { const n = new URLSearchParams(viejo[1] || '').get('t'); history.replaceState(null, '', n === null ? '#/estudio?op=ita' : `#/tema?id=${temaIta(+n)}&v=apuntes`); }
-  const [destino, qs] = location.hash.replace(/^#\/?/, '').split('?');
+  if (viejo) { const n = new URLSearchParams(viejo[1] || '').get('t'); history.replaceState(null, '', n === null ? '#/estudio?op=ita' : `#/tema?id=${enl(temaIta(+n))}&v=apuntes`); }
+  const nuevo = canonico(location.hash); if (nuevo !== location.hash) history.replaceState(null, '', nuevo);
+  const [ruta, qs] = location.hash.replace(/^#\/?/, '').split('?'), destino = interno(ruta);
   const nombre = Object.hasOwn(VISTAS, destino) ? destino : 'inicio';
-  return {nombre, params: Object.fromEntries(new URLSearchParams(qs || ''))};
+  return {nombre, params: parametros(qs)};
 }
 
 function fallo() {
@@ -59,7 +62,7 @@ async function navegar(primera = false) {
     if (mio !== turno) return;
   }
   $('#fallo')?.remove();
-  const guiada = GUIADAS.has(nombre), clave = guiada ? `${params.id || params.op || ''}|${params.v || ''}|${params.s || ''}` : params.t ?? null;
+  const guiada = GUIADAS.has(nombre), clave = guiada ? `${params.id || params.op || ''}|${params.v || ''}|${params.s || ''}|${params.t || ''}|${params.x || ''}|${params.e || ''}` : params.t ?? null;
   const nueva = nombre !== actual || ((guiada || nombre.endsWith('temario')) && clave !== actualT);
   const anclado = nombre === 'metodo' || nombre === 'faq';
   const cambiar = () => {
@@ -70,10 +73,16 @@ async function navegar(primera = false) {
     for (const el of $$('.vista')) el.hidden = el.dataset.view !== vista;
     const v = $(`[data-view="${vista}"]`);
     const V = VISTAS[nombre]; if (typeof V === 'function') V(v); else M[V[0]][V[1]]?.(v, params);
+    const opo = {ingenieros: 'ing', ita: 'ita', a2: 'a2'}[curso], sec = opo && seccionDe(opo, nombre);
     for (const a of $$('#nav a, .sub a')) {
-      const h = a.getAttribute('href'), suyo = a.closest('#nav') && curso && h === `#/${curso}` && !['hoy', 'biblioteca', 'apuntes'].includes(nombre);
-      a.toggleAttribute('aria-current', Boolean(suyo || h.split('?')[0] === `#/${nombre}` && (!h.includes('?') || h.includes(`op=${params.op}`)) || (nombre === 'tema' && a.closest('.sub') && h.startsWith('#/estudio'))));
+      const h = a.getAttribute('href').split('?')[0], enSub = a.closest('.sub');
+      a.toggleAttribute('aria-current', enSub ? h === `#/${sec || enl(nombre)}` : Boolean(curso && h === `#/${enl(curso)}` && !['hoy', 'biblioteca', 'apuntes'].includes(nombre)) || h === `#/${enl(nombre)}`);
     }
+    // Dentro de un examen o de una clase no se ofrecen salidas.
+    const suelta = opo && !params.x && !(nombre === 'examenes' && params.e), ruta = $('#ruta'), sigue = $('#sigue');
+    ruta.innerHTML = suelta ? rutaHTML(opo, nombre) : ''; ruta.hidden = !ruta.innerHTML;
+    sigue.innerHTML = suelta ? sigueHTML(opo, nombre) : ''; sigue.hidden = !sigue.innerHTML;
+    for (const s of $$('.sub')) { const a = $('[aria-current]', s); if (a && s.scrollWidth > s.clientWidth) s.scrollLeft = a.offsetLeft - s.offsetLeft - (s.clientWidth - a.offsetWidth) / 2; }
     document.title = nombre === 'inicio' ? PORTADA : `${TITULOS[nombre]} | Academia Casilla`;
     $('meta[name="description"]').content = DESCRIPCIONES[curso];
     document.body.dataset.vista = nombre;
@@ -93,7 +102,7 @@ menu.onclick = () => {
 };
 
 addEventListener('hashchange', () => navegar());
-addEventListener('beforeunload', e => { if (document.body.dataset.borrando) return; if (M.entrenar?.simEnCurso() || M.ita?.simItaEnCurso() || M.practica?.simulacroEnCurso()) e.preventDefault(); });
+addEventListener('beforeunload', e => { if (document.body.dataset.borrando) return; if (M.entrenar?.simEnCurso() || M.ita?.simItaEnCurso()) e.preventDefault(); });
 document.addEventListener('keydown', e => {
   if (actual === 'entrenar') M.entrenar.teclasEntreno(e, $('[data-view="entrenar"]'));
   if (actual === 'ita-entrenar') M.ita.teclasIta(e, $('[data-view="ita-entrenar"]'));

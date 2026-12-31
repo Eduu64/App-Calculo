@@ -1,9 +1,10 @@
 // Test, tarjetas y simulacro. Se usan dentro de un tema y en las secciones de cada oposición.
+import {enl} from '../enlace.js';
 import {$, $$, esc, fmt, mates, reloj} from '../ui.js';
-import {responder, tarjeta, alternar, d, guardar} from './datos.js';
+import {responder, tarjeta, alternar, d, guardar, guardarLuego} from './datos.js';
 import {mezclar, ficha} from './temas.js';
 import {ERRORES} from './profesor.js';
-import {NIVELES} from './ritmo.js';
+import {segurHTML, atarSegur, trasSegur} from './seguridad.js';
 import {dudosasHTML} from './estrategia.js';
 
 const LETRAS = 'ABCD', PROC = {propia: 'Elaboración propia', oficial: 'Oficial', adaptada: 'Oficial adaptada', academia: 'Academia', generada: 'Generada automáticamente'};
@@ -16,7 +17,7 @@ export function opciones(q, resp, ver) {
     return `<button type="button" class="opcion" data-pos="${pos}" data-estado="${est}" ${ver ? 'aria-disabled="true"' : ''}><span class="o-letra">${LETRAS[pos]}</span><span class="o-txt">${q.o[oi]}${ver && oi && q.x[oi] ? `<small class="o-x">${q.x[oi]}</small>` : ''}</span>${est === 'ok' ? '<span class="o-marca">Correcta</span>' : est === 'ko' ? '<span class="o-marca">Tu respuesta</span>' : ''}</button>`;
   }).join('');
 }
-const teoria = q => q.a !== undefined && ficha(temaDe(q)) ? `<a class="enlace" href="#/tema?id=${temaDe(q)}&v=completo${q.a ? '&a=' + q.a : ''}">Repasar la teoría de esta pregunta</a>` : '';
+const teoria = q => q.a !== undefined && ficha(temaDe(q)) ? `<a class="enlace" href="#/tema?id=${enl(temaDe(q))}&v=completo${q.a ? '&a=' + q.a : ''}">Repasar la teoría de esta pregunta</a>` : '';
 const explica = q => `<div class="sol-x"><p class="sol-tit">Explicación</p>${q.s}${teoria(q)}</div>`;
 
 // Teclas 1 a 4 (o A a D) en el test que está a la vista.
@@ -26,7 +27,6 @@ globalThis.document?.addEventListener('keydown', e => {
   const k = e.key.toLowerCase(), pos = Math.max('1234'.indexOf(k), 'abcd'.indexOf(k)), b = pos < 0 ? null : $(`.tst .opcion[data-pos="${pos}"]:not([aria-disabled])`, enTest);
   if (b) { e.preventDefault(); b.click(); }
 });
-const trasSeguridad = (n, ok) => n === 's' && !ok ? 'Ibas seguro y no era. Queda apuntada en «Fallos en los que iba seguro».' : n === 'a' && ok ? 'Acertada a ciegas: no la des por sabida. Volverá mañana.' : '';
 export function montarTest(caja, banco, {titulo = 'Test', vacio = 'No hay preguntas para esta selección.', alTerminar} = {}) {
   if (!banco.length) { caja.innerHTML = `<div class="lx-vacio"><h2>${titulo}</h2><p>${vacio}</p></div>`; return; }
   enTest = caja;
@@ -34,11 +34,11 @@ export function montarTest(caja, banco, {titulo = 'Test', vacio = 'No hay pregun
   const sig = () => { q = preparar(cola[i]); resp = null; niv = ''; t0 = Date.now(); pinta(); };
   function pinta() {
     const ver = resp !== null;
-    caja.innerHTML = `<section class="tst"><h2>${titulo}</h2><p class="lx-meta">Pregunta ${i + 1} de ${cola.length}. Llevas ${ok} aciertos.</p><div class="ficha-q"><p class="meta-q">${etiqueta(q)}</p><div class="enunciado">${q.q}</div>${ver ? '' : `<div class="segur" role="group" aria-label="Cómo de seguro vas, opcional"><span>¿Cómo vas? <small>Opcional</small></span>${Object.entries(NIVELES).map(([k, n]) => `<button type="button" class="chip" data-niv="${k}" aria-pressed="${niv === k}">${n}</button>`).join('')}</div>`}<div class="opciones" role="group" aria-label="Opciones">${opciones(q, resp, ver)}</div>
-      ${ver && trasSeguridad(niv, !q.perm[resp]) ? `<p class="segur-r">${trasSeguridad(niv, !q.perm[resp])}</p>` : ''}${ver ? explica(q) + (q.perm[resp] ? selError(q) : '') : ''}<div class="cta">${ver ? `<button type="button" class="btn btn-main" data-sig>${i + 1 < cola.length ? 'Siguiente' : 'Ver el resumen'}</button>` : '<button type="button" class="btn btn-sec" data-bl>Dejar en blanco</button>'}<button type="button" class="btn btn-sec" data-fav aria-pressed="${d().fav.includes(q.id)}">Favorita</button></div></div></section>`;
+    caja.innerHTML = `<section class="tst"><h2>${titulo}</h2><p class="lx-meta">Pregunta ${i + 1} de ${cola.length}. Llevas ${ok} aciertos.</p><div class="ficha-q"><p class="meta-q">${etiqueta(q)}</p><div class="enunciado">${q.q}</div>${ver ? '' : segurHTML(niv)}<div class="opciones" role="group" aria-label="Opciones">${opciones(q, resp, ver)}</div>
+      ${ver ? trasSegur(niv, !q.perm[resp]) : ''}${ver ? explica(q) + (q.perm[resp] ? selError(q) : '') : ''}<div class="cta">${ver ? `<button type="button" class="btn btn-main" data-sig>${i + 1 < cola.length ? 'Siguiente' : 'Ver el resumen'}</button>` : '<button type="button" class="btn btn-sec" data-bl>Dejar en blanco</button>'}<button type="button" class="btn btn-sec" data-fav aria-pressed="${d().fav.includes(q.id)}">Favorita</button></div></div></section>`;
     mates(caja);
-    $$('[data-niv]', caja).forEach(b => { b.onclick = () => { niv = niv === b.dataset.niv ? '' : b.dataset.niv; $$('[data-niv]', caja).forEach(z => z.setAttribute('aria-pressed', z.dataset.niv === niv)); }; });
-    $$('.opcion', caja).forEach(b => { b.onclick = () => { if (resp !== null) return; resp = Number(b.dataset.pos); const bien = q.perm[resp] === 0; if (bien) ok++; responder(q, bien, Math.min(600, (Date.now() - t0) / 1000), niv); res.push([q, bien]); pinta(); $('[data-sig]', caja).focus({preventScroll: true}); }; });
+    atarSegur(caja, x => { niv = x; });
+    $$('.opcion', caja).forEach(b => { b.onclick = () => { if (resp !== null) return; resp = Number(b.dataset.pos); const bien = q.perm[resp] === 0; if (bien) ok++; responder(q, bien, Math.min(600, (Date.now() - t0) / 1000), niv, q.perm[resp]); res.push([q, bien]); pinta(); $('[data-sig]', caja).focus({preventScroll: true}); }; });
     const s = $('[data-sig]', caja); if (s) s.onclick = avanza; const bl = $('[data-bl]', caja); if (bl) bl.onclick = () => { res.push([q, null]); avanza(); };
     $('[data-fav]', caja).onclick = e => e.target.setAttribute('aria-pressed', alternar('fav', q.id)); atarError(caja);
   }
@@ -75,34 +75,43 @@ export const REGLAS = {
 export const nota = (r, ac, fa, n = r.n) => Math.max(0, (ac - fa * r.resta) / n * r.max);
 let sim = null, tic = 0;
 export const simulacroEnCurso = () => !!sim && !sim.fin;
-export function montarSimulacro(caja, op, banco, reparto) {
-  const R = REGLAS[op]; clearInterval(tic);
-  if (sim && sim.op !== op && sim.fin) sim = null;
-  if (!sim || sim.op !== op) {
-    const ult = d().sims.filter(s => s.op === op).slice(-5).reverse(), n = Math.min(R.n, banco.length);
-    caja.innerHTML = `<div class="sm-ini"><section class="sm-reg"><dl><div><dt>Preguntas</dt><dd>${n}</dd></div><div><dt>Minutos</dt><dd>${Math.round(R.min * n / R.n)}</dd></div><div><dt>Para aprobar</dt><dd>${fmt(R.corte)}<small> de ${R.max}</small></dd></div></dl>
-      <p>${R.regla}</p><p>${R.aviso}</p>${n < R.n ? `<p><b>El banco tiene ${banco.length} preguntas</b>, así que este simulacro será más corto que el real.</p>` : ''}<button type="button" class="btn btn-main" ${n ? '' : 'disabled'}>Empezar el simulacro</button></section>
-      <section><h2>Tus últimos simulacros</h2>${ult.length ? `<ol class="sm-hist">${ult.map(s => `<li><span>${esc(s.f)}</span><span class="sm-b" role="img" aria-label="${fmt(s.nota, 2)} de ${R.max}. El aprobado está en ${fmt(R.corte)}"><i class="${s.nota >= R.corte ? 'si' : ''}" style="width:${s.nota / R.max * 100}%"></i><u style="left:${R.corte / R.max * 100}%"></u></span><b>${fmt(s.nota, 2)}</b><small>${s.ac} aciertos, ${s.fa} fallos y ${s.n - s.ac - s.fa} en blanco en ${reloj(s.t * 1000)}</small></li>`).join('')}</ol><p class="nota-graf">La raya marca el aprobado.</p>` : '<p>Cuando termines el primero verás aquí la nota, los fallos y el tiempo, para comparar con los siguientes.</p>'}</section></div>`;
-    $('button', caja).onclick = () => { sim = {op, qs: (reparto ? reparto(n) : mezclar(banco).slice(0, n)).map(preparar), r: {}, du: new Set(), t0: Date.now(), min: R.min * n / R.n, fin: false}; montarSimulacro(caja, op, banco, reparto); scrollTo({top: 0}); };
+/** `def` convierte el simulacro en un examen cerrado: {clave, R, url, oficial}. Un examen a medias se guarda y sobrevive a la recarga. */
+export function montarSimulacro(caja, op, banco, reparto, def) {
+  const R = def?.R ?? REGLAS[op], K = def?.clave ?? op, otra = () => montarSimulacro(caja, op, banco, reparto, def); clearInterval(tic);
+  if (sim && (sim.k !== K && sim.fin || !sim.fin && !d().enc)) sim = null;
+  const enc = d().enc;
+  if (!sim && enc?.k === K) {
+    const m = new Map(banco.map(q => [q.id, q])), qs = enc.qs.map(([id, perm]) => m.has(id) ? {...m.get(id), perm} : null);
+    if (qs.every(Boolean)) sim = {k: K, op, qs, r: enc.r, du: new Set(enc.du), t0: enc.t0, min: enc.min, fin: false}; else d().enc = null;
+  }
+  const apunta = () => { d().enc = {k: K, url: def?.url ?? `#/simulacro-guiado?op=${enl(op)}`, qs: sim.qs.map(q => [q.id, q.perm]), r: sim.r, du: [...sim.du], t0: sim.t0, min: sim.min}; guardarLuego(); };
+  if (!sim || sim.k !== K) {
+    const ajeno = d().enc?.k !== K && d().enc, ult = (def ? d().ex[K] || [] : d().sims.filter(s => s.op === op)).slice(-5).reverse(), n = Math.min(R.n, banco.length), raya = R.corte ? `<u style="left:${R.corte / R.max * 100}%"></u>` : '';
+    caja.innerHTML = `<div class="sm-ini"><section class="sm-reg"><dl><div><dt>Preguntas</dt><dd>${n}</dd></div><div><dt>Minutos</dt><dd>${Math.round(R.min * n / R.n)}</dd></div>${R.corte ? `<div><dt>Para aprobar</dt><dd>${fmt(R.corte)}<small> de ${R.max}</small></dd></div>` : `<div><dt>Nota</dt><dd>${R.max}<small> como máximo</small></dd></div>`}</dl>
+      <p>${R.regla}</p><p>${R.aviso}</p>${n < R.n ? `<p><b>El banco tiene ${banco.length} preguntas</b>, así que este simulacro será más corto que el real.</p>` : ''}${ajeno ? `<p><b>Tienes otro examen a medias.</b> <a href="${esc(ajeno.url)}">Volver a él</a></p>` : ''}<button type="button" class="btn btn-main" ${n ? '' : 'disabled'}>${ajeno ? 'Descartar el otro y empezar' : def ? 'Empezar el examen' : 'Empezar el simulacro'}</button></section>
+      <section><h2>${def ? 'Tus intentos' : 'Tus últimos simulacros'}</h2>${ult.length ? `<ol class="sm-hist">${ult.map(s => `<li><span>${esc(s.f)}</span><span class="sm-b" role="img" aria-label="${fmt(s.nota, 2)} de ${R.max}${R.corte ? `. El aprobado está en ${fmt(R.corte)}` : ''}"><i class="${s.nota >= (R.corte ?? 5) ? 'si' : ''}" style="width:${s.nota / R.max * 100}%"></i>${raya}</span><b>${fmt(s.nota, 2)}</b><small>${s.ac} aciertos, ${s.fa} fallos y ${s.n - s.ac - s.fa} en blanco en ${reloj(s.t * 1000)}</small></li>`).join('')}</ol>${raya ? '<p class="nota-graf">La raya marca el aprobado.</p>' : ''}` : '<p>Cuando termines el primero verás aquí la nota, los fallos y el tiempo, para comparar con los siguientes.</p>'}</section></div>`;
+    $('button', caja).onclick = () => { sim = {k: K, op, qs: (reparto ? reparto(n) : mezclar(banco).slice(0, n)).map(preparar), r: {}, du: new Set(), t0: Date.now(), min: R.min * n / R.n, fin: false}; apunta(); guardar(); otra(); scrollTo({top: 0}); };
     return;
   }
   const S = sim, n = S.qs.length, ac = S.qs.filter((q, i) => q.perm[S.r[i]] === 0).length, fa = Object.keys(S.r).length - ac, no = nota(R, ac, fa, n);
   const porTema = {}; if (S.fin) S.qs.forEach((q, i) => { const t = porTema[temaDe(q)] ??= {n: 0, ok: 0, ko: 0}; t.n++; if (S.r[i] !== undefined) t[q.perm[S.r[i]] === 0 ? 'ok' : 'ko']++; });
   const peor = Object.entries(porTema).filter(x => x[1].ko).sort((a, b) => b[1].ko - a[1].ko);
   const dudosas = () => { const l = [...S.du].filter(i => S.r[i] !== undefined), b = l.filter(i => S.qs[i].perm[S.r[i]] === 0).length; return dudosasHTML({n: l.length, ok: b, con: no, sin: nota(R, ac - b, fa - (l.length - b), n)}); };
-  caja.innerHTML = `<div class="barra-sim">${S.fin ? `<b>${fmt(no, 2)} / ${R.max}</b><span>${ac} aciertos, ${fa} fallos, ${n - ac - fa} en blanco en ${reloj(S.t * 1000)}</span><button type="button" class="btn btn-sec" data-otro>Otro simulacro</button>` : '<b data-reloj role="timer"></b><span data-van></span><button type="button" class="btn btn-main" data-fin>Corregir</button>'}</div>
-    ${S.fin ? `<section class="bloque"><h2>Rendimiento por tema</h2><div class="tabla"><table><thead><tr><th>Tema</th><th>Aciertos</th><th>Fallos</th><th>Total</th></tr></thead><tbody>${Object.entries(porTema).sort((a, b) => b[1].ko - a[1].ko).map(([t, x]) => `<tr><td><a href="#/tema?id=${t}">${esc(ficha(t)?.titulo || t)}</a></td><td>${x.ok}</td><td>${x.ko}</td><td>${x.n}</td></tr>`).join('')}</tbody></table></div>${peor.length ? `<p><b>Qué estudiar ahora:</b> ${peor.slice(0, 3).map(([t]) => `<a href="#/tema?id=${t}">${esc(ficha(t)?.titulo || t)}</a>`).join(', ')}.</p>` : ''}${dudosas()}</section>` : ''}
+  caja.innerHTML = `<div class="barra-sim">${S.fin ? `<b>${fmt(no, 2)} / ${R.max}</b><span>${ac} aciertos, ${fa} fallos, ${n - ac - fa} en blanco en ${reloj(S.t * 1000)}</span><button type="button" class="btn btn-sec" data-otro>${def ? 'Repetir este examen' : 'Otro simulacro'}</button>${def ? `<a class="btn btn-main" href="#/examenes?op=${enl(op)}">Ver los exámenes</a>` : ''}` : '<b data-reloj role="timer"></b><span data-van></span><button type="button" class="btn btn-main" data-fin>Corregir</button>'}</div>
+    ${S.fin ? `<section class="bloque"><h2>Rendimiento por tema</h2><div class="tabla"><table><thead><tr><th>Tema</th><th>Aciertos</th><th>Fallos</th><th>Total</th></tr></thead><tbody>${Object.entries(porTema).sort((a, b) => b[1].ko - a[1].ko).map(([t, x]) => `<tr><td><a href="#/tema?id=${enl(t)}">${esc(ficha(t)?.titulo || t)}</a></td><td>${x.ok}</td><td>${x.ko}</td><td>${x.n}</td></tr>`).join('')}</tbody></table></div>${peor.length ? `<p><b>Qué estudiar ahora:</b> ${peor.slice(0, 3).map(([t]) => `<a href="#/tema?id=${enl(t)}">${esc(ficha(t)?.titulo || t)}</a>`).join(', ')}.</p>` : ''}${dudosas()}</section>` : ''}
     <ol class="hoja">${S.qs.map((q, i) => `<li class="ficha-q" data-i="${i}">${S.fin ? `<p class="meta-q">${etiqueta(q)}</p>` : ''}<div class="enunciado"><b>${i + 1}.</b> ${q.q}</div><div class="opciones">${opciones(q, S.r[i] ?? null, S.fin)}</div>${S.fin ? explica(q) : `<button type="button" class="chip sm-dud" data-duda aria-pressed="${S.du.has(i)}">Dudosa</button>`}</li>`).join('')}</ol>`;
   mates(caja);
-  if (S.fin) { $('[data-otro]', caja).onclick = () => { sim = null; montarSimulacro(caja, op, banco, reparto); }; return; }
+  if (S.fin) { $('[data-otro]', caja).onclick = () => { sim = null; otra(); scrollTo({top: 0}); }; return; }
   const van = () => { $('[data-van]', caja).textContent = `${Object.keys(S.r).length} de ${n} contestadas`; };
   const acabar = () => {
     if (S.fin) return; S.fin = true; S.t = Math.round(Math.min(Date.now() - S.t0, S.min * 6e4) / 1000); clearInterval(tic);
-    let a = 0, f = 0; S.qs.forEach((q, i) => { if (S.r[i] === undefined) return; const ok = q.perm[S.r[i]] === 0; ok ? a++ : f++; responder(q, ok, 0, S.du.has(i) ? 'd' : ''); });
-    d().sims.push({op, f: new Date().toLocaleDateString('es-ES'), n, ac: a, fa: f, t: S.t, nota: nota(R, a, f, n)}); if (d().sims.length > 80) d().sims.shift(); guardar();
-    if (caja.isConnected && !caja.closest('[hidden]')) { montarSimulacro(caja, op, banco, reparto); scrollTo({top: 0}); }
+    let a = 0, f = 0; S.qs.forEach((q, i) => { if (S.r[i] === undefined) return; const ok = q.perm[S.r[i]] === 0; ok ? a++ : f++; responder(q, ok, 0, S.du.has(i) ? 'd' : '', q.perm[S.r[i]]); });
+    const reg = {op, f: new Date().toLocaleDateString('es-ES'), n, ac: a, fa: f, t: S.t, nota: nota(R, a, f, n)};
+    d().enc = null; if (def) { const l = d().ex[K] ??= []; l.push({...reg, max: R.max}); if (l.length > 10) l.shift(); }
+    if (!def || def.oficial) { d().sims.push(reg); if (d().sims.length > 80) d().sims.shift(); } guardar();
+    if (caja.isConnected && !caja.closest('[hidden]')) { otra(); scrollTo({top: 0}); }
   };
-  $('.hoja', caja).onclick = ev => { const u = ev.target.closest('[data-duda]'); if (u) { const i = Number(u.closest('[data-i]').dataset.i), on = !S.du.has(i); if (on) S.du.add(i); else S.du.delete(i); u.setAttribute('aria-pressed', on); return; } const b = ev.target.closest('.opcion'); if (!b || S.fin) return; const li = b.closest('[data-i]'), i = li.dataset.i, p = Number(b.dataset.pos); if (S.r[i] === p) delete S.r[i]; else S.r[i] = p; $$('.opcion', li).forEach(o => { o.dataset.estado = Number(o.dataset.pos) === S.r[i] ? 'sel' : ''; }); van(); };
+  $('.hoja', caja).onclick = ev => { const u = ev.target.closest('[data-duda]'); if (u) { const i = Number(u.closest('[data-i]').dataset.i), on = !S.du.has(i); if (on) S.du.add(i); else S.du.delete(i); u.setAttribute('aria-pressed', on); apunta(); return; } const b = ev.target.closest('.opcion'); if (!b || S.fin) return; const li = b.closest('[data-i]'), i = li.dataset.i, p = Number(b.dataset.pos); if (S.r[i] === p) delete S.r[i]; else S.r[i] = p; $$('.opcion', li).forEach(o => { o.dataset.estado = Number(o.dataset.pos) === S.r[i] ? 'sel' : ''; }); van(); apunta(); };
   $('[data-fin]', caja).onclick = e => { const falta = n - Object.keys(S.r).length; if (falta && !e.target.dataset.seguro) { e.target.dataset.seguro = 1; e.target.textContent = `Faltan ${falta}. Corregir igualmente`; return; } acabar(); };
   const pon = () => { const q = S.min * 6e4 - (Date.now() - S.t0), r = $('[data-reloj]', caja); if (r) r.textContent = reloj(q); if (q <= 0) acabar(); };
   pon(); van(); tic = setInterval(pon, 500);

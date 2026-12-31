@@ -46,3 +46,16 @@ test('la mezcla del día reparte fallos, repaso y nuevas sin repetir y rellena l
   assert.equal(mezclaDia({fallos: l('f', 20), repaso: [], nuevas: []}).length, 10);
   assert.equal(mezclaDia({fallos: ['f0'], repaso: [], nuevas: []}).length, 1);
 });
+test('la nota estimada cuenta en blanco lo no practicado y lo que restaría', async () => {
+  const {notaEstimada} = await import('../src/app/estudio/ritmo.js'), t = (n, acierto) => ({n, acierto});
+  assert.equal(notaEstimada([t(10, 1), t(0, null)], 1 / 3, 50).nota, 25);
+  assert.ok(Math.abs(notaEstimada([t(10, .7)], 1 / 3, 50).nota - (.7 - .3 / 3) * 50) < 1e-9);
+  const r = notaEstimada([t(10, .1), t(2, 1), t(10, 1), t(0, null)], 1 / 4, 40);
+  assert.deepEqual([r.nota, r.con, r.total, r.sobre], [10, 2, 4, 20]); // el .1 se dejaría en blanco y con 2 respuestas no se cuenta
+  assert.equal(notaEstimada([], 1 / 3, 50).nota, 0);
+});
+test('un fallo recuerda la opción elegida y se olvida al acertar', () => {
+  D.usarAlmacen(almacen()); const q = {id: 'a2-1-01/q1'};
+  D.responder(q, false, 0, '', 2); assert.equal(D.d().q[q.id].e, 2);
+  D.responder(q, true, 0, '', 0); assert.equal('e' in D.d().q[q.id], false);
+});

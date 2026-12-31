@@ -5,7 +5,7 @@ export {FICHAS, PROGRAMAS, CIFRAS};
 export const OPS = {
   ing: {id: 'ing', curso: 'ingenieros', ruta: 'ingenieros', n: 'Ingenieros', largo: 'Cuerpo de Ingenieros Politécnicos del Ejército de Tierra', que: 'Matemáticas, Física e Inglés', entrenar: __PUBLICA__ ? '#/test?op=ing' : '#/entrenar', temario: '#/estudio?op=ing'},
   ita: {id: 'ita', curso: 'ita', ruta: 'ita', n: 'ITA Armada', largo: 'Ingenieros Técnicos de Arsenales de la Armada', que: 'Temas comunes, Informática e Inglés', entrenar: __PUBLICA__ ? '#/test?op=ita' : '#/ita-entrenar', temario: '#/estudio?op=ita'},
-  a2: {id: 'a2', curso: 'a2', ruta: 'a2', n: 'GSI', largo: 'Cuerpo de Gestión de Sistemas e Informática de la AGE, A2', que: '58 temas, test y supuesto práctico', entrenar: '#/test?op=a2', temario: '#/estudio?op=a2'}
+  a2: {id: 'a2', curso: 'a2', ruta: 'gsi', n: 'GSI', largo: 'Cuerpo de Gestión de Sistemas e Informática de la AGE, A2', que: '58 temas, test y supuesto práctico', entrenar: '#/test?op=gsi', temario: '#/estudio?op=gsi'}
 };
 const mapa = new Map(FICHAS.map(f => [f.id, f])), cache = new Map();
 export const ficha = id => mapa.get(id);

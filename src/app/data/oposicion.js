@@ -17,14 +17,15 @@ export const ESTADO = {
 };
 
 export const CIFRAS = [
-  {n: '184', l: 'plazas en la convocatoria 2026 para todos los Cuerpos de Ingenieros', f: 'boe2026', s: 'v'},
+  {n: '64', l: 'plazas de ingreso directo para el Ejército de Tierra en 2026: 20 en la escala de oficiales y 44 en la técnica', f: 'boe2026', s: 'v'},
+  {n: '184', l: 'plazas en total, con los tres ejércitos y la promoción interna. De ellas, 121 son de ingreso directo', f: 'boe2026', s: 'v'},
   {n: '3', l: 'pruebas comunes a los tres ejércitos: Matemáticas, Física e Inglés', f: 'guia', s: 'v'},
   {n: '72 s', l: 'por pregunta si el test tiene 100 preguntas en 2 horas', f: 'guia', s: 'v'},
   {n: '0', l: 'límite de edad para militar de carrera (30 años como complemento)', f: 'boe2026', s: 'v'}
 ];
 
 export const CONVOCATORIAS = [
-  {anio: 2026, ref: 'boe2026', plazas: '184 plazas: 94 de escalas de oficiales, 61 de escalas técnicas y 29 de militar de complemento.', plazo: '20 días naturales desde el día siguiente a la publicación (del 21 de abril al 10 de mayo de 2026, según nuestro cálculo).', s: 'v'},
+  {anio: 2026, ref: 'boe2026', plazas: '184 plazas: 94 de escalas de oficiales, 61 de escalas técnicas y 29 de militar de complemento. De ingreso directo son 121: 64 de Tierra, 19 de la Armada y 38 del Aire y del Espacio.', plazo: '20 días naturales desde el día siguiente a la publicación (del 21 de abril al 10 de mayo de 2026, según nuestro cálculo).', s: 'v'},
   {anio: 2025, ref: 'boe2025', plazas: '148 plazas: 54 de escalas de oficiales, 57 de escalas técnicas y 37 de militar de complemento.', plazo: '15 días hábiles desde el día siguiente a la publicación (hasta el 3 de junio de 2025, según nuestro cálculo).', s: 'v'}
 ];
 

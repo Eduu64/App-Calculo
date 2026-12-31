@@ -61,6 +61,8 @@ Los temas «no vistos» siguen en el laboratorio porque sus claves forman parte 
 - `src/generators/examen/*.js`: una función por variante. Eligen parámetros para que el resultado sea exacto y devuelven enunciado, respuesta, errores habituales con su motivo, pasos, idea, minutos y comprobación por otro camino.
 - Los códigos nuevos llevan el prefijo `x2-` en la semilla. Un código sin ese prefijo se abre con los generadores antiguos, que se conservan solo para eso.
 - Los 17 temas y sus 100 subapartados tienen familia nueva. Por archivos: `matrices.js` (tema 1), `sistemas.js` (2), `limites.js` (3 y 4), `primitivas.js` (5), `definidas.js` (6), `multiples.js` (7), `taylor.js` (8 y 17), `series.js` (9), `complejos.js` (10), `edo.js` (11 y 12), `fourier.js` (13), `vectores.js` (14 y 15) y `numerico.js` (16).
+- `reales.js`: once variantes sacadas de comparar con los exámenes reales de 2010, 2011 y 2019 (rectas invariantes, polinomio de Hermite, volumen de un elipsoide, recintos curvos, integrales con extremos variables). Llevan números propios.
+- `src/generators/problemas.js`: once problemas de varios apartados para la pantalla Problemas. Cada resultado se corrige con un margen del 1 %.
 - Métodos numéricos usa una o dos iteraciones (tres solo en bisección) con datos que dejan el resultado en fracción.
 - `src/generators/exacta.js` reconoce fracciones, radicales, π, e y ln en los ejercicios propios. Si no reconoce el número, lo muestra con 4 decimales como mucho.
 - `tests/examen.test.js` recorre cada subapartado y nivel; `tests/generadores.test.js` revisa los generadores del banco.

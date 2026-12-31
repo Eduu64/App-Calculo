@@ -4,7 +4,7 @@ import {join} from 'node:path';
 import {archivos, compilarTema, Problemas, ficha, textoBusqueda} from './compilar.mjs';
 import {SIMULACIONES} from './simulaciones.mjs';
 
-export const EXTRAS = ['glosario', 'formulario', 'legislacion', 'descargas'];
+export const EXTRAS = ['glosario', 'formulario', 'legislacion', 'descargas', 'practicos', 'problemas-ing'];
 /** Usa contenido/ si existe; si no, el ejemplo público. Con `tolerante` aparta los temas con problemas en vez de fallar. */
 export function reunir({dir, tolerante = false, edicion} = {}) {
   dir ??= archivos('contenido').length ? 'contenido' : 'contenido-ejemplo';
@@ -17,7 +17,7 @@ export function reunir({dir, tolerante = false, edicion} = {}) {
     ids.add(t.id); temas.push(t);
   }
   if (fallos.length && !tolerante) throw new Error(`El contenido tiene ${fallos.length} problemas:\n${fallos.slice(0, 40).join('\n')}`);
-  const BL = ['C', 'E', 'M', 'F', 'I', 'II', 'III', 'IV'];
+  const BL = ['C', 'E', 'M', 'F', 'I', 'II', 'III', 'IV', 'P'];
   temas.sort((a, b) => a.op.localeCompare(b.op) || BL.indexOf(a.bloque) - BL.indexOf(b.bloque) || a.n - b.n);
   const extras = {};
   for (const k of EXTRAS) { if (edicion && !edicion.extras.includes(k)) continue; const p = join(dir, 'extras', k + '.json'); if (existsSync(p)) extras[k] = JSON.parse(readFileSync(p, 'utf8')); }

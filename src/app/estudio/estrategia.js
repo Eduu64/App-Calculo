@@ -1,15 +1,17 @@
 // Bloques de «Mi avance» y «Qué estudio hoy»: ritmo hasta el examen, seguridad al contestar y constancia.
+import {enl} from '../enlace.js';
 import {fmt} from '../ui.js';
-import {d, dia, racha, confiados} from './datos.js';
+import {d, dia, estado, racha, confiados} from './datos.js';
 import {OPS, deOp} from './temas.js';
-import {PENAL, NIVELES, umbral, consejo, ritmo, semanas, mejorRacha} from './ritmo.js';
+import {REGLAS} from './practica.js';
+import {PENAL, NIVELES, notaEstimada, umbral, consejo, ritmo, semanas, mejorRacha} from './ritmo.js';
 
 const pl = (n, uno, varios) => `${fmt(n)} ${n === 1 ? uno : varios}`, pc = x => `${Math.round(x * 100)} %`;
 
 export function ritmoHTML(o) {
   const ex = d().cfg['ex-' + o] || '', r = ritmo({est: deOp(o).map(f => d().t[f.id]?.est || null), examen: ex, hoy: dia()}), sem = x => fmt(x, x < 10 ? 1 : 0);
   if (!deOp(o).length) return '';
-  const poner = `<a href="#/hoy?op=${o}">${ex ? 'Cambiar la fecha' : 'Poner la fecha de mi examen'}</a>`;
+  const poner = `<a href="#/hoy?op=${enl(o)}">${ex ? 'Cambiar la fecha' : 'Poner la fecha de mi examen'}</a>`;
   let t, cifras = '';
   if (!r.faltan) t = 'Has marcado todos los temas como estudiados. Desde aquí, repaso y simulacros.';
   else if (!ex) t = `Te ${r.faltan === 1 ? 'queda 1 tema' : `quedan ${r.faltan} temas`} por estudiar. ${r.semanas ? `Al ritmo de las últimas semanas acabarías en unas ${pl(r.semanas, 'semana', 'semanas')}. ` : ''}Con la fecha del examen te diré cuántos necesitas por semana.`;
@@ -22,13 +24,23 @@ export function ritmoHTML(o) {
   return `<section class="bloque"><h2>Ritmo hasta el examen</h2>${cifras}<p>${t} ${poner}</p></section>`;
 }
 
+/** Nota aproximada del test con lo practicado hasta ahora. En Ingenieros se da sobre 100, como en sus pruebas. */
+export function notaHTML(o) {
+  const fs = deOp(o); if (!fs.length) return '';
+  const R = REGLAS[o], max = R?.max || 100, r = notaEstimada(fs.map(estado), PENAL[o], max);
+  const cab = '<section class="bloque"><h2>Si el examen fuera hoy</h2>';
+  if (!r.con) return `${cab}<p>Cuando tengas cinco respuestas en algún tema, aquí verás la nota que sacarías con lo practicado.</p></section>`;
+  return `${cab}<dl class="rt-c"><div><dt>Nota estimada</dt><dd>${fmt(r.nota)}<small> de ${max}</small></dd></div><div><dt>Solo con lo practicado</dt><dd>${fmt(r.sobre)}<small> de ${max}</small></dd></div></dl>
+    <p>Tienes datos de ${r.con} de ${r.total} temas. Los demás cuentan como preguntas en blanco${R ? `. El simulacro pone el aprobado en ${fmt(R.corte)}` : ''}.</p><p class="nota-graf">Sale de tus últimas respuestas de cada tema, así que repetir preguntas la sube. ${R ? `Para medirte de verdad, haz un <a href="#/simulacro-guiado?op=${enl(o)}">simulacro</a>.` : 'Es una orientación, no una predicción.'}</p></section>`;
+}
+
 const QUE = {contesta: 'Te compensa contestar', blanco: 'Mejor en blanco', justo: 'Está muy justo: sigue anotando', pocas: 'Faltan respuestas para decirlo'};
 export function seguridadHTML(o) {
   const c = d().conf[o] || {}, R = PENAL[o], mal = confiados(o + '-').length, hay = Object.keys(c).length;
   return `<section class="bloque"><h2>¿Contesto o la dejo en blanco?</h2><p>En ${OPS[o].n} cada fallo resta ${R === 1 / 4 ? 'un cuarto' : 'un tercio'}, así que contestar solo suma si aciertas más del ${pc(umbral(R))} de las veces.</p>
     ${hay ? `<div class="tabla"><table><thead><tr><th>Cómo ibas</th><th>Acierto</th><th>Puntos netos</th><th>Qué te conviene</th></tr></thead><tbody>${Object.entries(NIVELES).map(([k, n]) => { const x = consejo(c[k], R); return `<tr><th scope="row">${n}</th><td>${x.n ? `${pc(x.p)} de ${x.n}` : 'Sin datos'}</td><td>${x.n ? `${x.saldo > 0 ? '+' : ''}${fmt(x.saldo)}` : ''}</td><td>${x.que === 'pocas' ? `${QUE.pocas} (${x.n} de 10)` : QUE[x.que]}</td></tr>`; }).join('')}</tbody></table></div>`
       : `<p>Al hacer un test, di antes de contestar si vas seguro, con dudas o a ciegas. Con diez respuestas de cada tipo sabrás cuándo te compensa arriesgar.</p>`}
-    <div class="cta">${mal ? `<a class="btn btn-main" href="#/test?op=${o}&f=confiados">Repasar ${mal === 1 ? 'el fallo' : `los ${mal} fallos`} en que ibas seguro</a>` : ''}${hay && mal ? '' : `<a class="btn btn-sec" href="#/test?op=${o}">Hacer un test</a>`}</div></section>`;
+    <div class="cta">${mal ? `<a class="btn btn-main" href="#/test?op=${enl(o)}&f=confiados">Repasar ${mal === 1 ? 'el fallo' : `los ${mal} fallos`} en que ibas seguro</a>` : ''}${hay && mal ? '' : `<a class="btn btn-sec" href="#/test?op=${enl(o)}">Hacer un test</a>`}</div></section>`;
 }
 
 const carga = z => Object.values(z || {}).reduce((a, o) => a + (o.seg || 0) / 60 + (o.q || 0) + (o.f || 0), 0);

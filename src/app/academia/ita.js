@@ -1,11 +1,15 @@
 // Curso ITA Armada (Ingenieros Técnicos de Arsenales, Informática).
+import {enl} from '../enlace.js';
 import ITA from '../data/ita.json';
 import {personaje} from '../arte.js';
 import {$, $$, esc, fmt, reducido, reloj} from '../ui.js';
 import {generar, GENERADORES} from './ita-gen.js';
+import {generarPractico, aciertaPractico, PRACTICOS} from './ita-practico-gen.js';
+import {banda} from '../estudio/hoja.js';
 import {landingIta, activar} from '../landing/landing.js';
 import {temaIta, deOp} from '../estudio/temas.js';
-import {estado, sanear, contarPregunta} from '../estudio/datos.js';
+import {estado, sanear, contarPregunta, anotarSeguridad} from '../estudio/datos.js';
+import {segurHTML, atarSegur, trasSegur} from '../estudio/seguridad.js';
 
 export const TEMAS = ITA.temas, PREG = ITA.preguntas;
 const porId = new Map(PREG.map(q => [q.id, q]));
@@ -43,20 +47,20 @@ export const PASOS = [
 ];
 
 export function itaInicio(v) {
-  const top = TEMAS.map(t => ({n: t.n, titulo: t.titulo, c: POR_TEMA[t.n]?.length || 0, url: `#/tema?id=${temaIta(t.n)}${t.n ? '' : '&v=apuntes'}`})).sort((a, b) => b.c - a.c).slice(0, 8);
+  const top = TEMAS.map(t => ({n: t.n, titulo: t.titulo, c: POR_TEMA[t.n]?.length || 0, url: `#/tema?id=${enl(temaIta(t.n))}${t.n ? '' : '&v=apuntes'}`})).sort((a, b) => b.c - a.c).slice(0, 8);
   v.innerHTML = landingIta({pasos: PASOS, puntos: ['', '35 puntos', '45 puntos', '5 puntos'], top, preguntas: PREG.length, examenes: EXAMENES,
     fuente: 'Resoluciones BOE-A-2025-24968 y BOE-A-2026-24731, con el mismo programa. Comprueba siempre la convocatoria vigente.'});
   activar(v);
 }
 
 // ---------- Entrenar ----------
-const st = {f: 'todo', cola: [], q: null, resp: null, ok: 0, ko: 0};
+const st = {f: 'todo', cola: [], q: null, resp: null, niv: '', ok: 0, ko: 0};
 function siguiente() {
   if (!st.cola.length) {
     const pool = st.f === 'todo' ? PREG : st.f === 'fallos' ? Object.keys(datosIta().fallos).map(id => porId.get(id)).filter(Boolean) : POR_TEMA[st.f] || [];
     st.cola = barajar(pool);
   }
-  st.q = st.cola.pop() || null; st.resp = null;
+  st.q = st.cola.pop() || null; st.resp = null; st.niv = '';
 }
 const opciones = (q, elegida, ver) => q.o.map((o, j) => {
   const estado = ver ? (j === q.a ? 'ok' : j === elegida ? 'ko' : '') : j === elegida ? 'sel' : '';
@@ -77,14 +81,16 @@ function pintarEntreno(v) {
   v.innerHTML = `<header class="cab"><h1>Entrenar</h1><p class="lead">Preguntas de exámenes reales, corregidas al momento. Con las teclas 1 a 4 respondes y con Intro pasas.</p>
     <label class="filtro">Qué practicar <select><option value="todo">Todo el banco (${PREG.length})</option><option value="fallos">Mis fallos (${Object.keys(datosIta().fallos).length})</option>${TEMAS.filter(t => POR_TEMA[t.n]).map(t => `<option value="${t.n}">${t.n || 'C'}. ${esc(t.titulo)} (${POR_TEMA[t.n].length})</option>`).join('')}</select></label></header>
     ${q ? `<div class="ficha-q"><p class="meta-q">Examen ${q.e}, pregunta ${q.n}. Tema ${q.t || 'común'}: ${esc(titulo(q.t))}</p><p class="enunciado">${esc(q.q)}</p>
-      <div class="opciones">${opciones(q, st.resp, ver)}</div>
+      ${ver ? '' : segurHTML(st.niv)}<div class="opciones">${opciones(q, st.resp, ver)}</div>
+      ${ver ? trasSegur(st.niv, st.resp === q.a, false) : ''}
       ${ver && q.nota ? `<div class="apunte nota-q">${q.nota}</div>` : ''}
-      <div class="cta"><button type="button" class="btn btn-main" data-sig>${ver ? 'Siguiente' : 'Saltar'}</button>${ver ? `<a class="btn btn-sec" href="#/tema?id=${temaIta(q.t)}&v=apuntes">Repasar el tema</a>` : ''}</div></div>`
+      <div class="cta"><button type="button" class="btn btn-main" data-sig>${ver ? 'Siguiente' : 'Saltar'}</button>${ver ? `<a class="btn btn-sec" href="#/tema?id=${enl(temaIta(q.t))}&v=apuntes">Repasar el tema</a>` : ''}</div></div>`
     : `<div class="ficha-q"><p>${st.f === 'fallos' ? 'No tienes fallos pendientes.' : 'Este tema no tiene preguntas en los exámenes.'}</p></div>`}
     <p class="marcador" aria-live="polite">Esta sesión: ${st.ok} aciertos y ${st.ko} fallos.</p>`;
   const sel = $('select', v);
   sel.value = String(st.f);
   sel.onchange = () => { st.f = /^\d+$/.test(sel.value) ? +sel.value : sel.value; st.cola = []; siguiente(); pintarEntreno(v); };
+  atarSegur(v, x => { st.niv = x; });
   $$('.opcion', v).forEach(b => b.onclick = () => responder(v, +b.dataset.j));
   const s = $('[data-sig]', v);
   if (s) s.onclick = () => { siguiente(); pintarEntreno(v); };
@@ -94,6 +100,7 @@ function responder(v, j) {
   st.resp = j;
   const ok = j === st.q.a;
   st[ok ? 'ok' : 'ko']++;
+  if (st.niv) anotarSeguridad('ita', st.niv, ok);
   anotar(st.q, ok);
   pintarEntreno(v);
 }
@@ -111,7 +118,41 @@ function otro() {
   gen.resp = null;
   gen.orden = barajar([0, 1, 2, 3]);
 }
+// Dos bancos de ejercicios: los del segundo ejercicio se escriben; los del test tienen opciones.
+const prac = {tipo: 'todos', e: null, resp: null, ver: false, txt: '', n: 0, ok: 0};
+const otroPrac = () => { prac.e = generarPractico(prac.tipo === 'todos' ? undefined : +prac.tipo); prac.resp = null; prac.ver = false; prac.txt = ''; };
+let modoGen = 'practico';
+const cabGen = () => `${banda('ita', 'Ejercicios sin límite', `<p>${modoGen === 'practico' ? 'Con números nuevos cada vez y solo de lo que ha caído en el segundo ejercicio. Escribe el resultado, como en el examen.' : 'Cálculos de los temas del test, con números nuevos cada vez. En los siete exámenes prácticos que hemos reunido solo han caído el cambio de base y la espera media.'}</p>`)}
+    <div class="chips xt-op" role="group" aria-label="Para qué ejercicio"><button type="button" class="chip" data-modo="practico" aria-pressed="${modoGen === 'practico'}">Para los supuestos <b>${PRACTICOS.length}</b></button><button type="button" class="chip" data-modo="test" aria-pressed="${modoGen === 'test'}">Para el test <b>${GENERADORES.length}</b></button></div>`;
+const atarModo = v => $$('[data-modo]', v).forEach(b => { b.onclick = () => { modoGen = b.dataset.modo; itaIlimitados(v); $(`[data-modo=${modoGen}]`, v).focus({preventScroll: true}); }; });
+function practicoSinLimite(v) {
+  if (!prac.e) otroPrac();
+  const e = prac.e, visto = prac.ver, bien = prac.resp === true, cae = PRACTICOS.find(g => g.k === e.k).cae;
+  v.innerHTML = `${cabGen()}<div class="pn-aj"><label class="filtro">Tipo de ejercicio <select><option value="todos">Todos, mezclados</option>${PRACTICOS.map((g, i) => `<option value="${i}">${g.k}</option>`).join('')}</select></label></div>
+    <article class="ficha-q pn"><p class="meta-q">Ha caído en ${cae} de 7 exámenes</p><h2>${e.k}</h2><p class="p-enun gx-q">${esc(e.q)}</p>
+      ${e.tabla ? `<div class="tabla gx-t"><table><thead><tr>${e.tabla[0].map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${e.tabla.slice(1).map(f => `<tr>${f.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}
+      <form class="gx-f"><label class="sr" for="gx-r">Tu resultado</label><input id="gx-r" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Tu resultado"${visto ? ' disabled' : ''}><span>${e.u}</span>${visto ? '' : '<button class="btn btn-sec">Comprobar</button>'}</form>
+      <p class="pn-r ${bien ? 'si' : prac.resp === false ? 'no' : ''}" role="status">${bien ? 'Correcto.' : prac.resp === false && !visto ? 'No coincide. Repásalo o mira cómo se hace.' : ''}</p>
+      ${visto ? `<div class="pn-s"><p><b>Resultado: ${esc(e.r)}${e.u ? ` ${e.u}` : ''}</b></p><ol>${e.s.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>` : ''}
+      <div class="cta">${visto ? '' : '<button type="button" class="btn btn-sec" data-ver>Ver cómo se hace</button>'}<button type="button" class="btn btn-main" data-sig>Otro ejercicio</button><a class="btn btn-sec" href="#/tema?id=${enl(e.c)}">Abrir la clase</a></div></article>
+    <p class="marcador" aria-live="polite">Esta sesión: ${prac.ok} de ${prac.n} bien.</p>
+    <p>SQL, algoritmos, Excel y NATURAL también caen, pero se redactan. Practícalos en <a href="#/supuestos?op=ita">Supuestos</a>.</p>`;
+  const sel = $('select', v), inp = $('#gx-r', v); sel.value = prac.tipo; inp.value = prac.txt;
+  const cuenta = ok => { if (prac.resp !== null) return; prac.n++; if (ok) prac.ok++; contarPregunta('ita', ok); };
+  const pinta = foco => { itaIlimitados(v); $(foco, v)?.focus({preventScroll: true}); };
+  sel.onchange = () => { prac.tipo = sel.value; otroPrac(); pinta('select'); };
+  $('form', v).onsubmit = ev => {
+    ev.preventDefault(); if (visto || !inp.value.trim()) return;
+    const ok = aciertaPractico(e, inp.value); cuenta(ok);
+    prac.txt = inp.value; prac.resp = ok; if (ok) prac.ver = true;
+    pinta(ok ? '[data-sig]' : '#gx-r');
+  };
+  $('[data-ver]', v)?.addEventListener('click', () => { cuenta(false); prac.resp ??= false; prac.txt = inp.value; prac.ver = true; pinta('[data-sig]'); });
+  $('[data-sig]', v).onclick = () => { otroPrac(); pinta('#gx-r'); };
+  atarModo(v);
+}
 export function itaIlimitados(v) {
+  if (modoGen === 'practico') return practicoSinLimite(v);
   if (!gen.e) otro();
   const e = gen.e, ver = gen.resp !== null;
   const boton = (oi, pos) => {
@@ -119,15 +160,15 @@ export function itaIlimitados(v) {
     const marca = estado ? `<span class="o-marca">${estado === 'ok' ? 'Correcta' : 'Tu respuesta'}</span>` : '';
     return `<button type="button" class="opcion" data-pos="${pos}" data-estado="${estado}"><span class="o-letra">${LETRAS[pos]}</span><span class="o-txt">${esc(e.o[oi])}</span>${marca}</button>`;
   };
-  v.innerHTML = `<header class="cab"><h1>Ejercicios sin límite</h1><p class="lead">Se generan al momento con números nuevos, así que no se acaban. Para practicar el cálculo que luego cae en el test y en los supuestos.</p>
-    <label class="filtro">Qué practicar <select><option value="todos">Todos los tipos (${GENERADORES.length})</option>${GENERADORES.map((g, i) => `<option value="${i}">${g.k} (tema ${g.t})</option>`).join('')}</select></label></header>
+  v.innerHTML = `${cabGen()}<div class="pn-aj">
+    <label class="filtro">Tipo de ejercicio <select><option value="todos">Todos los tipos (${GENERADORES.length})</option>${GENERADORES.map((g, i) => `<option value="${i}">${g.k} (tema ${g.t})</option>`).join('')}</select></label></div>
     <div class="ficha-q"><p class="meta-q">${e.k}. Tema ${e.t}: ${esc(titulo(e.t))}</p><p class="enunciado">${esc(e.q)}</p>
       <div class="opciones">${gen.orden.map(boton).join('')}</div>
       ${ver ? `<p class="solucion" role="status">${esc(e.s)}</p>` : ''}
-      <div class="cta"><button type="button" class="btn btn-main" data-sig>Otro ejercicio</button><a class="btn btn-sec" href="#/tema?id=${temaIta(e.t)}&v=apuntes">Repasar el tema</a></div></div>
+      <div class="cta"><button type="button" class="btn btn-main" data-sig>Otro ejercicio</button><a class="btn btn-sec" href="#/tema?id=${enl(temaIta(e.t))}&v=apuntes">Repasar el tema</a></div></div>
     <p class="marcador" aria-live="polite">Esta sesión: ${gen.ok} de ${gen.n} bien.</p>`;
   const sel = $('select', v);
-  sel.value = gen.tipo;
+  sel.value = gen.tipo; atarModo(v);
   sel.onchange = () => { gen.tipo = sel.value; otro(); itaIlimitados(v); };
   $$('.opcion', v).forEach(b => b.onclick = () => {
     if (gen.resp !== null) return;

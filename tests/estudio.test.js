@@ -60,7 +60,7 @@ test('cada tema del programa oficial tiene un identificador propio', () => {
   assert.equal(D.idOficial('ita', 'E', 1), 'ita-e01'); assert.equal(D.idOficial('ita', 'C', 8), 'ita-c8'); assert.equal(D.idOficial('a2', 'IV', 3), 'a2-4-03');
 });
 test('todo tema guiado privado encaja en el programa oficial', {skip: !existsSync('contenido')}, () => {
-  for (const t of reunir({dir: 'contenido'}).temas) if (t.op !== 'comun') assert.ok(idsOficiales.includes(t.id), `${t.id} no aparece en el temario`);
+  for (const t of reunir({dir: 'contenido'}).temas) if (!['comun', 'itap'].includes(t.op)) assert.ok(idsOficiales.includes(t.id), `${t.id} no aparece en el temario`);
 });
 
 test('la situación de un tema distingue pendiente, iniciado, repaso y dominado', () => {

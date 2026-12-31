@@ -15,6 +15,7 @@ import * as C from './complejos.js';
 import * as K from './numerico.js';
 import * as T from './taylor.js';
 import * as V from './vectores.js';
+import * as Z from './reales.js';
 
 export const familias = [
   {det: M.determinante, inverse: M.inversa, rowoperations: M.filas, orthogonal: M.ortogonal},
@@ -35,6 +36,13 @@ familias[11] = {system: E.sistemaComplejo, triangular: E.sistemaTriangular};
 familias[12] = {cosine: F.coseno, sine: F.seno, heat: F.calor, wave: F.onda, parseval: F.parseval};
 familias[13] = {divergence: V.divergencia, gradient: V.gradiente, curl: V.rotacional, line: V.circulacion, arclength: V.lineaEscalar, surface: V.superficie, flux: V.flujo, stokes: V.stokes, conservative: V.conservativo};
 familias[14] = {mixed: V.mixto, moment: V.momento, distanceplane: V.distanciaPlano, parallelogram: V.areaVectores};
+
+// Tipos sacados de los ejercicios de problemas reales.
+Object.assign(familias[1], {parametervalue: Z.valorParametro, invariantlines: Z.rectasInvariantes});
+Object.assign(familias[4], {quadraticden: Z.denominadorCuadratico, arctansub: Z.cambioArcotangente});
+Object.assign(familias[5], {areatangents: Z.areaTangentes, arealog: Z.areaLogaritmo, integralextrema: Z.integralExtremos, revolution: Z.elipsoide, hermite: Z.hermite});
+Object.assign(familias[6], {curvedregion: Z.recintoCurvo});
+Object.assign(familias[10], {doubleroot: Z.raizDoble});
 
 // Marca de los códigos nuevos. Sin ella, el código es de los generadores antiguos.
 export const MARCA = 'x2-';

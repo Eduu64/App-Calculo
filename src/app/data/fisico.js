@@ -65,7 +65,7 @@ export const fmtMarca = (p, v) => p.unidad === 'tiempo' ? seg(v) : p.unidad === 
 export function plan(nivel) {
   const N = NIVELES.find(x => x.id === nivel), sem = [];
   for (let w = 1; w <= N.semanas; w++) {
-    const descarga = w === N.semanas, k = (w - 1) / Math.max(1, N.semanas - 2); // 0 → 1 a lo largo del plan
+    const descarga = w === N.semanas, k = descarga ? .35 : (w - 1) / Math.max(1, N.semanas - 2); // 0 → 1 a lo largo del plan; la descarga vuelve atrás
     const lerp = (a, b) => Math.round(a + (b - a) * Math.min(1, k));
     const s = [];
     if (nivel === 'principiante') {
@@ -119,7 +119,7 @@ export function plan(nivel) {
         'Una vez por semana, test de flexiones y plancha con técnica estricta: no pierdas lo ganado.',
         `Piscina: ${lerp(200, 500)} m continuos variando estilos.`]});
     }
-    if (descarga) s.forEach(x => { x.items = [...x.items.map(i => i.replace(/(\d+) series/, (m, n) => `${Math.max(2, Math.round(n * .6))} series`)), 'Semana de descarga: hazlo todo más suave y deja 2 días antes del test.']; });
+    if (descarga) s.forEach(x => { x.items = [...x.items.map(i => i.replace(/(\d+) series/, (m, n) => `${Math.max(2, Math.round(n * .6))} series`)), nivel === 'academia' ? 'Semana de descarga: menos volumen para llegar fresco.' : 'Semana de descarga: menos volumen. Deja 2 días libres antes del test.']; });
     if (descarga && nivel !== 'academia') s.push({tipo: 'test', t: 'Simulacro de las 5 pruebas', ej: ['flexiones', 'plancha', 'sprint', 'carrera', 'natacion'], items: ['Haz las pruebas en el orden real y apunta tus marcas en «Mis marcas».']});
     s.forEach((x, i) => { x.id = `${nivel}-${w}-${i}`; });
     sem.push({w, descarga, s});

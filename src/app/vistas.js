@@ -1,3 +1,4 @@
+import {enl} from './enlace.js';
 import {personaje, ICONO} from './arte.js';
 import {CIFRAS, CONVOCATORIAS, REQUISITOS, FASES, PRUEBAS, NO_VERIFICADO, FUENTES, ESTADO} from './data/oposicion.js';
 import {DATA, TOP, PDF, FRECUENCIA, AREAS, area, debiles, BANCO, encaja, barajar, preparar} from './banco.js';
@@ -6,6 +7,10 @@ import {BLOQUES, ORDEN_FICHAS, BOE_PROGRAMA, oficiales} from './data/programa.js
 import {landingIng, activar} from './landing/landing.js';
 import {indiceLateral} from './academia/detalles.js';
 import {ESQUEMAS} from './esquemas.js';
+import {extra} from './estudio/temas.js';
+import {banda} from './estudio/hoja.js';
+import {contarPregunta} from './estudio/datos.js';
+import {FAM, crearProblema, leerNumero, acierta} from '../generators/problemas.js';
 import {datos, racha, borrar, exportar, importar, registrar} from './store.js';
 import {$, $$, esc, fmt, mates, prioridad, reducido, carruselHTML, carruseles} from './ui.js';
 
@@ -33,7 +38,7 @@ export function inicio(v) {
   const trucos = carruselHTML('car-trucos', 'Trucos que dan puntos', DATA.T.filter(t => t.p !== 'C').map(t => `<article class="truco-card truco-${t.a}">
       <p class="tc-tema">${esc(TOP[t.id === 'f-mec' ? 'f-din' : t.id]?.[0] ?? t.n)} ${prioridad(t.p)}</p>
       <p class="tc-txt">${t.tr[0]}</p>
-      <a class="enlace" href="#/temario?t=${t.id}">Ver el tema completo</a></article>`), '<p class="car-sub">Uno por tema, sacados del temario. Desliza o usa las flechas.</p>');
+      <a class="enlace" href="#/temario?t=${enl(t.id)}">Ver el tema completo</a></article>`), '<p class="car-sub">Uno por tema, sacados del temario. Desliza o usa las flechas.</p>');
   const cae = `<div class="l-cae"><div><h3>Matemáticas</h3><p>Porcentaje de las ${nM} preguntas de test clasificadas en 7 exámenes oficiales. La letra indica la prioridad de estudio.</p>${barras(fm.slice(0, 8), nM)}</div>
     <div><h3>Física</h3><p>Porcentaje de las ${nF} preguntas de Física clasificadas, sin Química.</p>${barras(ff.slice(0, 8), nF)}</div></div>`;
   v.innerHTML = landingIng({fases: FASES, cifras: CIFRAS.map(c => ({...c, url: FUENTES[c.f].url, ref: esc(FUENTES[c.f].ref)})), cae, trucos});
@@ -110,7 +115,7 @@ function temarioIndice(v) {
   const vale = (o, b) => filtroTemario === 'all' || b.area === filtroTemario || o.fichas.some(id => ficha(id).p === filtroTemario);
   const fila = o => {
     const f = ficha(o.fichas[0]);
-    return `<li class="pg-tema"><a href="#/temario?t=${f.id}"><span class="pg-n">${o.n}</span>
+    return `<li class="pg-tema"><a href="#/temario?t=${enl(f.id)}"><span class="pg-n">${o.n}</span>
       <span class="pg-txt"><b>${o.titulo}</b><span>${o.epigrafes}</span></span>
       <span class="pg-meta">${prioridad(f.p)}${PLUS[f.id]?.esq ? '<span class="t-tag">Con esquema</span>' : ''}${barraAcierto(aciertoTema(f.id))}</span></a></li>`;
   };
@@ -147,7 +152,7 @@ function temaVista(v, t) {
     ['s-programa', 'Qué pide el programa'], ['s-esencial', 'Lo esencial'], x.sec && ['s-teoria', 'Teoría'], esq && ['s-esquema', 'Esquema'], ['s-formulas', 'Fórmulas'],
     x.met && ['s-metodo', 'Método'], x.ej && ['s-ejemplo', 'Ejemplo resuelto'], ['s-trucos', 'Trucos y trampas'], ['s-test', 'Ponte a prueba']
   ].filter(Boolean);
-  const nav = (o, rot) => o ? `<a class="t-paso t-paso-${rot}" href="#/temario?t=${o.id}"><span class="t-paso-l">${rot === 'ant' ? 'Tema anterior' : 'Tema siguiente'}</span><span class="t-paso-n">${esc(o.n)}</span></a>` : '<span></span>';
+  const nav = (o, rot) => o ? `<a class="t-paso t-paso-${rot}" href="#/temario?t=${enl(o.id)}"><span class="t-paso-l">${rot === 'ant' ? 'Tema anterior' : 'Tema siguiente'}</span><span class="t-paso-n">${esc(o.n)}</span></a>` : '<span></span>';
   v.innerHTML = `
   <nav class="migas" aria-label="Estás en"><a href="#/temario">Temario</a><span aria-hidden="true">/</span><span>${AREA_N[t.a]}</span></nav>
   <header class="tema-cab tema-cab-${t.a}">
@@ -161,7 +166,7 @@ function temaVista(v, t) {
     ${ac ? `<div class="tema-ac"><span class="k-n">${fmt(ac.pc * 100, 0)} %</span><span class="k-l">de acierto en ${ac.n} preguntas</span>${barraAcierto(ac)}</div>` : ''}
   </header>
   <div class="tema-grid">
-    <aside class="tema-indice"><p class="ti-tit">En este tema</p><ol>${secciones.map(([id, l]) => `<li><a href="#/temario?t=${t.id}" data-ir="${id}">${l}</a></li>`).join('')}</ol></aside>
+    <aside class="tema-indice"><p class="ti-tit">En este tema</p><ol>${secciones.map(([id, l]) => `<li><a href="#/temario?t=${enl(t.id)}" data-ir="${id}">${l}</a></li>`).join('')}</ol></aside>
     <article class="tema-cuerpo">
       <section id="s-programa" class="ts"><h2>Qué pide el programa</h2><ul class="t-ideas">${prog.map(o => `<li><b>Tema ${o.n}. ${o.titulo}.</b> ${o.epigrafes}</li>`).join('')}</ul></section>
       <section id="s-esencial" class="ts"><h2>Lo esencial</h2><ul class="t-ideas">${t.ideas.map(y => `<li>${y}</li>`).join('')}</ul></section>
@@ -217,19 +222,52 @@ function temaVista(v, t) {
 }
 
 let filtroProb = 'all';
-export function problemas(v) {
-  const items = DATA.P.filter(p => filtroProb === 'all' || p.a === filtroProb);
+const MODOS = {nuevos: ['Con números nuevos', 'Problemas de varios apartados que cambian de números. Escribe tu resultado y compruébalo: vale con un 1 % de margen.'], reales: ['De exámenes reales', 'Enunciados de los exámenes de 2010, 2011 y 2019, reescritos, con solución propia comprobada con cálculo numérico.'], modelos: ['Modelos', 'Los modelos que más se repiten en la parte de desarrollo.']};
+let modoProb = 'nuevos', actualProb = null, reales = [];
+const semilla = () => 1 + Math.floor(Math.random() * 99999);
+/** Problema largo con números nuevos: cada apartado se comprueba y se explica por separado. */
+function nuevoHTML() {
+  const fs = FAM.filter(f => filtroProb === 'all' || f.a === filtroProb);
+  if (!actualProb || !fs.some(f => f.k === actualProb.k)) actualProb = crearProblema(fs[Math.floor(Math.random() * fs.length)].k, semilla());
+  const p = actualProb;
+  return `<div class="ajustes pn-aj"><label>Tipo de problema <select data-fam>${fs.map(f => `<option value="${f.k}"${f.k === p.k ? ' selected' : ''}>${f.tit}</option>`).join('')}</select></label><button type="button" class="btn btn-main" data-otro>Otros números</button><button type="button" class="btn btn-sec" data-azar>Otro tipo al azar</button></div>
+  <article class="prob pn"><p class="p-tipo">${p.a === 'mat' ? 'Matemáticas' : 'Física'}. Ejercicio ${p.sem}</p><h2>${p.tit}</h2><div class="p-enun">${p.e}</div>
+    <ol class="pn-l">${p.partes.map((x, i) => `<li data-i="${i}"><p id="pn-${i}">${x.q}</p>${x.v === undefined ? '' : `<form class="pn-f"><input aria-labelledby="pn-${i}" inputmode="text" autocomplete="off" placeholder="Tu resultado">${x.u ? `<span>${x.u}</span>` : ''}<button class="btn btn-sec">Comprobar</button></form>`}<p class="pn-r" role="status"></p><button type="button" class="enlace-btn" data-sol>Ver cómo se hace</button><div class="pn-s" hidden>${x.s}</div></li>`).join('')}</ol></article>`;
+}
+function atarNuevo(v) {
+  const p = actualProb, pon = (k, s) => { actualProb = crearProblema(k, s); problemas(v); };
+  $('[data-fam]', v).onchange = e => pon(e.target.value, semilla());
+  $('[data-otro]', v).onclick = () => pon(p.k, semilla());
+  $('[data-azar]', v).onclick = () => { const o = FAM.filter(f => f.k !== p.k && (filtroProb === 'all' || f.a === filtroProb)); pon(o[Math.floor(Math.random() * o.length)].k, semilla()); };
+  $$('.pn-l li', v).forEach(li => {
+    const x = p.partes[li.dataset.i], r = $('.pn-r', li), b = $('[data-sol]', li), f = $('form', li); let hecho = false;
+    b.onclick = () => { $('.pn-s', li).hidden = false; b.hidden = true; hecho = true; };
+    if (f) f.onsubmit = e => {
+      e.preventDefault(); const n = leerNumero($('input', f).value);
+      if (n === null) { r.className = 'pn-r'; r.textContent = 'Escribe un número: 3,5, -5/4 o 1,2e6.'; return; }
+      const ok = acierta(n, x.v); r.className = `pn-r ${ok ? 'si' : 'no'}`; r.textContent = ok ? 'Correcto.' : acierta(-n, x.v) ? 'El valor es ese, pero revisa el signo.' : 'No coincide. Repasa las unidades o mira cómo se hace.';
+      if (!hecho) { hecho = true; contarPregunta('ing', ok); }
+    };
+  });
+}
+
+export async function problemas(v) {
+  if (!reales.length) reales = await extra('problemas-ing').catch(() => null) || [];
+  if (modoProb === 'reales' && !reales.length) modoProb = 'modelos';
+  const items = (modoProb === 'reales' ? reales : DATA.P).filter(p => filtroProb === 'all' || p.a === filtroProb);
   v.innerHTML = `
-  <header class="cab"><h1>Problemas resueltos tipo examen</h1>
-  <p class="lead">Los modelos que más se repiten en la parte de desarrollo. Intenta cada uno antes de mirar y descubre la solución paso a paso.</p></header>
+  ${banda('ing', 'Problemas de examen', `<p>${MODOS[modoProb][1]}</p>`)}
+  <div class="chips pn-m xt-op" role="group" aria-label="Qué problemas">${Object.entries(MODOS).filter(([k]) => k !== 'reales' || reales.length).map(([k, [n]]) => `<button type="button" class="chip" aria-pressed="${modoProb === k}" data-m="${k}">${n}${k === 'reales' ? ` <b>${reales.length}</b>` : k === 'modelos' ? ` <b>${DATA.P.length}</b>` : ''}</button>`).join('')}</div>
   <div class="chips" role="group" aria-label="Filtrar problemas">${[['all', 'Todos'], ['mat', 'Matemáticas'], ['fis', 'Física']].map(([k, l]) => `<button type="button" class="chip" aria-pressed="${filtroProb === k}" data-f="${k}">${l}</button>`).join('')}</div>
-  <div class="probs">${items.map((p, i) => `<article class="prob" data-i="${i}">
-    <p class="p-tipo">${esc(p.tipo.replace(" · ", ": "))}</p><h3>${esc(p.tit)}</h3><div class="p-enun">${p.e}</div>
+  ${modoProb === 'nuevos' ? nuevoHTML() : `<div class="probs">${items.map((p, i) => `<article class="prob" data-i="${i}">
+    <p class="p-tipo">${p.org ? `Examen de ${esc(p.org)}. ${esc(p.tipo)}` : esc(p.tipo.replace(" · ", ": "))}</p><h3>${esc(p.tit)}</h3><div class="p-enun">${p.e}</div>
     <ol class="p-pasos">${p.st.map(s => `<li hidden>${s}</li>`).join('')}</ol>
     <div class="p-res" hidden><p><b>Resultado:</b> ${p.sol}</p><div class="caja truco"><h4>Truco</h4>${p.tr}</div></div>
     <div class="p-acc"><button type="button" class="btn btn-sec" data-paso>Ver el primer paso</button><button type="button" class="enlace-btn" data-todo>Ver la solución completa</button></div>
-  </article>`).join('')}</div>`;
+  </article>`).join('')}</div>`}`;
   $$('[data-f]', v).forEach(b => b.onclick = () => { filtroProb = b.dataset.f; problemas(v); });
+  $$('[data-m]', v).forEach(b => b.onclick = () => { modoProb = b.dataset.m; problemas(v); });
+  if (modoProb === 'nuevos') { atarNuevo(v); mates(v); return; }
   $$('.prob', v).forEach(art => {
     const pasos = $$('.p-pasos li', art), res = $('.p-res', art), bp = $('[data-paso]', art), bt = $('[data-todo]', art);
     const fin = () => { res.hidden = false; bp.hidden = bt.hidden = true; };

@@ -178,7 +178,7 @@ export function compilarTema(src, archivo, P, {sims, minimo = true} = {}) {
   const x = {id, op: meta.oposicion, bloque: meta.bloque, n: Number(meta.n), titulo: meta.titulo, min: Number(meta.minutos), dif: Number(meta.dificultad), estado: meta.estado, rev: meta.revisado, objetivos: (meta.objetivos || '').split(';').map(s => s.trim()).filter(Boolean), rel: (meta.relacionados || '').split(',').map(s => s.trim()).filter(Boolean), oficial: meta.oficial || '',
     antes: R('antes'), sencilla: R('sencilla'), mapa: R('mapa'), desarrollo, confusiones: R('confusiones'), memorizar: R('memorizar'), trampas: R('trampas'), chuleta: R('chuleta'), fuentes: R('fuentes'),
     tarjetas: tarjetas(sec.tarjetas || '', id, P), test: preguntas(sec.test || '', id, P, anclas), ejercicios: ejercicios(sec.ejercicios || '', id, P, sims), supuestos: supuestos(sec.supuestos || '', id, P, sims)};
-  if (minimo && meta.oposicion !== 'comun') {
+  if (minimo && !['comun', 'itap'].includes(meta.oposicion)) {
     for (const s of ['antes', 'sencilla', 'mapa', 'memorizar', 'trampas', 'chuleta', 'fuentes', 'confusiones']) if (!x[s]) P.add(id, `falta la sección «${s}»`);
     if (desarrollo.length < 3) P.add(id, 'el desarrollo necesita al menos 3 apartados');
     if (x.tarjetas.length < 10) P.add(id, `solo ${x.tarjetas.length} tarjetas (mínimo 10)`);

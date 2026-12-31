@@ -1,12 +1,26 @@
 // Progreso de los temas guiados, común a las tres oposiciones. Convive con cipet.v2, ita.v1 y el laboratorio, que no se tocan.
 const KEY = 'academia.v3', DIA = 864e5;
-export const vacio = () => ({v: 3, t: {}, q: {}, f: {}, e: {}, fav: [], rep: [], notas: {}, sub: {}, err: {}, ses: [], sims: [], dias: {}, ult: {}, cfg: {}, conf: {}, cs: {}});
+export const vacio = () => ({v: 3, t: {}, q: {}, f: {}, e: {}, fav: [], rep: [], notas: {}, sub: {}, err: {}, ses: [], sims: [], dias: {}, ult: {}, cfg: {}, conf: {}, cs: {}, ex: {}, enc: null, prac: {}});
 let mem = null, almacen = globalThis.localStorage, pend = 0;
 export const usarAlmacen = a => { almacen = a; mem = null; }; // para las pruebas
+const MARCA = /<[a-z!/]/i, conNota = x => x && typeof x === 'object' && Number.isFinite(x.nota);
+/** Quita de un dato guardado todo texto o clave con etiquetas: una copia manipulada no puede pintar nada en la página. */
+function limpio(x) {
+  if (typeof x === 'string') return MARCA.test(x) ? '' : x;
+  if (Array.isArray(x)) return x.map(limpio);
+  if (!x || typeof x !== 'object') return x;
+  return Object.fromEntries(Object.entries(x).filter(([k]) => !MARCA.test(k) && !(k in Object.prototype)).map(([k, v]) => [k, limpio(v)]));
+}
 /** Completa un registro leído del navegador y descarta los campos con un tipo que no toca. */
 export function sanear(base, j) {
   const clase = x => Array.isArray(x) ? 'lista' : x === null ? 'nulo' : typeof x, r = {...base, ...(clase(j) === 'object' ? j : {})};
   for (const k in base) if (base[k] !== null && clase(r[k]) !== clase(base[k])) r[k] = base[k];
+  // Las notas y los subrayados son texto libre y se escapan al pintarlos. En lo demás no cabe HTML.
+  for (const k in r) if (k !== 'notas' && k !== 'sub') r[k] = limpio(r[k]);
+  if (Array.isArray(r.sims)) r.sims = r.sims.filter(conNota);
+  if (r.enc && !/^#\//.test(r.enc.url)) r.enc = null; // solo puede llevar a una pantalla de la app
+  if (Array.isArray(r.prac?.h)) r.prac.h = r.prac.h.filter(h => Array.isArray(h?.p) && h.p.every(Number.isFinite));
+  for (const k in r.ex) r.ex[k] = Array.isArray(r.ex[k]) ? r.ex[k].filter(conNota) : [];
   return r;
 }
 // Si otra pestaña guarda, lo que hay en memoria ya es antiguo: se vuelve a leer antes de escribir encima.
@@ -32,7 +46,8 @@ export const dia = (ms = Date.now()) => new Date(ms).toLocaleDateString('sv');
 /** Fecha de hace `n` días de calendario. Restar 24 horas falla los días en que cambia la hora. */
 export const diaAtras = (n, ms = Date.now()) => { const f = new Date(ms); f.setHours(12, 0, 0, 0); f.setDate(f.getDate() - n); return dia(f); };
 export const tema = id => d().t[id] ??= {seg: 0};
-export const opDe = id => id.split('-')[0];
+/** Las clases de supuestos de ITA llevan su propio prefijo, pero cuentan como ITA. */
+export const opDe = id => { const o = id.split('-')[0]; return o === 'itap' ? 'ita' : o; };
 const temaDe = id => id.split('/')[0];
 
 function actividad(op, k, n = 1) { const x = d().dias[dia()] ??= {}; const o = x[op] ??= {q: 0, ok: 0, f: 0, e: 0, seg: 0}; o[k] = (o[k] || 0) + n; }
@@ -52,10 +67,12 @@ export function contarPregunta(op, ok) { actividad(op, 'q'); if (ok) actividad(o
 /** Seguridad con que se contesta: s, d o a. Guarda [respuestas, aciertos] por oposición. */
 export function anotarSeguridad(op, nivel, ok) { const r = (d().conf[op] ??= {})[nivel] ??= [0, 0]; r[0]++; if (ok) r[1]++; }
 export const confiados = prefijo => Object.keys(d().cs).filter(k => k.startsWith(prefijo));
-export function responder(q, ok, seg = 0, nivel = '') {
+export function responder(q, ok, seg = 0, nivel = '', elegida) {
   const x = d(); x.q[q.id] = repasar(x.q[q.id], ok); if (seg) x.q[q.id].s = Math.round(((x.q[q.id].s || seg) + seg) / 2);
   const t = tema(temaDe(q.id)); (t.h ??= []).push([ok ? 1 : 0, dia()]); if (t.h.length > 40) t.h.shift();
   if (ok) delete x.err[q.id];
+  // La opción equivocada se guarda para el cuaderno de fallos.
+  if (ok) delete x.q[q.id].e; else if (elegida !== undefined) x.q[q.id].e = elegida;
   const op = opDe(q.id);
   if (nivel) anotarSeguridad(op, nivel, ok);
   if (ok) delete x.cs[q.id]; else if (nivel === 's') x.cs[q.id] = 1;
@@ -106,7 +123,8 @@ export function importarTodo(txt) {
   const j = JSON.parse(txt);
   if (j.version === 2 && j.temas) { almacen.setItem('cipet.v2', JSON.stringify({temas: j.temas, fallos: j.fallos || {}, sims: j.sims || [], dias: j.dias || {}})); return 'Progreso antiguo de Ingenieros recuperado.'; }
   if (j.formato !== 'academia-oposiciones' || j.academia?.v !== 3) throw new Error('El archivo no es una copia de progreso de esta aplicación.');
-  for (const [k, v] of Object.entries(j.otras || {})) if (typeof v === 'string') almacen.setItem(k, v);
+  // Solo se recuperan los registros de esta aplicación, y solo si se pueden leer.
+  for (const [k, v] of Object.entries(j.otras || {})) if (typeof v === 'string' && /^(cipet\.|ita\.v1$|calculo-|tema$|academia\.)/.test(k) && v.length < 4e6) almacen.setItem(k, v);
   mem = sanear(vacio(), j.academia); traerHechosIta(); guardar();
   return `Copia del ${new Date(j.fecha).toLocaleDateString('es-ES')} recuperada (${ANTIGUAS.filter(k => j.otras?.[k]).length + 1} registros de progreso).`;
 }
