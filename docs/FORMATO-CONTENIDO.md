@@ -41,6 +41,20 @@ Texto
 
 Tipos: `definicion`, `importante`, `formula`, `ejemplo`, `aviso`, `error`, `trampa`, `truco`, `ley`, `avanzado`, `sencillo`, `memoriza`, `examen`. `ley` es solo para texto o referencia legal contrastada en el BOE.
 
+### Ejercicio resuelto dentro del desarrollo
+
+```
+:::resuelto Título | Propio
+:::resuelto Título | Examen · 2019, escala técnica, problema 1
+:::resuelto Título | Adaptado · 2010, escala de oficiales, pregunta 4 (datos cambiados)
+Enunciado.
+
+**Fórmula clave.** …  **Paso a paso.** …  **Resultado.** …  **Para el examen.** …
+:::
+```
+
+El origen es obligatorio. En Ingenieros no se escriben a mano en cada tema: están en `contenido/ing-resueltos/*.txt`, cada uno con su comprobación numérica, y `python tools/contenido/resueltos.py --poner` los comprueba y los coloca.
+
 ## Diagramas (siempre con título, que hace de texto alternativo)
 
 ```
@@ -118,6 +132,18 @@ D: 1
 ```
 
 Cuatro opciones y una sola correcta (la app baraja el orden, así que no uses «todas las anteriores» ni «a y b»). `#` es la dificultad de 1 a 3. `!` es la procedencia: `propia` (por defecto, no hace falta escribirla), `oficial`, `adaptada` o `academia`. **Una pregunta solo es `oficial` si se ha leído en un examen real, y su referencia es obligatoria.**
+
+## Banco de preguntas (contenido/banco/*.txt)
+
+Tablas de conceptos que se excluyen entre sí. El compilador saca de cada fila una pregunta directa, otra inversa y, de cada dos filas, una de «señala la pareja incorrecta». Las opciones falsas son las demás filas de la tabla.
+
+```
+@@ ita-e22,a2-2-08 | ¿Qué hace {t}? | ¿Qué protocolo {d}?
+TCP = entrega los bytes en orden y sin pérdidas
+UDP = envía datagramas sin establecer conexión
+```
+
+Cuatro filas como mínimo y mejor seis. Dos filas no pueden ser ciertas a la vez para la misma pregunta, y la definición no puede contener el nombre. Las preguntas de cálculo salen de `numericas.js` e `ita-gen.js` con semillas fijas. Todas llevan la procedencia `propia`. La edición pública no incluye este banco.
 
 ## Ejercicios resueltos (modo profesor)
 

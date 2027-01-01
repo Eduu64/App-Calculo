@@ -52,3 +52,28 @@ test('los problemas de exámenes reales no llevan «<» que rompa el HTML', asyn
   const {existsSync, readFileSync} = await import('node:fs'), f = 'contenido/extras/problemas-ing.json'; if (!existsSync(f)) return t.skip('sin contenido privado');
   for (const p of JSON.parse(readFileSync(f, 'utf8'))) for (const x of [p.e, ...p.st, p.sol, p.tr]) assert.doesNotMatch(x, /<(?!\/?b>)[a-zA-Z]/, `${p.id}: ${x}`);
 });
+// Las familias nuevas, comprobadas sin sus fórmulas: integrando el movimiento, con conservación o sumando series.
+test('los problemas añadidos coinciden con un cálculo independiente', () => {
+  const G = 9.81, gr = Math.PI / 180, dec = s => +s.replace('{,}', '.');
+  const euler = (f, y, T, n = 20000) => { const h = T / n; let t = 0; for (let i = 0; i < n; i++) { const a = f(t, y), m = y.map((x, j) => x + h / 2 * a[j]), b = f(t + h / 2, m); y = y.map((x, j) => x + h * b[j]); t += h; } return y; };
+  for (let s = 1; s <= 12; s++) {
+    let p = crearProblema('tiro', s), [h, v, A] = [0, 1, 2].map(i => num(p.e, i)), T = p.partes[1].v, y = euler((t, [, , a, b]) => [a, b, 0, -G], [0, h, v * Math.cos(A * gr), v * Math.sin(A * gr)], T);
+    assert.ok(Math.abs(y[1]) < .02, 'toca el suelo'); cerca(p.partes[2].v, y[0], 'alcance'); cerca(p.partes[3].v, Math.hypot(y[2], y[3]), 'velocidad final');
+    p = crearProblema('sistema', s); const M = p.e.match(/pmatrix\}(-?\d+)&(-?\d+)\\\\(-?\d+)&(-?\d+)/).slice(1).map(Number), X = p.e.match(/X\(0\)=\((-?\d+),(-?\d+)\)/).slice(1).map(Number);
+    cerca(p.partes[3].v, euler((t, [a, b]) => [M[0] * a + M[1] * b, M[2] * a + M[3] * b], X, .5)[0], 'sistema');
+    p = crearProblema('mezcla', s); const [V, m0, Q] = [0, 1, 2].map(i => num(p.e, i)), c = dec(p.e.match(/con \$([\d{},]+)\$/)[1]), t = +p.partes[2].q.match(/\d+/)[0];
+    cerca(p.partes[2].v, euler((_, [m]) => [Q * c - Q * m / V], [m0], t)[0], 'sal');
+    p = crearProblema('poleas', s); const [m, B, mu, W] = [+p.e.match(/de (\d+) kg está/)[1], +p.e.match(/de (\d+)°/)[1], dec(p.e.match(/mu=([\d{},]+)\$/)[1]), +p.e.match(/otro de (\d+) kg/)[1]], a = p.partes[1].v;
+    cerca(p.partes[2].v - m * G * Math.sin(B * gr) - mu * m * G * Math.cos(B * gr), m * a, 'bloque del plano');
+    p = crearProblema('balistico', s); const [g, vb, Mb, L] = [0, 1, 2, 3].map(i => num(p.e, i)), vv = p.partes[0].v, H = p.partes[1].v / 100; cerca(g / 1000 * vb, (g / 1000 + Mb) * vv, 'momento'); cerca(L * (1 - Math.cos(p.partes[2].v * gr)), H, 'altura'); cerca(100 * (1 - (g / 1000 + Mb) * vv * vv / (g / 1000 * vb * vb)), p.partes[3].v, 'energía perdida');
+    p = crearProblema('satelite', s); const d = 6.37e6 + +p.e.match(/a (\d+) km/)[1] * 1e3; cerca(p.partes[0].v ** 2 / d, p.partes[2].v, 'centrípeta = gravedad'); cerca((p.partes[1].v * 60) ** 2 / d ** 3, 4 * Math.PI ** 2 / (G * 6.37e6 ** 2), 'Kepler');
+    p = crearProblema('rodadura', s); const k = /esfera/.test(p.e) ? .4 : /cilindro/.test(p.e) ? .5 : 1, mm = +p.e.match(/de (\d+) kg/)[1], an = +p.e.match(/de (\d+)°/)[1], l = +p.e.match(/y (\d+) m/)[1]; cerca(.5 * (1 + k) * p.partes[1].v ** 2, G * l * Math.sin(an * gr), 'energía'); cerca(mm * G * Math.sin(an * gr) - p.partes[2].v, mm * p.partes[0].v, 'Newton');
+    p = crearProblema('rlc', s); const [VV] = [+p.e.match(/de (\d+) V/)[1]], I = p.partes[1].v; cerca(VV * I * p.partes[2].v, p.partes[3].v, 'potencia'); const LL = +p.e.match(/L=(\d+)/)[1] / 1e3, C = +p.e.match(/C=(\d+)/)[1] / 1e6, w = 2 * Math.PI * p.partes[4].v; cerca(w * LL, 1 / w / C, 'resonancia'); cerca(VV, I * Math.hypot(+p.e.match(/R=(\d+)/)[1], 100 * Math.PI * LL - 1 / (100 * Math.PI * C)), 'tensión');
+    p = crearProblema('varilla', s); cerca(p.partes[2].v * +p.e.match(/a (\d+) m\/s/)[1], p.partes[3].v, 'potencia mecánica = eléctrica'); cerca(p.partes[0].v * p.partes[1].v, p.partes[3].v, 'VI');
+    p = crearProblema('rendijas', s); const lam = num(p.e, 0) * 1e-9, sep = dec(p.e.match(/\$([\d{},]+)\$ mm/)[1]) / 1e3, D = +p.e.match(/a (\d+) m\./)[1], x = p.partes[1].v / 1e3, n = +p.partes[1].q.match(/\d+/)[0]; cerca(Math.hypot(D, x + sep / 2) - Math.hypot(D, x - sep / 2), n * lam, 'camino');
+    p = crearProblema('calor', s); const [mh, T0, Ma, Ti] = [+p.e.match(/echan (\d+)/)[1], +p.e.match(/a \$(-\d+)/)[1], +p.e.match(/en (\d+) g/)[1], +p.e.match(/a (\d+) °C/)[1]], f = p.partes[2].v; cerca(Ma * 4.18 * (Ti - f), mh * (2.1 * -T0 + 334 + 4.18 * f), 'balance'); cerca(p.partes[3].v, simpson(z => Ma * 4.18 / z, Ti + 273.15, f + 273.15), 'entropía');
+    p = crearProblema('fourier', s); const Am = +p.e.match(/f\(x\)=(\d+)/)[1], La = +p.e.match(/lt (\d+)\$/)[1]; cerca(2 / La * simpson(z => Am * Math.sin(Math.PI * z / La), 0, La), p.partes[1].v, 'b1');
+    p = crearProblema('planos', s); const P = p.e.match(/P=\(([^)]+)\)/)[1].split(',').map(Number), nn = ['x', 'y', 'z'].map(z => { const q = p.e.split('plano')[1].match(new RegExp(`(\\d*)${z}`))[1]; return q ? +q : 1; }), dd = +p.e.match(/=(-?\d+)\$\./)[1], u = (p.partes[1].v - P[0]) / nn[0], R = P.map((z, i) => z + u * nn[i]); cerca(R.reduce((q, z, i) => q + z * nn[i], 0), dd, 'la proyección está en el plano'); cerca(Math.hypot(...R.map((z, i) => z - P[i])), p.partes[0].v, 'distancia');
+    p = crearProblema('potencial', s); const pa = p.e.match(/F=\((\d+)xy\+(\d+),\\ (\d*)x\^2([+-]\d+)y/), [ex, ey] = p.partes[2].q.match(/\((\d+),(\d+)\)/).slice(1).map(Number); cerca(simpson(z => (pa[1] * z * ex * z * ey + +pa[2]) * ex + ((+pa[3] || 1) * z * z * ex * ex + +pa[4] * z * ey) * ey, 0, 1), p.partes[2].v, 'trabajo');
+  }
+});

@@ -1,7 +1,8 @@
 import {BANCO, TOP, AREAS, area, encaja, generada, preparar, barajar, simulacro, debiles, porId, DATA} from './banco.js';
 import {datos, registrar, registrarSimulacro} from './store.js';
 import {personaje} from './arte.js';
-import {anotarSeguridad} from './estudio/datos.js';
+import {anotarSeguridad, responder} from './estudio/datos.js';
+import {cargar} from './estudio/temas.js';
 import {segurHTML, atarSegur, trasSegur} from './estudio/seguridad.js';
 import {$, $$, esc, fmt, mates, prioridad, reloj, transicion} from './ui.js';
 
@@ -14,7 +15,7 @@ function opciones(q, elegida, revelar) {
     if (revelar) { if (oi === 0) estado = 'ok'; else if (pos === elegida) estado = 'ko'; }
     else if (pos === elegida) estado = 'sel';
     const marca = estado === 'ok' ? '<span class="o-marca">Correcta</span>' : estado === 'ko' ? '<span class="o-marca">Tu respuesta</span>' : '';
-    return `<button type="button" class="opcion" data-pos="${pos}" data-estado="${estado}" ${revelar ? 'aria-disabled="true"' : ''}><span class="o-letra">${LETRAS[pos]}</span><span class="o-txt">${q.o[oi]}</span>${marca}</button>`;
+    return `<button type="button" class="opcion" data-pos="${pos}" data-estado="${estado}" ${revelar ? 'aria-disabled="true"' : ''}><span class="o-letra">${LETRAS[pos]}</span><span class="o-txt">${q.o[oi]}${revelar && oi && q.x?.[oi] ? `<small class="o-x">${q.x[oi]}</small>` : ''}</span>${marca}</button>`;
   }).join('');
 }
 
@@ -29,29 +30,53 @@ function filtroSelect(actual) {
 }
 
 // ---------- Entrenamiento libre ----------
-const st = {f: 'all', modo: 'libre', gen: true, q: null, resp: null, niv: '', ses: {ok: 0, ko: 0, bl: 0}, orden: [], clave: ''};
+const st = {f: 'all', modo: 'libre', que: 'alterna', turno: 0, q: null, resp: null, niv: '', ses: {ok: 0, ko: 0, bl: 0}, orden: [], clave: '', vistas: new Set()};
+let pide = 0;
 
-function siguiente() {
-  let pool; st.niv = '';
-  if (st.modo === 'fallos') pool = Object.keys(datos().fallos).map(id => porId.get(id)).filter(Boolean);
-  else if (st.modo === 'debiles') {
-    const deb = debiles().slice(0, 5).map(x => x.t);
-    pool = deb.length ? BANCO.filter(q => deb.includes(q.t)) : BANCO;
-    if (deb.length && st.gen && Math.random() < .35) { const g = generada(deb[Math.floor(Math.random() * deb.length)]); if (g) return (st.q = preparar(g)); }
-  } else pool = BANCO.filter(q => encaja(q.t, st.f));
-  if (st.modo === 'libre' && st.gen && (Math.random() < .35 || !pool.length)) { const g = generada(st.f); if (g) return (st.q = preparar(g)); }
-  if (!pool.length) return (st.q = null);
-  const clave = st.modo + st.f + pool.length;
-  if (!st.orden.length || st.clave !== clave) { st.orden = barajar(pool); st.clave = clave; }
-  st.q = preparar(st.orden.pop());
+const TODAS = Object.keys(TOP), QUE = {alterna: 'Alternar', reales: 'Sin generadas', nuevas: 'Solo generadas'};
+let lab = null;
+/** Pregunta con números nuevos: de cálculo salen sobre todo del laboratorio y del resto, de los generadores propios. */
+function nueva(tags) {
+  const m = tags.filter(t => lab?.cubre(t));
+  const q = m.length && Math.random() < .65 * m.length / tags.length + .1 ? lab.deLaboratorio(m) : null;
+  if (q) return q;
+  for (const t of barajar(tags)) { const g = generada(t); if (g) return g; }
+  return m.length ? lab.deLaboratorio(m) : null;
 }
+// Tema del programa al que corresponde cada etiqueta: allí están las preguntas de exámenes oficiales.
+const TEMAS_DE = {m15: [1], m2: [2], m1: [3], m4: [4], m3: [5], m5: [6], m6: [7], m7: [8], m8: [9], m9: [10, 11], m10: [12, 14], m12: [13], m13: [15], m14: [16], 'f-cin': [17], 'f-rel': [18], 'f-est': [19], 'f-din': [20], 'f-te': [21], 'f-sol': [22], 'f-grav': [23], 'f-flu': [24], 'f-cal': [25], 'f-ter': [26], 'f-ond': [27], 'f-ele': [28], 'f-mag': [29], 'f-em': [30]};
+/** Preguntas de examen (oficiales o adaptadas) que aún no han salido en esta sesión. Mira los temas de seis en seis para no cargarlos todos. */
+async function deExamen(tags) {
+  const ts = barajar(tags.flatMap(t => (TEMAS_DE[t] || []).map(n => [t, `ing-${String(n).padStart(2, '0')}`])));
+  for (let i = 0; i < ts.length; i += 6) {
+    const l = (await Promise.all(ts.slice(i, i + 6).map(async ([t, id]) => { try { return (await cargar(id)).test.filter(q => q.pr === 'oficial' || q.pr === 'adaptada').map(q => ({...q, t, tema: id})); } catch { return []; } }))).flat().filter(q => !st.vistas.has(q.id));
+    if (l.length) return barajar(l);
+  }
+  return [];
+}
+/** Alterna: primero una de examen, después una generada. Cuando se acaban las de examen, siguen las escritas para la academia. */
+async function siguiente() {
+  const mio = ++pide; st.niv = '';
+  if (st.modo === 'fallos') { const l = barajar(Object.keys(datos().fallos).map(id => porId.get(id)).filter(Boolean)); st.q = l.length ? preparar(l[0]) : null; return true; }
+  const deb = st.modo === 'debiles' ? debiles().slice(0, 5).map(x => x.t) : [], tags = deb.length ? deb : TODAS.filter(t => encaja(t, st.modo === 'debiles' ? 'all' : st.f));
+  const toca = st.que === 'nuevas' || st.que === 'alterna' && st.turno % 2 === 1, clave = st.modo + tags.join();
+  st.turno++;
+  const escrita = async () => {
+    if (!st.orden.length || st.clave !== clave) { const l = await deExamen(tags); st.orden = l.length ? l : barajar(BANCO.filter(q => tags.includes(q.t))); st.clave = clave; if (!l.length) st.vistas.clear(); }
+    const q = st.orden.pop() || null; if (q?.tema) st.vistas.add(q.id); return q;
+  };
+  const q = toca ? nueva(tags) || await escrita() : await escrita() || (st.que === 'reales' ? null : nueva(tags));
+  if (mio !== pide) return false;
+  st.q = q && preparar(q); st.t0 = Date.now(); return true;
+}
+const sello = q => q.gen ? ['gen', q.lab ? 'Generada en el laboratorio' : 'Generada ahora'] : q.tema ? ['real', q.pr === 'oficial' ? 'De examen oficial' : 'De examen, adaptada'] : ['tipo', 'Escrita, tipo examen'];
 
-export function entrenar(v, params) {
+export async function entrenar(v, params) {
+  if (!lab) { v.innerHTML = '<p role="status">Preparando las preguntas…</p>'; try { lab = await import('./laboratorio-test.js'); } catch { /* sin él, quedan los demás generadores */ } if (v.hidden) return; }
   // Un enlace con filtro o modo empieza pregunta nueva: la respuesta anterior no puede quedarse puesta.
   const modo = params.modo || (params.f ? 'libre' : st.modo), f = params.f || st.f;
-  if (f !== st.f || modo !== st.modo) Object.assign(st, {f, modo, q: null, resp: null, orden: []});
-  if (!st.q) siguiente();
-  pintarEntreno(v);
+  if (f !== st.f || modo !== st.modo) Object.assign(st, {f, modo, q: null, resp: null, orden: [], turno: 0});
+  if (st.q || await siguiente()) pintarEntreno(v);
 }
 
 function pintarEntreno(v) {
@@ -61,37 +86,38 @@ function pintarEntreno(v) {
   const respondida = st.resp !== null;
   const ok = respondida && st.resp >= 0 && q.perm[st.resp] === 0;
   v.innerHTML = `
-  <header class="cab"><h1>Entrenar</h1><p class="lead">Elige qué practicar. Cada respuesta se corrige al momento con la explicación y cuenta para tus puntos débiles.</p></header>
+  <header class="cab"><h1>Entrenar</h1><p class="lead">Una pregunta de examen real y, después, una generada con números nuevos. Cada respuesta se corrige al momento y cuenta para tus puntos débiles.</p></header>
   <div class="entreno">
     <aside class="panel" aria-label="Configuración">
       <div class="modos" role="group" aria-label="Modo">
         ${[['libre', 'Por tema'], ['debiles', 'Puntos débiles'], ['fallos', `Repaso de fallos (${nFallos})`]].map(([k, l]) => `<button type="button" class="chip" data-modo="${k}" aria-pressed="${st.modo === k}">${l}</button>`).join('')}
       </div>
       ${st.modo === 'libre' ? `<label>Qué practicar ${filtroSelect(st.f)}</label>
-      <label class="check"><input type="checkbox" id="gen" ${st.gen ? 'checked' : ''}> Incluir preguntas generadas con números nuevos</label>` : ''}
+` : ''}${st.modo === 'fallos' ? '' : `
+      <div class="modos" role="group" aria-label="Qué preguntas salen">${Object.entries(QUE).map(([k, l]) => `<button type="button" class="chip" data-que="${k}" aria-pressed="${st.que === k}">${l}</button>`).join('')}</div>`}
       <dl class="marcador">
         <div><dt>Aciertos</dt><dd>${s.ok}</dd></div><div><dt>Fallos</dt><dd>${s.ko}</dd></div><div><dt>En blanco</dt><dd>${s.bl}</dd></div>
         <div class="m-nota"><dt>Nota estilo examen</dt><dd>${fmt(nota)}<small> / 100</small></dd></div>
       </dl>
       <p class="nota-graf">La nota aplica aciertos − fallos/3 sobre las preguntas de esta sesión.</p>
-      <a class="enlace" href="#/simulacro">Hacer un simulacro</a>
+      <a class="enlace" href="#/simulacro">Hacer un simulacro</a> <a class="enlace" href="#/laboratorio">Elegir nivel y tema en el laboratorio</a>
     </aside>
     ${q ? `<article class="pregunta" aria-live="polite">
-      <div class="q-meta">${area(q.t) !== 'ing' ? prioridad(TOP[q.t]?.[1] ?? 'C') : ''}<span>${AREAS[area(q.t)]} · ${esc(nombreTema(q.t))}</span>${q.gen ? '<span class="q-gen">Generada ahora</span>' : ''}</div>
+      <div class="q-meta">${area(q.t) !== 'ing' ? prioridad(TOP[q.t]?.[1] ?? 'C') : ''}<span>${AREAS[area(q.t)]} · ${esc(nombreTema(q.t))}</span><span class="q-${sello(q)[0]}">${sello(q)[1]}</span></div>${q.ref ? `<p class="q-ref">${esc(q.ref)}</p>` : ''}
       <div class="q-txt">${q.q}</div>
       ${respondida ? '' : segurHTML(st.niv)}<div class="opciones" role="group" aria-label="Opciones">${opciones(q, st.resp, respondida)}</div>
       ${respondida && st.resp >= 0 ? trasSegur(st.niv, ok, false) : ''}
       ${respondida ? `<div class="sol sol-${st.resp === -1 ? 'bl' : ok ? 'ok' : 'ko'}">
         ${personaje(area(q.t) === 'ing' ? 'speak' : area(q.t) === 'fis' ? 'newton' : 'integral', st.resp === -1 ? 'firme' : ok ? 'feliz' : 'triste')}
-        <div><p class="sol-tit">${st.resp === -1 ? 'En blanco.' : ok ? '¡Correcta!' : 'Incorrecta.'}</p><div>${q.s}</div></div></div>` : ''}
+        <div><p class="sol-tit">${st.resp === -1 ? 'En blanco.' : ok ? '¡Correcta!' : 'Incorrecta.'}</p><div>${q.s}</div>${q.tema ? `<a class="enlace" href="#/tema?id=${q.tema}&v=completo">Ver esto en el tema</a>` : ''}</div></div>` : ''}
       <div class="q-acc">${respondida ? '' : `<button type="button" class="btn btn-sec" id="blanco">Dejar en blanco</button>`}
         <button type="button" class="btn btn-main" id="sig">${respondida ? 'Siguiente pregunta' : 'Saltar'}</button></div>
       <p class="atajos">Atajos: <kbd>1</kbd>–<kbd>4</kbd> o <kbd>A</kbd>–<kbd>D</kbd> para contestar, <kbd>Intro</kbd> para seguir.</p>
     </article>` : `<div class="vacio">${personaje('integral', 'feliz')}<div><h2>${st.modo === 'fallos' ? 'No tienes fallos pendientes' : 'No hay preguntas para este filtro'}</h2><p>${st.modo === 'fallos' ? 'Cada pregunta que falles aparecerá aquí hasta que la aciertes.' : 'Prueba con otro tema o bloque.'}</p></div></div>`}
   </div>`;
-  $$('[data-modo]', v).forEach(b => b.onclick = () => { st.modo = b.dataset.modo; st.resp = null; st.orden = []; siguiente(); transicion(() => pintarEntreno(v)); });
-  const sel = $('#f-sel', v); if (sel) sel.onchange = () => { st.f = sel.value; st.resp = null; st.orden = []; siguiente(); pintarEntreno(v); history.replaceState(null, '', `#/entrenar?f=${encodeURIComponent(st.f)}`); };
-  const gen = $('#gen', v); if (gen) gen.onchange = () => { st.gen = gen.checked; };
+  $$('[data-modo]', v).forEach(b => b.onclick = () => { st.modo = b.dataset.modo; st.resp = null; st.orden = []; st.turno = 0; siguiente().then(ok => ok && transicion(() => pintarEntreno(v))); });
+  const sel = $('#f-sel', v); if (sel) sel.onchange = () => { st.f = sel.value; st.resp = null; st.orden = []; st.turno = 0; history.replaceState(null, '', `#/entrenar?f=${encodeURIComponent(st.f)}`); siguiente().then(ok => ok && pintarEntreno(v)); };
+  $$('[data-que]', v).forEach(b => b.onclick = () => { Object.assign(st, {que: b.dataset.que, turno: 0, resp: null}); siguiente().then(ok => { if (!ok) return; pintarEntreno(v); $(`[data-que=${st.que}]`, v)?.focus({preventScroll: true}); }); });
   if (q) {
     atarSegur(v, x => { st.niv = x; });
     $$('.opcion', v).forEach(b => b.onclick = () => contestar(v, +b.dataset.pos));
@@ -104,12 +130,13 @@ function contestar(v, pos) {
   if (st.resp !== null) return;
   st.resp = pos; const ok = st.q.perm[pos] === 0;
   ok ? st.ses.ok++ : st.ses.ko++;
-  if (st.niv) anotarSeguridad('ing', st.niv, ok);
-  registrar(st.q, ok);
+  // Las de los temas van también al cuaderno de fallos y al avance del tema.
+  if (st.q.tema) { responder(st.q, ok, Math.min(600, (Date.now() - st.t0) / 1000), st.niv, st.q.perm[pos]); registrar({t: st.q.t}, ok, false); }
+  else { if (st.niv) anotarSeguridad('ing', st.niv, ok); registrar(st.q, ok); }
   pintarEntreno(v);
   $('.sol', v)?.scrollIntoView({block: 'nearest', behavior: 'smooth'});
 }
-function avanzar(v) { st.resp = null; siguiente(); transicion(() => pintarEntreno(v)); $('.pregunta', v)?.scrollIntoView({block: 'nearest'}); }
+async function avanzar(v) { if (!await siguiente()) return; st.resp = null; transicion(() => pintarEntreno(v)); $('.pregunta', v)?.scrollIntoView({block: 'nearest'}); }
 export function teclasEntreno(e, v) {
   if (!st.q || e.altKey || e.ctrlKey || e.metaKey || e.target.closest('input,select,textarea')) return;
   const k = e.key.toLowerCase(), pos = '1234'.indexOf(k) >= 0 ? '1234'.indexOf(k) : 'abcd'.indexOf(k);

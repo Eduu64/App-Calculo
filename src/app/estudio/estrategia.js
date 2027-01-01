@@ -1,4 +1,4 @@
-// Bloques de «Mi avance» y «Qué estudio hoy»: ritmo hasta el examen, seguridad al contestar y constancia.
+// Bloques de «Mi avance» : ritmo hasta el examen, seguridad al contestar y constancia.
 import {enl} from '../enlace.js';
 import {fmt} from '../ui.js';
 import {d, dia, estado, racha, confiados} from './datos.js';

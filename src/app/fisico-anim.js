@@ -11,6 +11,10 @@ const C = {
   tinta: '#142d37', verde: '#39644c', verdeOsc: '#264d43', piel: '#ecaa74', pielOsc: '#bc7c55', bota: '#304757',
   suela: '#6d6156', casco: '#355748', cinto: '#2f3b22', hebilla: '#e5b93c', mochila: '#b9a46c', mochilaOsc: '#8f7d4c', moflete: '#ea8a72'
 };
+// La figura es de mujer o de hombre según lo elegido en la pantalla. El esqueleto y las posturas son los mismos.
+let ELLA = false;
+export const figura = sexo => { ELLA = sexo === 'M'; };
+const PELO = '#6b3f2a', PELO_OSC = '#4a2a1c';
 const rad = g => g * Math.PI / 180;
 const deg = r => r * 180 / Math.PI;
 // Ángulo medido desde la vertical hacia abajo, positivo hacia delante (+x).
@@ -129,18 +133,38 @@ const BOTA_SVG = (lejos) => `<path d="M-5.5 -3.5L3.5 -3.5Q12.5 -3 13.5 2.5L13.5 
   `<path d="M-6 5.5H13" stroke="${C.suela}" stroke-width="1.6"/>`;
 
 function tronco(mochila) {
+  const cuerpo = ELLA ? 'M-10.5 5C-11.5 0 -8.2 -9 -8.4 -14C-8.6 -21 -10.6 -27 -9.8 -32Q-7 -39.5 0.5 -39.5Q9.6 -39.5 10.6 -32C11.6 -25 12.4 -22 10.4 -15C9.4 -10 11.8 0 11.5 5Q10.5 8.5 6 8.5L-6 8.5Q-10.5 8.5 -10.5 5Z'
+    : 'M-10.5 5C-13 -8 -13 -27 -11 -33Q-8 -40.5 0.5 -40.5Q11.5 -40.5 12.5 -32C14 -20 14 -6 11.5 5Q10.5 8.5 6 8.5L-6 8.5Q-10.5 8.5 -10.5 5Z';
   return (mochila ? `<rect x="-22" y="-37" width="14" height="32" rx="4.5" fill="${C.mochila}" stroke="${C.tinta}" stroke-width="2"/>` +
       `<path d="M-21 -26H-9M-22 -14H-8" stroke="${C.mochilaOsc}" stroke-width="2"/><rect x="-21" y="-42" width="12" height="7" rx="3.5" fill="${C.verdeOsc}" stroke="${C.tinta}" stroke-width="1.8"/>` : '') +
-    `<path d="M-10.5 5C-13 -8 -13 -27 -11 -33Q-8 -40.5 0.5 -40.5Q11.5 -40.5 12.5 -32C14 -20 14 -6 11.5 5Q10.5 8.5 6 8.5L-6 8.5Q-10.5 8.5 -10.5 5Z" fill="${C.verde}" stroke="${C.tinta}" stroke-width="2.2" stroke-linejoin="round"/>` +
-    `<path d="M-12.2 -3.5L13.4 -3.5L13 1.8L-11.8 1.8Z" fill="${C.cinto}"/>` +
-    `<rect x="8" y="-4.4" width="5" height="7" rx="1.2" fill="${C.hebilla}" stroke="${C.tinta}" stroke-width="1.2"/>` +
+    `<path d="${cuerpo}" fill="${C.verde}" stroke="${C.tinta}" stroke-width="2.2" stroke-linejoin="round"/>` +
+    `<path d="${ELLA ? 'M-10 -3.5L10.9 -3.5L11.4 1.8L-10.6 1.8Z' : 'M-12.2 -3.5L13.4 -3.5L13 1.8L-11.8 1.8Z'}" fill="${C.cinto}"/>` +
+    `<rect x="${ELLA ? 6 : 8}" y="-4.4" width="5" height="7" rx="1.2" fill="${C.hebilla}" stroke="${C.tinta}" stroke-width="1.2"/>` +
     `<path d="M2.5 -27H9V-21.5Q5.7 -19.7 2.5 -21.5Z" fill="none" stroke="${C.tinta}" stroke-width="1.2" opacity=".55"/>` +
     `<path d="M-2.5 -38.5L1.2 -33.5L4.8 -38.8" fill="none" stroke="${C.tinta}" stroke-width="1.3" opacity=".7"/>` +
     (mochila ? `<path d="M-8.5 -36Q-2 -30 -1 -6" fill="none" stroke="${C.mochilaOsc}" stroke-width="3" stroke-linecap="round"/>` : '');
 }
 
 // Equipación de entrenamiento. Se oscurece el lado lejano para distinguir el apoyo.
-function cabezaPerfil(esf) {
+// Mujer: coleta que sale por detrás de la gorra, cara sin barba y pestañas. `vaiven` mece la coleta al moverse.
+function cabezaElla(esf, vaiven) {
+  return `<g stroke="#162b35" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="rotate(${n1(vaiven)} -13 -5)"><path d="M-12 -9Q-22 -9 -24 1Q-26 11 -20 18Q-19 12 -15 9Q-11 4 -11 -2Z" fill="${PELO}"/><path d="M-15 -5Q-21 -2 -21 9" fill="none" stroke="${PELO_OSC}" stroke-width="1.2"/><path d="M-15 -9L-12 -2" stroke="#d8452f" stroke-width="3.4"/></g>
+    <path d="M-12 -3Q-7 -16 7 -10L12.5 -3L12.5 2L15 4.8L12.4 6Q12 13 5 13.6Q-7 13 -11 5Z" fill="#edaa75"/>
+    <path d="M-12.5 4Q-17 -8 -7 -12Q6 -16 12 -7L8 -5Q2 -4 0 -2Q-2 2 -3 8Q-9 8 -12.5 4Z" fill="${PELO}"/>
+    <path d="M-5 7Q-10 4.6 -7 1.4Q-4 -.6 -3 3" fill="#eaa272" stroke-width="1.3"/><circle cx="-5" cy="8.4" r="1.1" fill="#ffca59" stroke="none"/>
+    <ellipse cx="4.6" cy="7.4" rx="2.5" ry="1.5" fill="${C.moflete}" stroke="none" opacity=".7"/>
+    <path d="M8.4 9.8Q10 ${esf ? 9 : 10.9} 11.6 9.2" fill="none" stroke="#a8402f" stroke-width="1.7"/>
+    <path d="M4.6 -1.6Q7 -3 9.6 -1.6" fill="none" stroke-width="1.4"/>
+    ${esf ? '<path d="M5 4L7 2L9 4" fill="none"/>' : '<ellipse cx="8" cy="3" rx="1.8" ry="2.5" stroke="none" fill="#162435"/><circle cx="8.6" cy="2.3" r=".65" fill="white" stroke="none"/><path d="M6.4 1.2L4.6 0M7.6 .4L6.8 -1" fill="none" stroke-width="1.1"/>'}
+    <path d="M-14.5 -1Q-15 -15 -3 -17Q11 -18 14 -6L-1 -4.6Z" fill="#355748"/>
+    <path d="M-10 -9Q-6 -15 2 -14" stroke="#799174" fill="none"/>
+    <path d="M1 -5L14 -7L21 -4L9 -3Z" fill="#486852"/>
+    <path d="M7 -12L10 -9" stroke="#ffca59"/>
+  </g>`;
+}
+function cabezaPerfil(esf, vaiven = 0) {
+  if (ELLA) return cabezaElla(esf, vaiven);
   return `<g stroke="#162b35" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
     <path d="M-12 -3Q-7 -16 7 -10L13 -3L13 2L16 5L13 6Q13 14 5 14Q-9 13 -12 4Z" fill="#edaa75"/>
     <path d="M-11 -3Q-7 -14 0 -12L-1 6L5 12Q-10 10 -11 -3" stroke="none" fill="#c47b58"/>
@@ -171,13 +195,13 @@ function atletaPierna(s,lejos,marcha) {
     + trazo([unir(s.j,s.f,.58),s.f],8.3,lejos?'#aabdb5':'#eaf3db',3)
     + grupo(s.f,s.pie,BOTA_SVG(lejos)+`<path d="M-5 3H12" stroke="${lejos?'#7b907b':'#f6ba43'}" stroke-width="2.3"/><path d="M2 -1L5 0" stroke="#d3ddce" stroke-width="1.5"/>`);
 }
-function perfil(e, ex) {
+function perfil(e, ex, vaiven) {
   const [b1,b2]=e.brazos, [p1,p2]=e.piernas;
   return manga(b2,true)+atletaPierna(p2,true,ex.mochila)
     + trazo([mas(e.P,30,180-e.t),e.H],8,C.piel)
     + grupo(e.P,e.t,tronco(ex.mochila)+`<path d="M-10 -26L-4 -9L10 -6L-10 -6Z" fill="#244637"/><path d="M-10 -5H11" stroke="#eabc62" stroke-width="1.6"/>`)
     + atletaPierna(p1,false,ex.mochila)
-    + grupo(e.H,e.giro,cabezaPerfil(e.e>.64))
+    + grupo(e.H,e.giro,cabezaPerfil(e.e>.64,vaiven))
     + manga(b1,false);
 }
 
@@ -192,8 +216,12 @@ function frente(e, nadador, delante = '') {
       : `<path d="M${n1(f[0] - 6)} ${n1(f[1] - 1)}h12q2.5 0 2.5 6h-17q0-6 2.5-6z" fill="${C.bota}" stroke="${C.tinta}" stroke-width="1.8"/>`;
     return trazo([c,rod,f],10,piel,3)+trazo([c,unir(c,rod,.56)],11,'#214454')+pie;
   }).join('');
-  const torso = `<path d="M${x - 16} ${ys - 2}Q${x} ${ys - 9} ${x + 16} ${ys - 2}L${x + 13.5} ${ys + 33}Q${x} ${ys + 37} ${x - 13.5} ${ys + 33}Z" fill="${nadador ? piel : C.verde}" stroke="${C.tinta}" stroke-width="2.2" stroke-linejoin="round"/>` +
-    (nadador
+  const forma = ELLA ? `M${x - 15} ${ys - 2}Q${x} ${ys - 9} ${x + 15} ${ys - 2}C${x + 15} ${ys + 8} ${x + 10.5} ${ys + 14} ${x + 11} ${ys + 19}Q${x + 11.5} ${ys + 26} ${x + 14} ${ys + 33}Q${x} ${ys + 37} ${x - 14} ${ys + 33}Q${x - 11.5} ${ys + 26} ${x - 11} ${ys + 19}C${x - 10.5} ${ys + 14} ${x - 15} ${ys + 8} ${x - 15} ${ys - 2}Z` : `M${x - 16} ${ys - 2}Q${x} ${ys - 9} ${x + 16} ${ys - 2}L${x + 13.5} ${ys + 33}Q${x} ${ys + 37} ${x - 13.5} ${ys + 33}Z`;
+  const torso = `<path d="${forma}" fill="${nadador ? ELLA ? '#214454' : piel : C.verde}" stroke="${C.tinta}" stroke-width="2.2" stroke-linejoin="round"/>` +
+    (nadador && ELLA
+      // Bañador de una pieza, con la espalda cruzada.
+      ? `<path d="M${x - 9} ${ys - 4.5}L${x} ${ys + 9}L${x + 9} ${ys - 4.5}Q${x} ${ys - 7.5} ${x - 9} ${ys - 4.5}Z" fill="${piel}" stroke="${C.tinta}" stroke-width="1.4" stroke-linejoin="round"/><path d="M${x - 10.4} ${ys + 19}Q${x - 11} ${ys + 25} ${x - 13} ${ys + 31}M${x + 10.4} ${ys + 19}Q${x + 11} ${ys + 25} ${x + 13} ${ys + 31}" stroke="#f6ba43" stroke-width="2" fill="none"/>`
+      : nadador
       ? `<path d="M${x - 14.3} ${ys + 24}L${x + 14.3} ${ys + 24}L${x + 13.5} ${ys + 33}Q${x} ${ys + 37} ${x - 13.5} ${ys + 33}Z" fill="${C.verdeOsc}" stroke="${C.tinta}" stroke-width="1.8" stroke-linejoin="round"/>` +
         `<path d="M${x} ${ys + 2}V${ys + 20}" stroke="${C.pielOsc}" stroke-width="1.6" stroke-linecap="round"/>`
       : `<path d="M${x - 14.6} ${ys + 25}L${x + 14.6} ${ys + 25}L${x + 14.1} ${ys + 30.5}L${x - 14.1} ${ys + 30.5}Z" fill="${C.cinto}"/>` +
@@ -221,7 +249,8 @@ function frente(e, nadador, delante = '') {
       `<path d="M${n1(hx - 17)} ${n1(hy + 2.5)}C${n1(hx - 17)} ${n1(hy - 21.5)} ${n1(hx + 17)} ${n1(hy - 21.5)} ${n1(hx + 17)} ${n1(hy + 2.5)}Q${n1(hx)} ${n1(hy - 1.6)} ${n1(hx - 17)} ${n1(hy + 2.5)}Z" fill="${C.casco}" stroke="${C.tinta}" stroke-width="2.1" stroke-linejoin="round"/>` +
       `<path d="M${n1(hx - 9)} ${n1(hy - 13)}q8-4.5 15-1" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".35"/>`;
   }
-  if(!nadador)cabeza+=grupo(H,0,'<path d="M-13 6L-7 9L0 7L7 9L13 6Q10 16 0 15Q-10 15 -13 6" fill="#503527"/><path d="M-3 10H3" stroke="#ffe0b6" stroke-width="1.5"/><path d="M-12 -1Q0 -6 12 -1L8 1H-8Z" fill="#152f2c"/><path d="M-3 -10H3V-6H-3Z" fill="#ffcd64"/>');
+  if(!nadador&&ELLA)cabeza=`<path d="M${n1(hx - 11)} ${n1(hy - 2)}Q${n1(hx - 19)} ${n1(hy + 12)} ${n1(hx - 12)} ${n1(hy + 23)}Q${n1(hx)} ${n1(hy + 17)} ${n1(hx + 12)} ${n1(hy + 23)}Q${n1(hx + 19)} ${n1(hy + 12)} ${n1(hx + 11)} ${n1(hy - 2)}Z" fill="${PELO}" stroke="${C.tinta}" stroke-width="1.8" stroke-linejoin="round"/>`+cabeza+grupo(H,0,'<path d="M-7.4 1.2L-9.4 -.2M7.4 1.2L9.4 -.2" stroke="#142d37" stroke-width="1.3" stroke-linecap="round"/><path d="M-3 10Q0 12.4 3 10" fill="none" stroke="#a8402f" stroke-width="1.8" stroke-linecap="round"/><path d="M-3 -10H3V-6H-3Z" fill="#ffcd64"/>');
+  else if(!nadador)cabeza+=grupo(H,0,'<path d="M-13 6L-7 9L0 7L7 9L13 6Q10 16 0 15Q-10 15 -13 6" fill="#503527"/><path d="M-3 10H3" stroke="#ffe0b6" stroke-width="1.5"/><path d="M-12 -1Q0 -6 12 -1L8 1H-8Z" fill="#152f2c"/><path d="M-3 -10H3V-6H-3Z" fill="#ffcd64"/>');
   // Lo que va «delante» (la barra de dominadas) se pinta sobre el cuerpo y bajo las manos, que la agarran.
   const brazos = e.brazos.map(b => nadador?trazo([b.r,b.j,b.f],ANCHO.brazo,piel,3):manga(b,false)).join('');
   return piernas + torso + cabeza + brazos + delante + e.brazos.map(b => mano(b.f, false)).join('');
@@ -443,9 +472,10 @@ function igualaFormas(ex, a, b) {
 function completa(ex, p) { return ex.gen ? ex.gen(p) : p; }
 export const tiempoDeClave = (ex, i) => ex.f.slice(0, i).reduce((a, b) => a + b[1], 0);
 export const esqueletoDe = (ex, pose) => ex.vista === 'frente' ? esqueletoFrente(pose) : esqueleto(pose);
+const MECE = ['carrera', 'sprint', 'salto', 'burpee'];
 export function dibujo(clave, ms) {
   const ex=EJERCICIOS[clave],e=esqueletoDe(ex,poseEn(ex,ms));
-  if(e.vista!=='frente')return sombra(e,clave)+perfil(e,ex);
+  if(e.vista!=='frente')return sombra(e,clave)+perfil(e,ex,ELLA?Math.sin(ms/(MECE.includes(clave)?95:420))*(MECE.includes(clave)?13:2.5):0);
   const svg=frente(e,ex.nadador,ex.atrezo==='barra'?BARRA:'');
   return ex.giro?`<g transform="rotate(${ex.giro} 120 85)">${estelas(e)}${svg}</g>`:sombra(e,clave)+svg;
 }

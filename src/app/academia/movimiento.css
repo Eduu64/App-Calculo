@@ -145,10 +145,6 @@ body.bajado .sitio{background:color-mix(in srgb,var(--paper) 95%,transparent);bo
 .pie-nombre{font-size:2.2rem}
 .pie-t{font:600 1.45rem/1 var(--display);margin-bottom:.7rem}
 .pie li a{padding:.42rem 0}
-.pie-base{container-type:inline-size}
-.pie-base p{max-width:none}
-.pie-borrar{padding:.4rem 0;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
-.pie-borrar:hover{color:var(--signal)}
 
 /* ---------- Borrar todo el progreso ---------- */
 .borrado{width:min(34rem,calc(100vw - 2rem));margin:auto;padding:clamp(1.4rem,4vw,2.2rem);border:0;border-radius:22px;background:var(--paper-hi);color:var(--ink);box-shadow:0 40px 90px -30px #000}

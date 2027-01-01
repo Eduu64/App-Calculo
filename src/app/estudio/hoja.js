@@ -13,11 +13,28 @@ const logrado = f => { const e = f ? estado(f) : {}, l = CASILLAS.filter(([k]) =
 export const epigrafe = t => [t.t, ...(t.e || [])].join(' ').trim();
 const plano = s => normal(s).replace(/[.,;:]/g, '');
 
+const veces = n => `${n} ${n === 1 ? 'vez' : 'veces'}`;
+/** Frase con lo que ha caído un tema en los exámenes reunidos. En Ingenieros hay recuentos que comparten dos temas. */
+export function haCaido(o, b, n) {
+  const x = CIFRAS[o]?.frec?.[b + n]; if (!x) return '';
+  if (typeof x === 'number') return `Ha caído ${veces(x)}`;
+  const p = x.p ? `${x.p} ${x.p === 1 ? 'problema' : 'problemas'}` : '';
+  return !x.n ? p ? `Ha caído en ${p}, no en el test` : 'No ha caído en los exámenes reunidos' : `Ha caído ${veces(x.n)} en el test${p ? ` y en ${p}` : ''}${x.con ? `, junto con el tema ${x.con}` : ''}`;
+}
+/** Los temas que más han caído, con su barra. Los que comparten recuento salen en una sola línea. */
+export function ranking(o, cuantos = 6) {
+  const l = [], ya = new Set(), bs = oficiales(o);
+  for (const b of bs) for (const t of b.temas) { const x = CIFRAS[o]?.frec?.[b.id + t.n], n = x?.n ?? x; if (!n || ya.has(b.id + t.n)) continue; if (x.con) ya.add(b.id + x.con); l.push({b, t, n, con: x.con}); }
+  if (!l.length) return '';
+  const grupos = new Set(l.map(z => z.b)).size > 1 ? bs.map(b => [b.titulo, l.filter(z => z.b === b)]).filter(([, z]) => z.length) : [['', l]];
+  return `<section class="bloque rk"><h2>Lo que más ha caído</h2><p>Preguntas de test en los exámenes reunidos y cómo llevas cada tema.</p><div class="rk-g">${grupos.map(([g, z]) => { z.sort((a, b) => b.n - a.n); const m = z[0].n; return `<div>${g ? `<h3>${esc(g)}</h3>` : ''}<ol>${z.slice(0, cuantos).map(({b, t, n, con}) => `<li><a href="#/tema?id=${enl(t.id)}"><span>${t.n}${con ? ` y ${con}` : ''}. ${esc(corto(t))}${con ? ` y ${esc(corto(b.temas.find(z => z.n === con)).replace(/^./, c => c.toLowerCase()))}` : ''}<small>${SITU[situ(t)]?.[0] ?? ''}</small></span><b>${n}</b><i aria-hidden="true"><i style="width:${n / m * 100}%"></i></i></a></li>`).join('')}</ol></div>`; }).join('')}</div></section>`;
+}
+
 function fila(o, b, t) {
-  const k = situ(t), url = t.f ? `#/tema?id=${enl(t.id)}` : '', caen = o === 'ita' && CIFRAS.ita.frec?.[b.id + t.n], epi = epigrafe(t);
+  const k = situ(t), url = t.f ? `#/tema?id=${enl(t.id)}` : '', caen = haCaido(o, b.id, t.n), epi = epigrafe(t);
   const aqui = d().ult[o] === t.id, p = d().t[t.id]?.pos?.p;
   return `<li data-id="${esc(t.id)}" data-b="${b.id}" data-n="${t.n}" data-s="${k}"${aqui ? ' data-aqui' : ''}><${url ? `a href="${url}"` : 'div'} class="h-f">
-    <span class="h-n">${t.n}</span><span class="h-t"><b>${esc(corto(t))}</b>${plano(epi) !== plano(corto(t)) ? `<span class="h-e">${esc(epi)}</span>` : ''}<span class="h-d">${t.f ? detalle(t) : 'En preparación'}${caen ? `. <strong>Ha caído ${caen} ${caen === 1 ? 'vez' : 'veces'}</strong>` : ''}</span>
+    <span class="h-n">${t.n}</span><span class="h-t"><b>${esc(corto(t))}</b>${plano(epi) !== plano(corto(t)) ? `<span class="h-e">${esc(epi)}</span>` : ''}<span class="h-d">${t.f ? detalle(t) : 'En preparación'}${caen ? `. <strong>${caen}</strong>` : ''}</span>
     ${aqui ? `<span class="h-a">Lo dejaste aquí${p > 3 && !estado(t.f).leido ? `, al ${p} %` : ''}</span>` : ''}</span>${['pendiente', 'sin'].includes(k) ? `<span class="sr">. ${SITU[k][0]}</span>` : `<span class="h-s"><span class="h-k k-${k}">${k === 'repaso' ? 'Toca repasar' : SITU[k][0]}</span><span class="sr">${logrado(t.f)}</span></span>`}</${url ? 'a' : 'div'}></li>`;
 }
 const media = b => progreso(b.temas.map(t => t.f).filter(Boolean));

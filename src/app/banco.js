@@ -1,9 +1,13 @@
 import DATA from './data/banco.json';
 import {INGLES} from './data/ingles.js';
-import {GEN, pick} from './generadores.js';
+import {GEN as BASE, pick} from './generadores.js';
+import {NUMERICAS, numerica} from './estudio/numericas.js';
 import {datos} from './store.js';
 
 export {DATA};
+// Etiqueta de Entrenar que corresponde a cada tema de Ingenieros.
+const ETIQUETA = 'm15 m2 m1 m4 m3 m5 m6 m7 m8 m9 m9 m10 m12 m10 m13 m14 f-cin f-rel f-est f-din f-te f-sol f-grav f-flu f-cal f-ter f-ond f-ele f-mag f-em'.split(' ');
+const GEN = [...BASE, ...NUMERICAS.map(([t], i) => [ETIQUETA[+t.slice(4) - 1], () => numerica(i, Math.floor(Math.random() * 2 ** 32))])];
 // Nombre, prioridad y tema del temario al que pertenece cada etiqueta de pregunta.
 export const TOP = {
   m9: ['EDO', 'A', 'm9'], m5: ['Integrales', 'A', 'm5'], m3: ['Funciones de una variable', 'A', 'm3'],

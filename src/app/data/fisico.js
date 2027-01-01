@@ -1,6 +1,6 @@
 // Preparación física. Las pruebas y sus normas salen de la Orden DEF/15/2026; las marcas de
 // Ingenieros, de su anexo III, apartado cuarto, cotejado con el BOE el 23/12/2026.
-// Los planes y consejos son orientativos y de elaboración propia.
+// Los planes, las progresiones y los consejos son orientativos y de elaboración propia.
 
 export const FUENTES_FIS = {
   def15: {t: 'Orden DEF/15/2026, de 13 de enero: régimen de pruebas físicas unificadas de ingreso, formación y egreso (BOE núm. 19, 21/01/2026)', url: 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-1379', ref: 'BOE-A-2026-1379'},
@@ -60,69 +60,99 @@ export function nivelDe(prueba, valor, sexo = 'H') {
 const seg = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 export const fmtMarca = (p, v) => p.unidad === 'tiempo' ? seg(v) : p.unidad === 's' ? `${String(v).replace('.', ',')} s` : `${v} rep.`;
 
-// Sesiones semanales: se generan con una progresión simple de volumen por semana.
-// Cada sesión: {id, tipo, t (título), ej: [ejercicio animado], items: [texto]}.
+// ---------- Planes ----------
+// Cada ejercicio es un dato: {n: nombre, k: animación, s: series, d: descanso en segundos, e: esfuerzo de 1 a 10, q: indicación}
+// y una medida: r repeticiones, t segundos, m metros o min minutos; o pct, tanto por ciento de tu propia marca.
+// `v` es el ritmo: 'suave', 'libre' (sin reloj) o un factor sobre el ritmo de la prueba (1 = ritmo de prueba, .95 = un 5 % más rápido).
+const X = (n, k, s, med, d, e, q = '') => ({n, k, s, ...med, d, e, q});
+const FASES = [
+  {n: 'Base', o: {principiante: 'Aprender la técnica y acostumbrar tendones y articulaciones. Acaba siempre con ganas de más.', intermedio: 'Afinar la técnica de prueba y sumar minutos suaves.', avanzado: 'Volver a cargar sin perder técnica.', academia: 'Acostumbrar pies, espalda y tobillos al peso.'}},
+  {n: 'Carga', o: {principiante: 'Más repeticiones y minutos seguidos, sin correr más deprisa.', intermedio: 'Más series al ritmo de la prueba.', avanzado: 'Trabajar por encima de lo que te van a pedir.', academia: 'Más kilómetros y más peso, nunca las dos cosas a la vez.'}},
+  {n: 'Específica', o: {principiante: 'Que las cinco pruebas te suenen: misma salida, misma almohadilla y mismo viraje.', intermedio: 'Entrenar como en el examen, con las normas y el reloj.', avanzado: 'Ganar margen para el día de los nervios.', academia: 'Aguantar el ritmo del grupo con la mochila puesta.'}},
+  {n: 'Descarga', o: {principiante: 'Menos volumen para llegar fresco al simulacro.', intermedio: 'Menos volumen para llegar fresco al simulacro.', avanzado: 'Menos volumen para llegar fresco al simulacro.', academia: 'Una semana ligera para asimilar el trabajo.'}}
+];
+/** Fase de la semana `w` de `n`: la última es de descarga y el resto se reparte en tres. */
+export const fase = (nivel, w, n = NIVELES.find(x => x.id === nivel).semanas) => { const i = w >= n ? 3 : Math.min(2, Math.floor((w - 1) / Math.max(1, n - 1) * 3)); return {n: FASES[i].n, o: FASES[i].o[nivel]}; };
+
+/** Semanas de un nivel: [{w, descarga, fase, s: [{id, tipo, t, bl: [ejercicio]}]}]. */
 export function plan(nivel) {
   const N = NIVELES.find(x => x.id === nivel), sem = [];
   for (let w = 1; w <= N.semanas; w++) {
     const descarga = w === N.semanas, k = descarga ? .35 : (w - 1) / Math.max(1, N.semanas - 2); // 0 → 1 a lo largo del plan; la descarga vuelve atrás
-    const lerp = (a, b) => Math.round(a + (b - a) * Math.min(1, k));
-    const s = [];
+    const L = (a, b) => Math.round(a + (b - a) * Math.min(1, k)), s = [], tarde = k > .6;
     if (nivel === 'principiante') {
-      s.push({tipo: 'fuerza', t: 'Fuerza: brazos y tronco', ej: ['flexiones', 'plancha', 'sentadilla'], items: [
-        `Flexiones: ${lerp(4, 6)} series de ${lerp(3, 8)} (empieza con las manos en un banco si no llegas; baja la altura cada semana).`,
-        `Plancha: ${lerp(3, 4)} series de ${lerp(15, 40)} s con 45 s de descanso.`,
-        `Sentadillas: 3 series de ${lerp(10, 20)}.`]});
-      s.push({tipo: 'carrera', t: 'Carrera continua', ej: ['carrera'], items: [
-        w < 3 ? `Alterna ${lerp(2, 4)} min corriendo suave y 1 min andando, ${lerp(5, 6)} veces.` : `Corre ${lerp(15, 30)} min seguidos a ritmo en el que puedas hablar.`,
-        'Termina con 5 min andando y estiramientos suaves.']});
-      s.push({tipo: 'mixta', t: 'Agilidad y agua', ej: ['sprint', 'natacion'], items: [
-        `${lerp(4, 6)} sprints de 20 m con salida desde sentado, recuperando andando.`,
-        `Piscina: ${lerp(4, 8)} × 25 m crol con 30 s de pausa, centrado en respirar de lado.`]});
+      s.push({tipo: 'fuerza', t: 'Fuerza: brazos y tronco', bl: [
+        X(k < .45 ? 'Flexiones con las manos en un banco' : 'Flexiones', 'flexiones', L(4, 5), {r: L(5, 8)}, 75, 7, k < .45 ? 'Cada semana, un apoyo más bajo. Si salen todas fáciles, pasa al suelo.' : 'Barbilla a la almohadilla y brazos estirados arriba. Si se rompe la línea, para.'),
+        X('Plancha de antebrazos', 'plancha', L(3, 4), {t: L(15, 40)}, 45, 6, 'Codos bajo los hombros y glúteos apretados.'),
+        X('Sentadillas', 'sentadilla', 3, {r: L(10, 20)}, 60, 6, 'Baja en dos segundos y sube en uno.'),
+        X('Puente de glúteo', null, 3, {r: L(10, 15)}, 45, 5, 'Boca arriba, sube la cadera y aguanta un segundo. Protege la espalda en la plancha.'),
+        X('Remo con mochila', null, 3, {r: L(8, 12)}, 60, 6, 'Tronco inclinado y espalda recta. Lleva la mochila hacia la cadera.')]});
+      s.push({tipo: 'carrera', t: k < .3 ? 'Correr y andar' : 'Carrera continua', bl: [
+        k < .3 ? X('Corre suave y anda un minuto', 'carrera', L(5, 8), {min: L(2, 4), v: 'suave'}, 60, 4, 'El minuto de descanso es andando. Tienes que poder hablar mientras corres.')
+          : X('Rodaje suave', 'carrera', 1, {min: L(12, 30), v: 'suave'}, 0, 4, 'Si no puedes hablar, vas rápido.'),
+        X('Progresivos', 'sprint', tarde ? 4 : 2, {m: 60, v: 'libre'}, 60, 6, 'Empieza al trote y acaba rápido, sin llegar al máximo.'),
+        X('Elevación de talones', null, 2, {r: L(12, 20)}, 45, 5, 'En un escalón, bajando despacio. Previene molestias en el gemelo.')]});
+      s.push({tipo: 'mixta', t: 'Agilidad y agua', bl: [
+        X('Salida desde sentado y 16 metros', 'sprint', L(4, 6), {m: 16, v: 'libre'}, 75, 7, 'De espaldas, gira mientras te levantas.'),
+        X('Eslalon entre conos', 'sprint', L(2, 4), {m: 32, v: 'libre'}, 90, 7, 'Siete objetos en línea: pasos cortos y cadera baja.'),
+        X('Crol', 'natacion', L(4, 8), {m: 25, v: 'libre', agua: true}, 30, 5, 'Respira girando la cabeza de lado. Si no tienes piscina, cámbialo por 15 minutos de rodaje suave.')]});
     } else if (nivel === 'intermedio') {
-      s.push({tipo: 'fuerza', t: 'Fuerza: test y volumen', ej: ['flexiones', 'plancha', 'zancada'], items: [
-        `Flexiones con almohadilla: ${lerp(5, 6)} series al 60 % de tu máximo, con técnica estricta de prueba.`,
-        `Plancha: 3 series de ${lerp(40, 70)} s; la última, con un pie levantado 10 s.`,
-        `Zancadas: 3 × ${lerp(8, 12)} por pierna.`]});
-      s.push({tipo: 'carrera', t: 'Series al ritmo de prueba', ej: ['carrera'], items: [
-        `Calienta 10 min. ${lerp(4, 6)} × 400 m a ritmo de prueba con 90 s de pausa.`,
-        'Vuelta a la calma: 10 min suaves.']});
-      s.push({tipo: 'mixta', t: 'Circuito de agilidad', ej: ['sprint', 'burpee'], items: [
-        `Monta el circuito con 7 objetos en 16 m y haz ${lerp(5, 8)} repeticiones completas con 2 min de pausa.`,
-        `${lerp(3, 4)} series de ${lerp(6, 10)} burpees.`]});
-      s.push({tipo: 'carrera', t: 'Rodaje y piscina', ej: ['carrera', 'natacion'], items: [
-        `Rodaje de ${lerp(30, 40)} min suave.`,
-        `Piscina: ${lerp(6, 10)} × 25 m crol, dos de ellos con viraje tocando pared.`]});
+      s.push({tipo: 'fuerza', t: 'Fuerza: técnica de prueba', bl: [
+        X('Flexiones con almohadilla', 'flexiones', L(5, 6), {pct: L(55, 65), de: 'flex'}, 75, 7, 'Como en la prueba: si una no toca, no la cuentes.'),
+        X('Plancha de antebrazos', 'plancha', 3, {pct: L(65, 85), de: 'plancha'}, 60, 7, 'La última serie, con un pie levantado los diez segundos finales.'),
+        X('Zancadas', 'zancada', 3, {r: L(8, 12), lado: true}, 60, 7, 'Rodilla de delante sobre el tobillo.'),
+        X('Remo con mochila', null, 3, {r: L(10, 14)}, 60, 7, 'Compensa el trabajo de pecho y cuida los hombros.'),
+        X('Plancha lateral', null, 2, {t: L(15, 35), lado: true}, 40, 6, 'Cuerpo recto y cadera alta.')]});
+      s.push({tipo: 'carrera', t: 'Series al ritmo de prueba', bl: [
+        tarde ? X('Series de 500 metros', 'carrera', 4, {m: 500, v: 1}, 90, 8, 'Son los 2.000 m partidos en cuatro. Las cuatro iguales.')
+          : X('Series de 400 metros', 'carrera', L(4, 6), {m: 400, v: 1}, 90, 7, 'La última tiene que salir igual que la primera.'),
+        X('Progresivos', 'sprint', 3, {m: 80, v: 'libre'}, 60, 7, 'Rápido y suelto, sin apretar los dientes.')]});
+      s.push({tipo: 'mixta', t: 'Circuito de agilidad', bl: [
+        X('Circuito completo', 'sprint', L(5, 7), {m: 32, v: 'libre'}, 120, 8, 'Dos puntos a 16 m y siete conos. Cronometra y apunta el mejor.'),
+        X('Burpees', 'burpee', L(3, 4), {r: L(6, 10)}, 75, 8, 'Cuerpo recto en la plancha.'),
+        X('Saltos verticales', 'salto', 3, {r: 5}, 60, 7, 'Cae con las rodillas flexionadas y sin ruido.')]});
+      s.push({tipo: 'carrera', t: 'Rodaje y piscina', bl: [
+        X('Rodaje suave', 'carrera', 1, {min: L(25, 40), v: 'suave'}, 0, 4, 'Es el día fácil: guarda fuerzas para las series.'),
+        X('Crol', 'natacion', L(6, 10), {m: 25, v: 'libre', agua: true}, 30, 6, 'Dos de los largos, con viraje tocando la pared.'),
+        X('Elevación de talones', null, 3, {r: L(15, 20)}, 45, 5, 'A una pierna si te resulta fácil.')]});
     } else if (nivel === 'avanzado') {
-      s.push({tipo: 'fuerza', t: 'Fuerza máxima y resistencia', ej: ['flexiones', 'dominadas', 'plancha'], items: [
-        `Flexiones: 1 serie máxima + ${lerp(4, 5)} series al 70 %.`,
-        `Dominadas: ${lerp(4, 5)} series de ${lerp(3, 6)} (ayudan a la flexión y al curso).`,
-        `Plancha: 2 series de ${lerp(80, 120)} s.`]});
-      s.push({tipo: 'carrera', t: 'Series rápidas', ej: ['carrera'], items: [
-        `${lerp(3, 4)} × 800 m un 5 % más rápido que tu ritmo de prueba, con 2 min de pausa.`]});
-      s.push({tipo: 'mixta', t: 'Velocidad y potencia', ej: ['sprint', 'salto'], items: [
-        `${lerp(6, 8)} circuitos de agilidad cronometrados.`,
-        `${lerp(3, 4)} × 6 saltos verticales con caída suave.`]});
-      s.push({tipo: 'carrera', t: 'Simulacro parcial', ej: ['natacion', 'carrera'], items: [
-        `Piscina: ${lerp(4, 6)} × 50 m a ritmo de prueba con 1 min de pausa.`,
-        'Rodaje de 30 min con 6 progresivos de 100 m al final.']});
+      s.push({tipo: 'fuerza', t: 'Fuerza máxima y resistencia', bl: [
+        X('Flexiones, una serie al máximo', 'flexiones', 1, {pct: 100, de: 'flex'}, 180, 9, 'Con la almohadilla y sin perder la línea. Intenta una más que la última vez.'),
+        X('Flexiones', 'flexiones', L(4, 5), {pct: L(65, 75), de: 'flex'}, 90, 8, 'Baja en dos segundos.'),
+        X('Dominadas', 'dominadas', L(4, 5), {r: L(3, 6)}, 120, 8, 'Con goma elástica si no salen limpias. También vale remo invertido bajo una barra.'),
+        X('Plancha de antebrazos', 'plancha', 2, {pct: L(110, 140), de: 'plancha'}, 90, 8, 'Por encima de tu marca: si tiemblas, vas bien; si se hunde la cadera, para.'),
+        X('Puente de glúteo a una pierna', null, 3, {r: L(8, 12), lado: true}, 45, 6, 'Cadera nivelada.')]});
+      s.push({tipo: 'carrera', t: 'Series rápidas', bl: [
+        tarde ? X('Series de 800 metros', 'carrera', L(3, 4), {m: 800, v: .95}, 120, 9, 'Un 5 % más rápido que la prueba.') : X('Series de 400 metros', 'carrera', L(6, 8), {m: 400, v: .93}, 90, 8, 'Un 7 % más rápido que la prueba.'),
+        X('Trote de recuperación', 'carrera', 1, {min: 10, v: 'suave'}, 0, 3, 'Muy suave, para soltar las piernas.')]});
+      s.push({tipo: 'mixta', t: 'Velocidad y potencia', bl: [
+        X('Circuito completo', 'sprint', L(6, 8), {m: 32, v: 'libre'}, 120, 9, 'Cronometrado, con la salida sentada y de espaldas.'),
+        X('Saltos verticales', 'salto', L(3, 4), {r: 6}, 90, 8, 'Lo más alto que puedas y caída suave.'),
+        X('Zancadas con mochila', 'zancada', 3, {r: L(8, 12), lado: true}, 75, 7, 'Con cinco a ocho kilos.')]});
+      s.push({tipo: 'carrera', t: 'Agua y rodaje', bl: [
+        X('Crol a ritmo de prueba', 'natacion', L(4, 6), {m: 50, v: 1, agua: true}, 60, 8, 'Con el viraje tocando la pared, sin parar.'),
+        X('Rodaje suave', 'carrera', 1, {min: L(25, 35), v: 'suave'}, 0, 4, 'Puedes hacerlo por la tarde si nadas por la mañana.'),
+        X('Progresivos', 'sprint', 6, {m: 100, v: 'libre'}, 60, 7, 'Al final del rodaje, con las piernas cansadas.')]});
     } else {
-      s.push({tipo: 'marcha', t: 'Marcha con mochila', ej: ['marcha'], items: [
-        `${lerp(5, 12)} km a paso vivo con ${lerp(6, 15)} kg en la mochila.`,
-        'Botas ya domadas y calcetines técnicos: las ampollas son la primera baja del curso.']});
-      s.push({tipo: 'carrera', t: 'Carrera en grupo', ej: ['carrera'], items: [
-        `${lerp(25, 45)} min a ritmo constante, como la carrera en formación.`,
-        'Cada 5 min, 30 s más rápido para cambiar de ritmo sin romper el grupo.']});
-      s.push({tipo: 'fuerza', t: 'Circuito militar', ej: ['burpee', 'dominadas', 'zancada'], items: [
-        `${lerp(3, 5)} vueltas: 10 burpees, ${lerp(3, 6)} dominadas, 12 zancadas por pierna, 45 s de plancha.`]});
-      s.push({tipo: 'mixta', t: 'Mantener las pruebas', ej: ['flexiones', 'natacion'], items: [
-        'Una vez por semana, test de flexiones y plancha con técnica estricta: no pierdas lo ganado.',
-        `Piscina: ${lerp(200, 500)} m continuos variando estilos.`]});
+      s.push({tipo: 'marcha', t: 'Marcha con mochila', bl: [
+        X('Marcha a paso vivo', 'marcha', 1, {km: L(5, 12), kg: L(6, 15)}, 0, 6, 'Botas ya domadas y calcetines técnicos. Al empezar, que la mochila no pase del 15 % de tu peso.')]});
+      s.push({tipo: 'carrera', t: 'Carrera en grupo', bl: [
+        X('Carrera a ritmo constante', 'carrera', 1, {min: L(25, 45), v: 'suave'}, 0, 5, 'Como la carrera en formación.'),
+        X('Cambios de ritmo', 'carrera', L(4, 8), {t: 30, v: .95}, 90, 7, 'Dentro de la carrera: 30 segundos rápidos y vuelves al ritmo del grupo.')]});
+      s.push({tipo: 'fuerza', t: 'Circuito militar', bl: [
+        X('Burpees', 'burpee', L(3, 5), {r: 10}, 30, 8, 'Es un circuito: haz una serie de cada ejercicio y vuelve a empezar.'),
+        X('Dominadas', 'dominadas', L(3, 5), {r: L(3, 6)}, 30, 8, 'Con goma si hace falta.'),
+        X('Zancadas', 'zancada', L(3, 5), {r: 12, lado: true}, 30, 7, 'Tronco erguido.'),
+        X('Plancha de antebrazos', 'plancha', L(3, 5), {t: 45}, 90, 7, 'Después de la plancha, minuto y medio antes de la siguiente vuelta.')]});
+      s.push({tipo: 'mixta', t: 'Mantener las pruebas', bl: [
+        X('Flexiones con almohadilla', 'flexiones', 2, {pct: 90, de: 'flex'}, 120, 8, 'Técnica estricta: no pierdas lo ganado.'),
+        X('Plancha de antebrazos', 'plancha', 2, {pct: 100, de: 'plancha'}, 90, 8),
+        X('Natación continua', 'natacion', 1, {m: Math.round(L(200, 500) / 50) * 50, v: 'libre', agua: true}, 0, 5, 'Cambia de estilo cada 50 metros.')]});
     }
-    if (descarga) s.forEach(x => { x.items = [...x.items.map(i => i.replace(/(\d+) series/, (m, n) => `${Math.max(2, Math.round(n * .6))} series`)), nivel === 'academia' ? 'Semana de descarga: menos volumen para llegar fresco.' : 'Semana de descarga: menos volumen. Deja 2 días libres antes del test.']; });
-    if (descarga && nivel !== 'academia') s.push({tipo: 'test', t: 'Simulacro de las 5 pruebas', ej: ['flexiones', 'plancha', 'sprint', 'carrera', 'natacion'], items: ['Haz las pruebas en el orden real y apunta tus marcas en «Mis marcas».']});
+    if (descarga) for (const x of s) for (const b of x.bl) if (b.s > 2) b.s = Math.max(2, Math.round(b.s * .7));
+    if (descarga && nivel !== 'academia') s.push({tipo: 'test', t: 'Simulacro de las 5 pruebas', bl: PRUEBAS_FIS.map((p, i) => X(p.nombre, p.anim, 1, {prueba: p.id}, i < PRUEBAS_FIS.length - 1 ? [300, 300, 600, 900][i] : 0, 10, i ? '' : 'Con sus normas y alguien que cronometre. Apunta cada marca en «Mis marcas».'))});
     s.forEach((x, i) => { x.id = `${nivel}-${w}-${i}`; });
-    sem.push({w, descarga, s});
+    sem.push({w, descarga, fase: fase(nivel, w), s});
   }
   return sem;
 }

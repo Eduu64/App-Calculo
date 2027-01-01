@@ -2,7 +2,7 @@
 import {enl} from '../enlace.js';
 import {$, $$, esc, mates, reducido} from '../ui.js';
 import {cargar, ficha, OPS, deOp} from './temas.js';
-import {d, tema as reg, sumarTiempo, guardar, guardarLuego, alternar, estado, CRITERIOS, dia} from './datos.js';
+import {d, tema as reg, sumarTiempo, guardar, guardarLuego, alternar, estado, CRITERIOS, dia, opDe} from './datos.js';
 import {montarSimulaciones} from './simulaciones.js';
 import {ejercicioHTML, montarProfesor} from './profesor.js';
 import {montarTest, montarTarjetas} from './practica.js';
@@ -24,21 +24,45 @@ function cuerpo(t, vista, ap) {
     case 'chuleta': return sec('chuleta', 'Chuleta para repasar en cinco minutos', t.chuleta, 'lx-chuleta') + sec('memorizar', 'Lo que debes memorizar', t.memorizar);
     case 'apuntes': return (t.op === 'ita' && t.bloque === 'C' ? '<p class="lx-meta">Estos apuntes reúnen los ocho temas comunes.</p>' : '') + ap.map((x, i) => sec(`resumen-${i}`, ap.length > 1 ? `Resumen: ${esc(x.titulo)}` : 'Resumen', `<div class="apunte">${x.teoria}</div>`) + sec(`hoja-${i}`, ap.length > 1 ? `En una hoja: ${esc(x.titulo)}` : 'En una hoja', `<div class="apunte">${x.chuleta}</div>`)).join('');
     case 'ejercicios': return t.ejercicios.length ? `<section class="lx-sec" id="ejercicios"><h2>Ejercicios resueltos</h2>${t.ejercicios.map(ejercicioHTML).join('')}</section>` : '';
-    case 'supuestos': return t.supuestos.map(s => `<section class="lx-sec lx-sup"><h2>${s.t}</h2><p class="lx-meta">Tiempo recomendado: ${s.min} minutos. Resuélvelo antes de abrir la solución.</p>${s.p.map(p => /^(Soluci|Estrateg|Altern|Errores|Criterios)/.test(p.t) ? `<details class="lx-det"><summary>${p.t}</summary>${p.h}</details>` : `<h3>${p.t}</h3>${p.h}`).join('')}</section>`).join('');
+    case 'supuestos': return t.supuestos.map((s, i) => `<section class="lx-sec lx-sup" id="s${i + 1}"><h2>${s.t}</h2><p class="lx-meta">Tiempo recomendado: ${s.min} minutos. Resuélvelo antes de abrir la solución.</p><div class="rj" data-rj="${i + 1}" data-min="${s.min}"></div>${s.p.map(p => /^(Soluci|Estrateg|Altern|Errores|Criterios)/.test(p.t) ? `<details class="lx-det"><summary>${p.t}</summary>${p.h}</details>` : `<h3>${p.t}</h3>${p.h}`).join('')}</section>`).join('');
     default: return '';
+  }
+}
+
+/** Cuenta atrás de un supuesto. Se guarda cuándo empezó, así que sobrevive a una recarga. */
+function atarReloj(r, id) {
+  const cs = $$('.rj', r); if (!cs.length) return () => {};
+  const lee = () => { const m = /^([a-z0-9-]+#\d+)\|(\d+)$/.exec(String(d().cfg.rel || '')); return m && {k: m[1], t0: Number(m[2])}; };
+  const pon = () => { const x = lee(); cs.forEach(c => {
+    const k = `${id}#${c.dataset.rj}`, va = x?.k === k, q = va ? Math.round(c.dataset.min * 60 - (Date.now() - x.t0) / 1000) : 0;
+    if (c.dataset.va !== String(va)) {
+      c.dataset.va = va; c.innerHTML = va ? '<b role="timer"></b><button type="button" class="btn btn-sec">Parar el reloj</button>' : `<button type="button" class="btn btn-sec">Hacerlo con reloj (${c.dataset.min} min)</button>`;
+      $('button', c).onclick = () => { d().cfg.rel = va ? '' : `${k}|${Date.now()}`; guardar(); pon(); $('button', c).focus({preventScroll: true}); };
+    }
+    if (va) { const a = Math.abs(q), h = Math.floor(a / 3600), t = `${h ? h + ':' : ''}${String(Math.floor(a % 3600 / 60)).padStart(h ? 2 : 1, '0')}:${String(a % 60).padStart(2, '0')}`; $('b', c).textContent = q >= 0 ? `Quedan ${t}` : a > 86400 ? 'Tiempo agotado' : `Te has pasado ${t}`; c.classList.toggle('fin', q < 0); }
+  }); };
+  pon(); const i = setInterval(pon, 1000); return () => clearInterval(i);
+}
+
+/** Capítulos del vídeo: saltan al segundo y marcan por dónde va. */
+function atarVideos(r) {
+  for (const f of $$('.vd', r)) {
+    const v = $('video', f), bs = $$('[data-seg]', f);
+    bs.forEach(b => { b.onclick = () => { const s = Number(b.dataset.seg); if (v.readyState) v.currentTime = s; else v.addEventListener('loadedmetadata', () => { v.currentTime = s; }, {once: true}); v.play().catch(() => {}); }; });
+    v.ontimeupdate = () => { const a = bs.findLast(b => Number(b.dataset.seg) <= v.currentTime + .3); bs.forEach(b => b === a ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); };
   }
 }
 
 let turno = 0;
 export async function lector(v, {id, v: vista, a}) {
-  cerrarLector(); const mio = ++turno;
+  cerrarLector(); const mio = ++turno; let parar = () => {};
   const f = ficha(id);
   if (!f) { v.innerHTML = `<div class="lx-vacio"><h1>Este tema todavía no está elaborado</h1><p>Forma parte del programa oficial, pero aún no tiene contenido.</p><a class="btn btn-main" href="#/">Volver al inicio</a></div>`; return; }
   v.innerHTML = `<p class="lx-carga" role="status">Abriendo ${esc(f.titulo)}…</p>`;
   let t, ap = [];
   try { t = await cargar(id); if (!__PUBLICA__ && t.op === 'ita') ap = (await import('../academia/ita-apuntes.js')).apuntesDe(id); } catch { v.innerHTML = `<div class="lx-vacio"><h1>No se ha podido abrir el tema</h1><p>Puede que la aplicación se haya actualizado mientras la tenías abierta. Recarga la página.</p><button type="button" class="btn btn-main" data-rec>Recargar</button></div>`; $('[data-rec]', v).onclick = () => location.reload(); return; }
   if (mio !== turno || !location.hash.includes(enl(id))) return; // se ha navegado a otro sitio mientras cargaba
-  const r = reg(id), esP = t.op === 'itap', op = esP ? null : OPS[t.op], lista = deOp(t.op), i = lista.findIndex(x => x.id === id);
+  const r = reg(id), esP = ['itap', 'a2p'].includes(t.op), casa = OPS[opDe(id)], guia = t.id === 'itap-00' || t.op === 'a2p', op = esP ? null : OPS[t.op], lista = deOp(t.op), i = lista.findIndex(x => x.id === id);
   const hay = {ejercicios: t.ejercicios.length, tarjetas: t.tarjetas.length, test: t.test.length, supuestos: t.supuestos.length, chuleta: t.chuleta, apuntes: ap.length, esquemas: f.nd};
   vista = VISTAS.some(x => x[0] === vista) ? vista : r.vista && !a ? r.vista : 'cero';
   if (vista in hay && !hay[vista]) vista = 'cero';
@@ -47,9 +71,9 @@ export async function lector(v, {id, v: vista, a}) {
   const enlace = k => `#/tema?id=${enl(id)}&v=${k}`;
   v.innerHTML = `
   <div class="lx-barra" role="progressbar" aria-label="Avance de lectura" aria-valuemin="0" aria-valuemax="100"><i></i></div>
-  <nav class="migas" aria-label="Estás en">${op ? `<a href="#/${op.ruta}">${op.n}</a> / <a href="${op.temario}">Temario</a> / ` : esP ? '<a href="#/ita">ITA Armada</a> / <a href="#/supuestos?op=ita">Supuestos</a> / ' : ''}<span>${esP ? 'Clase' : 'Tema'} ${t.n}</span></nav>
-  <header class="lx-cab"><p class="lx-meta">${/^[IV]+$/.test(t.bloque) ? `Bloque ${t.bloque}, tema ${t.n}` : op ? `Tema ${t.n}` : esP ? `Clase ${t.n} de supuestos` : 'Fundamentos'}</p><h1>${esc(t.titulo)}</h1>
-    <ul class="lx-datos"><li>${t.min} min de estudio</li><li>Dificultad ${t.dif} de 5</li><li>${t.test.length ? `${t.test.length} preguntas` : `${t.supuestos.length} supuestos`}</li>${t.ejercicios.length ? `<li>${t.ejercicios.length} ejercicios</li>` : ''}<li>${{elaborado: 'Elaborado, sin segunda revisión', revisado: 'Revisado', verificado: 'Verificado'}[t.estado]} el ${esc(t.rev.split('-').reverse().join('/'))}</li></ul>
+  <nav class="migas" aria-label="Estás en">${op ? `<a href="#/${op.ruta}">${op.n}</a> / <a href="${op.temario}">Temario</a> / ` : esP ? `<a href="#/${casa.ruta}">${casa.n}</a> / <a href="#/supuestos?op=${enl(casa.id)}">Supuestos</a> / ` : ''}<span>${guia ? 'Guía general' : `${esP ? 'Clase' : 'Tema'} ${t.n}`}</span></nav>
+  <header class="lx-cab"><p class="lx-meta">${/^[IV]+$/.test(t.bloque) ? `Bloque ${t.bloque}, tema ${t.n}` : op ? `Tema ${t.n}` : guia ? 'Guía general de supuestos' : esP ? `Clase ${t.n} de supuestos` : 'Fundamentos'}</p><h1>${esc(t.titulo)}</h1>
+    <ul class="lx-datos"><li>${t.min} min de estudio</li><li>Dificultad ${t.dif} de 5</li><li>${t.test.length ? `${t.test.length} preguntas` : t.supuestos.length ? `${t.supuestos.length} supuestos` : 'Un caso real de cada tipo'}</li>${t.ejercicios.length ? `<li>${t.ejercicios.length} ejercicios</li>` : ''}<li>${{elaborado: 'Elaborado, sin segunda revisión', revisado: 'Revisado', verificado: 'Verificado'}[t.estado]} el ${esc(t.rev.split('-').reverse().join('/'))}</li></ul>
     ${t.objetivos.length ? `<details class="lx-det"><summary>Qué sabrás hacer al terminar</summary><ul>${t.objetivos.map(o => `<li>${esc(o)}</li>`).join('')}</ul>${t.oficial ? `<p><b>Epígrafe oficial:</b> ${esc(t.oficial)}</p>` : ''}</details>` : ''}
     <ol class="lx-estados">${CASILLAS.slice(0, esP ? 2 : 4).map(([k, , n]) => `<li class="${e[k] ? 'si' : ''}" title="${esc(CRITERIOS[k])}"><i aria-hidden="true"></i>${n}<span class="sr">: ${e[k] ? 'conseguido' : 'pendiente'}</span></li>`).join('')}</ol></header>
   <div class="lx-tabs chips" role="group" aria-label="Forma de estudiar el tema">${VISTAS.filter(([k]) => !(k in hay) || hay[k]).map(([k, n]) => `<a class="chip" href="${enlace(k)}" aria-current="${k === vista}">${n}</a>`).join('')}</div>
@@ -59,14 +83,14 @@ export async function lector(v, {id, v: vista, a}) {
   <div class="lx-grid"><aside class="lx-indice" aria-label="Índice del tema"><details open><summary>En este tema</summary><ol></ol></details></aside>
     <article class="lx-txt" style="--letra:${letra}">${cuerpo(t, vista, ap)}</article></div>
   <section class="lx-notas"><h2><label for="lx-nota">Mis notas del tema</label></h2><textarea id="lx-nota" rows="4" placeholder="Escribe aquí tus dudas, reglas o recordatorios. Se guardan solas en este navegador.">${esc(d().notas[id] || '')}</textarea><p class="lx-guardado" role="status"></p></section>
-  <div class="lx-fin"><button type="button" class="btn btn-main" data-x="est" aria-pressed="${e.estudiado}">${e.estudiado ? 'Estudiado. Quitar la marca' : 'Marcar como estudiado'}</button>${esP ? (vista === 'supuestos' ? '<a class="btn btn-sec" href="#/supuestos?op=ita">Volver al curso</a>' : `<a class="btn btn-sec" href="${enlace('supuestos')}">Resolver los supuestos</a>`) : vista !== 'test' ? `<a class="btn btn-sec" href="${enlace('test')}">Hacer el test</a>` : ''}</div>
+  <div class="lx-fin"><button type="button" class="btn btn-main" data-x="est" aria-pressed="${e.estudiado}">${e.estudiado ? 'Estudiado. Quitar la marca' : 'Marcar como estudiado'}</button>${esP ? (vista === 'supuestos' ? `<a class="btn btn-sec" href="#/supuestos?op=${enl(casa.id)}">Volver a los supuestos</a>` : !t.supuestos.length ? `<a class="btn btn-sec" href="#/tema?id=${enl(lista[i + 1].id)}">Empezar la primera clase</a>` : `<a class="btn btn-sec" href="${enlace('supuestos')}">Resolver los supuestos</a>`) : vista !== 'test' ? `<a class="btn btn-sec" href="${enlace('test')}">Hacer el test</a>` : ''}</div>
   ${op ? `<nav class="lx-hoja" aria-label="Otros temas de esta parte">${mini(t.op, oficiales(t.op).filter(b => b.temas.some(z => z.id === id)), id)}<button type="button" class="btn btn-sec" data-ir-tema>Ir a otro tema</button></nav>` : ''}
   <div class="pasar">${lista[i - 1] ? `<a class="btn btn-sec" href="#/tema?id=${enl(lista[i - 1].id)}">Anterior: ${esc(lista[i - 1].titulo)}</a>` : '<span></span>'}${lista[i + 1] ? `<a class="btn btn-sec" href="#/tema?id=${enl(lista[i + 1].id)}">Siguiente: ${esc(lista[i + 1].titulo)}</a>` : ''}</div>`;
   document.title = `${t.titulo} | Academia Casilla`;
   const art = $('.lx-txt', v), quitar = [];
   if (vista === 'test') montarTest(art, t.test, {volver: `#/tema?id=${enl(id)}`, titulo: 'Test del tema'});
   else if (vista === 'tarjetas') montarTarjetas(art, t.tarjetas, {titulo: 'Tarjetas del tema'});
-  else { mates(art); quitar.push(montarSimulaciones(art)); if (vista === 'ejercicios') montarProfesor(art, t.ejercicios, id); }
+  else { mates(art); atarVideos(art); parar = atarReloj(art, id); quitar.push(montarSimulaciones(art)); if (vista === 'ejercicios') montarProfesor(art, t.ejercicios, id); }
 
   // Índice con el apartado actual resaltado.
   const hs = $$('.lx-sec', art).filter(s => s.id), ind = $('.lx-indice ol', v);
@@ -138,5 +162,6 @@ export async function lector(v, {id, v: vista, a}) {
   // Ampliar diagramas.
   art.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.matches('.dg-marco')) ev.target.click(); });
   art.addEventListener('click', ev => { const g = ev.target.closest('.dg-marco'); if (!g) return; const dl = document.createElement('dialog'); dl.className = 'lx-zoom'; dl.innerHTML = `<form method="dialog"><button class="btn btn-sec">Cerrar</button></form>${g.outerHTML}`; document.body.append(dl); dl.onclose = () => dl.remove(); dl.showModal(); });
+  quitar.push(() => parar());
   limpiar = () => quitar.forEach(q => q?.());
 }

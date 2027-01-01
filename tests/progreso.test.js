@@ -32,11 +32,6 @@ test('un registro dañado no inutiliza la aplicación', () => {
   assert.deepEqual([S.datos().temas, S.datos().sims], [{}, []]);
   assert.throws(() => S.importar('{"version":2,"temas":null}'));
 });
-test('la cuenta atrás usa días de calendario', () => {
-  limpio(); const f = [], por = h => D.planificar({fichas: f, minutos: 30, examen: '2027-02-10', ahora: new Date(h).getTime()}).at(-1).por;
-  assert.equal(por('2027-02-09T07:00'), 'el examen es mañana'); assert.equal(por('2027-02-09T21:00'), 'el examen es mañana');
-  assert.equal(por('2027-02-10T07:00'), 'el examen es hoy'); assert.equal(por('2027-02-08T07:00'), 'quedan 2 días para el examen');
-});
 test('los días atrás no se repiten ni se saltan al cambiar la hora', () => {
   for (const h of ['2026-10-26T23:30', '2027-03-29T00:30']) {
     const l = Array.from({length: 28}, (_, i) => D.diaAtras(i, new Date(h).getTime()));

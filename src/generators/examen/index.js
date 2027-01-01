@@ -16,6 +16,7 @@ import * as K from './numerico.js';
 import * as T from './taylor.js';
 import * as V from './vectores.js';
 import * as Z from './reales.js';
+import * as W from './nuevas.js';
 
 export const familias = [
   {det: M.determinante, inverse: M.inversa, rowoperations: M.filas, orthogonal: M.ortogonal},
@@ -43,6 +44,15 @@ Object.assign(familias[4], {quadraticden: Z.denominadorCuadratico, arctansub: Z.
 Object.assign(familias[5], {areatangents: Z.areaTangentes, arealog: Z.areaLogaritmo, integralextrema: Z.integralExtremos, revolution: Z.elipsoide, hermite: Z.hermite});
 Object.assign(familias[6], {curvedregion: Z.recintoCurvo});
 Object.assign(familias[10], {doubleroot: Z.raizDoble});
+
+// Técnicas del temario añadidas después.
+export const NUEVAS = {
+  0: {detexpression: W.detExpresion, vandermonde: W.vandermonde}, 1: {cayley: W.cayley}, 2: {rootdifference: W.diferenciaRaices, continuity: W.continuidad},
+  3: {parametric: W.parametrica, optimize: W.optimizar}, 5: {shells: W.tubos, arclength: W.longitudArco}, 6: {paraboloids: W.paraboloides}, 7: {planemin: W.minimoPlano},
+  8: {weighted: W.seriePeso, exponential: W.serieExponencial}, 9: {argument: W.argumento}, 10: {homogeneous: W.homogenea, exact: W.exacta}, 11: {stability: W.estabilidad},
+  12: {fouriersum: W.sumaFourier}, 13: {green: W.green}, 14: {skewlines: W.rectasCruzan, tetrahedron: W.tetraedro}, 15: {trapezoid: W.trapecios, secant: W.secante}
+};
+for (const [i, f] of Object.entries(NUEVAS)) Object.assign(familias[i], f);
 
 // Marca de los códigos nuevos. Sin ella, el código es de los generadores antiguos.
 export const MARCA = 'x2-';

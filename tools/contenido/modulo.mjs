@@ -1,10 +1,11 @@
 // Módulo virtual «contenido:indice»: índice ligero en el arranque y un fragmento por tema, que se descarga al abrirlo.
 import {existsSync, readFileSync, readdirSync} from 'node:fs';
 import {join} from 'node:path';
-import {archivos, compilarTema, Problemas, ficha, textoBusqueda} from './compilar.mjs';
+import {archivos, compilarTema, Problemas, ficha, textoBusqueda, md} from './compilar.mjs';
+import {sumarBanco, sumarNumericas} from './banco.mjs';
 import {SIMULACIONES} from './simulaciones.mjs';
 
-export const EXTRAS = ['glosario', 'formulario', 'legislacion', 'descargas', 'practicos', 'problemas-ing'];
+export const EXTRAS = ['glosario', 'formulario', 'legislacion', 'descargas', 'practicos', 'problemas-ing', 'pruebas'];
 /** Usa contenido/ si existe; si no, el ejemplo público. Con `tolerante` aparta los temas con problemas en vez de fallar. */
 export function reunir({dir, tolerante = false, edicion} = {}) {
   dir ??= archivos('contenido').length ? 'contenido' : 'contenido-ejemplo';
@@ -16,13 +17,17 @@ export function reunir({dir, tolerante = false, edicion} = {}) {
     if (edicion && !edicion.temas.includes(t.id)) continue; // lista cerrada: lo que no está autorizado no entra
     ids.add(t.id); temas.push(t);
   }
+  // El banco ampliado es privado: la edición pública no lo lleva.
+  const B = new Problemas(), banco = edicion ? {n: 0, filas: 0, mal: []} : sumarBanco(temas, dir, (t, donde, l) => md(t, donde, B, l));
+  if (!edicion) banco.num = sumarNumericas(temas, (t, l) => md(t, 'preguntas de cálculo', B, l)).n;
+  fallos.push(...banco.mal, ...B.l);
   if (fallos.length && !tolerante) throw new Error(`El contenido tiene ${fallos.length} problemas:\n${fallos.slice(0, 40).join('\n')}`);
   const BL = ['C', 'E', 'M', 'F', 'I', 'II', 'III', 'IV', 'P'];
   temas.sort((a, b) => a.op.localeCompare(b.op) || BL.indexOf(a.bloque) - BL.indexOf(b.bloque) || a.n - b.n);
   const extras = {};
   for (const k of EXTRAS) { if (edicion && !edicion.extras.includes(k)) continue; const p = join(dir, 'extras', k + '.json'); if (existsSync(p)) extras[k] = JSON.parse(readFileSync(p, 'utf8')); }
   for (const o of new Set(temas.map(t => t.op))) extras['busqueda-' + o] = Object.fromEntries(temas.filter(t => t.op === o).map(t => [t.id, textoBusqueda(t)]));
-  return {dir, temas, extras, fallos};
+  return {dir, temas, extras, fallos, banco};
 }
 export function complemento(datos, cifras = {}) {
   return {name: 'contenido', setup(api) {

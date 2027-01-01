@@ -15,27 +15,28 @@ const G = {
   tarjetas: ['flash', 'tarjetas', 'Tarjetas', 'Repaso rápido de lo que hay que saber de memoria.'],
   preguntas: ['test', 'test', 'Preguntas por tema', 'Eliges bloque y tema. Cada opción viene explicada.'],
   fallos: ['errores', 'hoja', 'Cuaderno de fallos', 'Lo que has fallado y todavía no has recuperado.'],
-  examenes: ['examenes', 'test', 'Exámenes', 'Completos y por tema, siempre con las mismas preguntas.'],
+  examenes: ['examenes', 'test', 'Exámenes', 'Completos, por bloque y por tema.'],
+  plan: ['hoy', 'crono', 'Mi planning', 'Qué toca cada día según tu tiempo, lo que más cae y lo que fallas.'],
   avance: ['avance', 'grafica', 'Mi avance', 'Temas dominados, tiempo y puntos débiles.']
 };
 const con = (k, o, titulo, texto) => { const [r, i, t, x] = G[k]; return {r: `${r}?op=${enl(o)}`, n: r, i, t: titulo || t, x: texto || x}; };
 const una = (r, i, t, x) => ({r, n: r.split('?')[0], i, t, x, priv: true});
 const TODO = {
   ing: {
-    estudiar: ['Los temas de Matemáticas y Física, sus fichas y el cálculo paso a paso.', [con('temario', 'ing', '', 'Los 30 temas oficiales, explicados desde cero.'), una('temario', 'hoja', 'Fichas', 'Cada tema en una página, con sus fórmulas.'), una('laboratorio', 'grafica', 'Laboratorio de cálculo', 'Integrales, matrices y EDO con cada paso explicado.'), con('tarjetas', 'ing')]],
-    practicar: ['Preguntas de examen, problemas y repaso de lo que fallas.', [una('entrenar', 'test', 'Entrenar', 'Preguntas de examen de Matemáticas, Física e Inglés.'), una('problemas', 'infinito', 'Problemas', 'De exámenes reales y con números nuevos cada vez.'), con('preguntas', 'ing'), con('fallos', 'ing')]],
+    estudiar: ['Los temas de Matemáticas y Física, sus fichas y las tarjetas.', [con('temario', 'ing', '', 'Los 30 temas oficiales, explicados desde cero.'), con('plan', 'ing'), una('temario', 'hoja', 'Fichas', 'Cada tema en una página, con sus fórmulas.'), con('tarjetas', 'ing')]],
+    practicar: ['Preguntas reales y nuevas, cálculo, problemas y repaso de lo que fallas.', [una('entrenar', 'test', 'Entrenar', 'Una pregunta de examen real y, después, una nueva.'), una('laboratorio', 'grafica', 'Laboratorio de cálculo', 'Integrales, matrices y EDO con cada paso explicado.'), una('problemas', 'infinito', 'Problemas', 'De exámenes reales y con números nuevos cada vez.'), con('preguntas', 'ing'), con('fallos', 'ing')]],
     examenes: ['', [con('examenes', 'ing'), una('simulacro', 'crono', 'Simulacro', 'Preguntas al azar, con el tiempo y la penalización reales.')]],
     avance: ['', [con('avance', 'ing'), una('progreso', 'grafica', 'Progreso del banco de preguntas', 'Acierto por tema en Entrenar y en los simulacros.')]]
   },
   ita: {
-    estudiar: ['El temario del primer ejercicio y las clases de supuestos del segundo.', [con('temario', 'ita', '', 'Los 56 temas del primer ejercicio, explicados desde cero.'), {...con('temario', 'ita'), r: 'supuestos?op=ita', n: 'supuestos', i: 'hoja', t: 'Supuestos', x: 'Nueve clases y los siete exámenes reales del segundo ejercicio.', priv: true}, con('tarjetas', 'ita')]],
-    practicar: ['Preguntas de exámenes reales, ejercicios nuevos y repaso de lo que fallas.', [una('ita-entrenar', 'test', 'Entrenar', 'Preguntas de exámenes reales, por tema.'), una('ita-ilimitados', 'infinito', 'Ejercicios sin límite', 'Números nuevos cada vez, separados en supuestos y test.'), con('preguntas', 'ita'), con('fallos', 'ita')]],
+    estudiar: ['El temario del primer ejercicio y las clases de supuestos del segundo.', [con('temario', 'ita', '', 'Los 56 temas del primer ejercicio, explicados desde cero.'), con('plan', 'ita'), {...con('temario', 'ita'), r: 'supuestos?op=ita', n: 'supuestos', i: 'hoja', t: 'Supuestos', x: 'Nueve clases y los siete exámenes reales del segundo ejercicio.', priv: true}, con('tarjetas', 'ita')]],
+    practicar: ['Preguntas reales y nuevas, exámenes de supuestos generados y repaso de lo que fallas.', [una('ita-entrenar', 'test', 'Entrenar', 'Una pregunta de examen real y, después, una nueva.'), una('ita-generador', 'infinito', 'Generador de exámenes', 'Supuestos nuevos de los tipos que caen, con reloj y nota.'), con('preguntas', 'ita'), con('fallos', 'ita')]],
     examenes: ['', [con('examenes', 'ita'), una('ita-simulacro', 'crono', 'Simulacro', '70 preguntas al azar en 90 minutos.'), {...una('supuestos?op=ita', 'hoja', 'Exámenes de supuestos', 'Los siete segundos ejercicios reales, con reloj.'), otra: true}]],
     avance: ['', [con('avance', 'ita'), una('ita-progreso', 'grafica', 'Progreso del banco de preguntas', 'Acierto por tema en Entrenar y en los simulacros.')]]
   },
   a2: {
-    estudiar: ['El temario del test, los supuestos del segundo ejercicio y las tarjetas de repaso.', [con('temario', 'a2', '', 'Los 58 temas en cuatro bloques, explicados desde cero.'), {...con('temario', 'a2'), r: 'supuestos?op=gsi', n: 'supuestos', i: 'hoja', t: 'Supuestos', x: 'Para redactar y comparar con una solución modelo.'}, con('tarjetas', 'a2', '', 'Plazos, artículos y siglas.')]],
-    practicar: ['Preguntas por tema y repaso de lo que fallas.', [con('preguntas', 'a2'), con('fallos', 'a2')]],
+    estudiar: ['El temario del test, los supuestos del segundo ejercicio y las tarjetas de repaso.', [con('temario', 'a2', '', 'Los 58 temas en cuatro bloques, explicados desde cero.'), con('plan', 'a2'), {...con('temario', 'a2'), r: 'supuestos?op=gsi', n: 'supuestos', i: 'hoja', t: 'Supuestos', x: 'Para redactar y comparar con una solución modelo.'}, con('tarjetas', 'a2', '', 'Plazos, artículos y siglas.')]],
+    practicar: ['Preguntas del temario, preguntas nuevas y repaso de lo que fallas.', [{...con('preguntas', 'a2'), r: 'entreno?op=gsi', n: 'entreno', i: 'infinito', t: 'Entrenar', x: 'Una pregunta escrita y, después, una nueva. No se acaban.'}, con('preguntas', 'a2'), con('fallos', 'a2')]],
     examenes: ['', [con('examenes', 'a2'), {...con('examenes', 'a2'), r: 'simulacro-guiado?op=gsi', n: 'simulacro-guiado', i: 'crono', t: 'Simulacro', x: '100 preguntas al azar en 100 minutos.'}]],
     avance: ['', [con('avance', 'a2')]]
   }

@@ -7,6 +7,7 @@ import {sanear, usarAlmacen, importarTodo} from '../src/app/estudio/datos.js';
 test('GSI se lee «gsi» en los enlaces y los antiguos siguen valiendo', () => {
   assert.equal(enl('a2-1-01'), 'gsi-1-01'); assert.equal(interno(enl('a2')), 'a2'); assert.equal(enl('ita-c1'), 'ita-c1');
   assert.equal(canonico('#/a2'), '#/gsi'); assert.equal(canonico('#/tema?id=a2-1-01&v=test'), '#/tema?id=gsi-1-01&v=test'); assert.equal(canonico('#/test?op=a2&b=II'), '#/test?op=gsi&b=II');
+  assert.equal(enl('a2p-01'), 'gsip-01'); assert.equal(interno('gsip-01'), 'a2p-01');
   assert.deepEqual(parametros('op=gsi&id=gsi-2-03'), {op: 'a2', id: 'a2-2-03'});
 });
 test('los parámetros raros se descartan', () => {

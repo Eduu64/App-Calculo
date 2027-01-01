@@ -41,11 +41,6 @@ test('exportar e importar conserva también el progreso antiguo', () => {
   assert.equal(b.getItem('ita.v1'), '{"x":1}'); assert.equal(D.d().q['ing-06/q1'].ok, 1);
   assert.throws(() => D.importarTodo('{"formato":"otro"}'));
 });
-test('el plan de estudio reparte exactamente los minutos pedidos', () => {
-  D.usarAlmacen(almacen()); const fichas = [{id: 'a2-1', titulo: 'Uno', nt: 15}, {id: 'a2-2', titulo: 'Dos', nt: 15}];
-  for (const m of [15, 30, 60, 120, 180]) { const p = D.planificar({fichas, minutos: m}); assert.ok(p.length); const s = p.reduce((a, x) => a + x.min, 0); assert.ok(s <= m && s >= m - 3, `${m}: ${s}`); }
-  assert.ok(D.planificar({fichas: [], minutos: 30}).length >= 0);
-});
 test('las preguntas reales de ITA se suman a su tema sin duplicar y con la correcta en primer lugar', async () => {
   const {sumarReales} = await import('../tools/contenido/reales.mjs');
   const temas = [{id: 'ita-e4', op: 'ita', bloque: 'E', n: 4, test: [{q: '<p>¿Ya estaba?</p>'}]}, {id: 'ita-c2', op: 'ita', bloque: 'C', n: 2, test: []}];
@@ -60,7 +55,7 @@ test('cada tema del programa oficial tiene un identificador propio', () => {
   assert.equal(D.idOficial('ita', 'E', 1), 'ita-e01'); assert.equal(D.idOficial('ita', 'C', 8), 'ita-c8'); assert.equal(D.idOficial('a2', 'IV', 3), 'a2-4-03');
 });
 test('todo tema guiado privado encaja en el programa oficial', {skip: !existsSync('contenido')}, () => {
-  for (const t of reunir({dir: 'contenido'}).temas) if (!['comun', 'itap'].includes(t.op)) assert.ok(idsOficiales.includes(t.id), `${t.id} no aparece en el temario`);
+  for (const t of reunir({dir: 'contenido'}).temas) if (!['comun', 'itap', 'a2p'].includes(t.op)) assert.ok(idsOficiales.includes(t.id), `${t.id} no aparece en el temario`);
 });
 
 test('la situación de un tema distingue pendiente, iniciado, repaso y dominado', () => {

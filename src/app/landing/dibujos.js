@@ -38,7 +38,7 @@ export const escenas = {
 export const heroes = {
   a2: svg(680, 500, 'Fachada de un ministerio entre árboles', p(`M${-FX} 390Q-700 330 -200 372Q240 300 700 350Q1300 290 ${FX} 370V1500H${-FX}Z`, '#d8ccb2') + suelo(396, '#b7a988') + g(52, 124, 1.08, edificio) + g(20, 398, 1.1, arbol) + g(664, 398, .8, arbol) + suelo(440, '#9c8d6c')),
   ita: svg(680, 500, 'Una fragata atracada en el muelle, con una grúa detrás', o(560, 150, 52, '#f6cf74') + p(`M${-FX} 316Q-600 280 -100 306Q300 250 700 290Q1300 250 ${FX} 300V1500H${-FX}Z`, LEJOS) + suelo(320, MAR) + l(`M${-FX} 362H-60M-40 402H90M560 402H${FX}`, '#5b8aa0') + g(176, 326, .85, grua) + g(108, 126, 1.24, fragata + estela) + suelo(440, '#c9bfa6') + suelo(452, '#b0a58a') + fila(40, 424, 4, 190, 18, 18, N)),
-  ing: svg(680, 500, 'Una antena de comunicaciones militares en el campo', p(`M${-FX} 350Q-700 300 -160 340Q260 230 560 300Q1100 230 ${FX} 330V1500H${-FX}Z`, LEJOS) + p(`M${-FX} 400Q-500 350 60 376Q500 316 ${FX} 380V1500H${-FX}Z`, MONTE) + suelo(420, PRADO) + g(96, 66, 2.12, antena) + g(392, 270, 1.55, caseta) + suelo(462, '#56766a'))
+  ing: svg(680, 500, 'Una antena de comunicaciones militares en el campo', p(`M${-FX} 350Q-700 300 -160 340Q260 230 560 300Q1100 230 ${FX} 330V1500H${-FX}Z`, LEJOS) + p(`M${-FX} 400Q-500 350 60 376Q500 316 ${FX} 380V1500H${-FX}Z`, MONTE) + suelo(420, PRADO) + g(96, 66, 2.12, antena) + g(392, 291, 1.55, caseta) + suelo(462, '#56766a'))
 };
 // Cabecera del temario: el mismo motivo, suelto sobre el color de la página.
 export const temario = {

@@ -1,5 +1,7 @@
 // Problemas de varios apartados con números nuevos. La estructura es la de los ejercicios de problemas de Ingenieros.
 // Cada familia recibe el azar y devuelve {a, tit, e, partes: [{q, v?, u?, s}]}: `v` es el valor que se puede comprobar y `u` su unidad.
+import {masFamilias} from './problemas2.js';
+
 const G = 9.81, K = 9e9, EPS = 1 / (4 * Math.PI * K), RG = 8.314;
 export function azar(sem) { let s = sem >>> 0; const n = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; const int = (a, b) => a + Math.floor(n() * (b - a + 1)); return {int, pick: l => l[int(0, l.length - 1)]}; }
 /** Número legible con cifras significativas y coma decimal, para fórmulas. */
@@ -15,6 +17,7 @@ const cx = (c, x) => c === 1 ? x : c === -1 ? `-${x}` : `${c}${x}`, mas = c => c
 const mat = M => `\\begin{pmatrix}${M.map(f => f.join('&')).join('\\\\')}\\end{pmatrix}`;
 
 export const FAMILIAS = {
+  ...masFamilias({cif, q, cx, mas, par, mat}),
   matriz: ['mat', 'Matriz como transformación del plano', r => {
     const k = r.int(1, 3), t = r.int(1, 3), b = r.pick([-2, -1, 1, 2, 3]), l1 = b + (k + 1) * t; if (!l1) return null;
     const [A, B, C, E] = [b + k * t, t, k * t, b + t], det = A * E - B * C, x = r.pick([-3, -2, 2, 3, 4]), y = r.pick([-4, -1, 1, 5]), p = r.int(1, 4), s = r.pick([-3, -2, 2, 3, 5]), U = A * p + B * s, V = C * p + E * s;

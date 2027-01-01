@@ -44,11 +44,11 @@ export const ICO = {
   crono: ico('<circle cx="16" cy="18" r="10"/><path d="M16 12V18L20 20M12 4H20M16 4V8"/>'),
   avance: ico('<path d="M4 4V28H28M9 22L15 15L19 18L27 8"/>')
 };
-export const PASO_ICO = {tarjetas: 'tarjetas', fallos: 'test', repaso: 'test', mixto: 'test', leer: 'leer', test: 'test', ejercicios: 'test'};
+export const PASO_ICO = {repaso: 'tarjetas', leer: 'leer', clase: 'supuesto', test: 'test', refuerzo: 'test', simulacro: 'crono', supuestos: 'supuesto'};
 
 /** Traduce un paso del plan a texto y enlace. */
 export function paso(s, o) {
-  const x = {tarjetas: {t: 'Repasar tarjetas', h: 'flash'}, fallos: {t: 'Repasar tus fallos', h: 'test', q: '&f=fallos'}, repaso: {t: 'Repasar preguntas antiguas', h: 'test', q: '&f=repaso'}, mixto: {t: 'Preguntas mezcladas', h: 'test', q: '&n=20'},
-    leer: {t: `Estudiar «${s.titulo}»`, h: 'tema', id: s.id}, test: {t: `Hacer el test de «${s.titulo}»`, h: 'tema', id: s.id, q: '&v=test'}, ejercicios: {t: `Reforzar «${s.titulo}»`, h: 'tema', id: s.id, q: '&v=test'}}[s.tipo];
+  const x = {clase: {t: `Clase de supuestos: «${s.titulo}»`, h: 'tema', id: s.id}, repaso: {t: 'Repasar con la mezcla del día', h: 'test', q: '&f=dia'}, simulacro: o === 'ing' ? {t: 'Hacer un examen completo', h: 'examenes'} : {t: 'Hacer un simulacro', h: 'simulacro-guiado'}, supuestos: {t: 'Hacer un examen de supuestos', h: 'supuestos'},
+    leer: {t: `Estudiar «${s.titulo}»`, h: 'tema', id: s.id}, test: {t: `Hacer el test de «${s.titulo}»`, h: 'tema', id: s.id, q: '&v=test'}, refuerzo: {t: `Reforzar «${s.titulo}»`, h: 'tema', id: s.id, q: '&v=test'}}[s.tipo];
   return {...x, url: `#/${x.h}?${x.id ? `id=${enl(x.id)}` : `op=${enl(o)}`}${x.q || ''}`};
 }

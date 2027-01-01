@@ -1,5 +1,6 @@
 // Compila contenido/<oposición>/*.md a objetos listos para la interfaz y los valida.
 // El formato está descrito en docs/FORMATO-CONTENIDO.md.
+import {hechosDe} from './hechos.mjs';
 import {readFileSync, readdirSync, existsSync, statSync} from 'node:fs';
 import {join} from 'node:path';
 import {Marked} from 'marked';
@@ -44,7 +45,15 @@ export function md(t, donde, P, linea = false) {
   // Primero se restituye el código (lo necesita Markdown) y al final las fórmulas ya escapadas.
   s = s.replace(/\u0001(\d+)\u0002/g, (m, i) => typeof bolsa[i] === 'string' ? bolsa[i] : m);
   const h = linea ? marked.parseInline(s) : marked.parse(s);
-  return h.replace(/\u0001(\d+)\u0002/g, (_, i) => bolsa[i].tex).replace(/<table>/g, '<div class="tabla"><table>').replace(/<\/table>/g, '</table></div>').trim();
+  return h.replace(/\u0001(\d+)\u0002/g, (_, i) => bolsa[i].tex).replace(/<pre>/g, '<pre tabindex="0">').replace(/<table>/g, '<div class="tabla"><table>').replace(/<\/table>/g, '</table></div>').trim();
+}
+
+/** Reproductor con subtítulos y capítulos. Los archivos salen de tools/video/montar.mjs y viven en public/materiales/video. */
+function video(t, titulo, donde, P) {
+  const id = t.trim(), base = `materiales/video/${id}`;
+  if (!/^[a-z0-9-]+$/.test(id) || !['mp4', 'vtt', 'jpg', 'txt'].every(e => existsSync(`public/${base}.${e}`))) { P.add(donde, `falta el vídeo «${id}» (node tools/video/montar.mjs ${id})`); return ''; }
+  const l = readFileSync(`public/${base}.txt`, 'utf8').trim().split(/\r?\n/), dur = l.pop().split(' ')[1], v = statSync(`public/${base}.mp4`).mtimeMs.toString(36).slice(-6), seg = s => s.split(':').reduce((a, x) => a * 60 + Number(x), 0);
+  return `<figure class="vd" data-video="${id}"><video controls preload="none" playsinline poster="${base}.jpg?${v}" src="${base}.mp4?${v}" aria-label="${esc(titulo)}"><track kind="captions" srclang="es" label="Español" src="${base}.vtt?${v}"></video><figcaption>${esc(titulo)}. Dura ${dur} y tiene subtítulos.</figcaption><ol class="vd-c" aria-label="Capítulos">${l.map(x => { const [h, ...r] = x.split(' '); return `<li><button type="button" data-seg="${seg(h)}"><b>${h}</b> ${esc(r.join(' '))}</button></li>`; }).join('')}</ol></figure>`;
 }
 
 /** Texto con bloques :::tipo Título … ::: (cajas, diagramas y simulaciones). */
@@ -61,6 +70,14 @@ export function rico(t, donde, P, sims) {
     const [, tipo, titulo] = m, txt = cuerpo.join('\n');
     if (DIAGRAMAS[tipo]) { if (!titulo) P.add(donde, `el diagrama ${tipo} necesita título`); try { out.push(DIAGRAMAS[tipo](txt, titulo)); } catch (e) { P.add(donde, `diagrama ${tipo} «${titulo}»: ${e.message}`); } }
     else if (tipo === 'simulacion') { const id = titulo.trim(); if (sims && !sims.includes(id)) P.add(donde, `simulación desconocida «${id}»`); out.push(`<div class="simu" data-simu="${esc(id)}"></div>`); }
+    else if (tipo === 'video') out.push(video(txt, titulo, donde, P));
+    else if (tipo === 'resuelto') {
+      const [t1, org] = titulo.split(' | ');
+      if (!/^(Propio$|Examen · .|Adaptado · .)/.test(org || '')) P.add(donde, `el ejercicio resuelto «${t1}» no dice de dónde sale`);
+      if (!/\*\*Fórmula clave\.\*\*[\s\S]*\*\*Resultado\.\*\*/.test(txt)) P.add(donde, `el ejercicio resuelto «${t1}» está incompleto`);
+      const [clase, ...de] = (org || '').split(' · ');
+      out.push(`<aside class="cj cj-resuelto"><p class="cj-t"><span>Ejercicio resuelto</span> ${md(t1, donde, P, true)}</p><p class="cj-org"><b>${esc(clase)}</b>${de.length ? ` ${esc(de.join(' · '))}` : ''}</p>${rico(txt, donde, P, sims)}</aside>`);
+    }
     else if (CAJAS[tipo]) out.push(`<aside class="cj cj-${tipo}"><p class="cj-t"><span>${CAJAS[tipo]}</span>${titulo ? ` ${md(titulo, donde, P, true)}` : ''}</p>${rico(txt, donde, P, sims)}</aside>`);
     else P.add(donde, `bloque desconocido :::${tipo}`);
   }
@@ -178,7 +195,8 @@ export function compilarTema(src, archivo, P, {sims, minimo = true} = {}) {
   const x = {id, op: meta.oposicion, bloque: meta.bloque, n: Number(meta.n), titulo: meta.titulo, min: Number(meta.minutos), dif: Number(meta.dificultad), estado: meta.estado, rev: meta.revisado, objetivos: (meta.objetivos || '').split(';').map(s => s.trim()).filter(Boolean), rel: (meta.relacionados || '').split(',').map(s => s.trim()).filter(Boolean), oficial: meta.oficial || '',
     antes: R('antes'), sencilla: R('sencilla'), mapa: R('mapa'), desarrollo, confusiones: R('confusiones'), memorizar: R('memorizar'), trampas: R('trampas'), chuleta: R('chuleta'), fuentes: R('fuentes'),
     tarjetas: tarjetas(sec.tarjetas || '', id, P), test: preguntas(sec.test || '', id, P, anclas), ejercicios: ejercicios(sec.ejercicios || '', id, P, sims), supuestos: supuestos(sec.supuestos || '', id, P, sims)};
-  if (minimo && !['comun', 'itap'].includes(meta.oposicion)) {
+  if (['a2', 'ita'].includes(x.op)) x.hechos = hechosDe(x);
+  if (minimo && !['comun', 'itap', 'a2p'].includes(meta.oposicion)) {
     for (const s of ['antes', 'sencilla', 'mapa', 'memorizar', 'trampas', 'chuleta', 'fuentes', 'confusiones']) if (!x[s]) P.add(id, `falta la sección «${s}»`);
     if (desarrollo.length < 3) P.add(id, 'el desarrollo necesita al menos 3 apartados');
     if (x.tarjetas.length < 10) P.add(id, `solo ${x.tarjetas.length} tarjetas (mínimo 10)`);
@@ -189,7 +207,7 @@ export function compilarTema(src, archivo, P, {sims, minimo = true} = {}) {
   return x;
 }
 /** Ficha ligera para listas y buscador: no arrastra el contenido. */
-export const ficha = t => ({id: t.id, op: t.op, bloque: t.bloque, n: t.n, titulo: t.titulo, min: t.min, dif: t.dif, estado: t.estado, rev: t.rev, rel: t.rel, oficial: t.oficial, nt: t.test.length, nof: t.test.filter(q => q.pr === 'oficial').length, nf: t.tarjetas.length, ne: t.ejercicios.length, ns: t.supuestos.length, nd: ['mapa', ...t.desarrollo].reduce((s, d) => s + ((d.h ?? t.mapa).match(/<figure class="dg/g) || []).length, 0), ap: t.desarrollo.map(d => [d.a, plano(d.t)])});
+export const ficha = t => ({id: t.id, op: t.op, bloque: t.bloque, n: t.n, titulo: t.titulo, min: t.min, dif: t.dif, estado: t.estado, rev: t.rev, rel: t.rel, oficial: t.oficial, nt: t.test.length, nof: t.test.filter(q => q.pr === 'oficial').length, nf: t.tarjetas.length, ne: t.ejercicios.length, ns: t.supuestos.length, vd: [t.antes, t.sencilla, ...t.desarrollo.map(d => d.h)].some(h => h.includes('class="vd"')), nd: ['mapa', ...t.desarrollo].reduce((s, d) => s + ((d.h ?? t.mapa).match(/<figure class="dg/g) || []).length, 0), ap: t.desarrollo.map(d => [d.a, plano(d.t)])});
 /** Texto para la búsqueda global, sin etiquetas. */
 export const textoBusqueda = t => plano([t.titulo, t.sencilla, ...t.desarrollo.map(d => d.t + ' ' + d.h), t.memorizar].join(' ')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 

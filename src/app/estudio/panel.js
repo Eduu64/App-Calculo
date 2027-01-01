@@ -2,7 +2,7 @@
 import {enl} from '../enlace.js';
 import {$, $$, esc, fmt, mates} from '../ui.js';
 import {PROGRAMAS, OPS, CIFRAS, ficha, deOp, cargar, extra, preguntasDe, mezclar} from './temas.js';
-import {d, guardar, estado, progreso, pendientes, fallos, racha, segundosHoy, planificar, exportarTodo, importarTodo, CRITERIOS, dia, diaAtras, confiados, opDe} from './datos.js';
+import {d, guardar, estado, progreso, pendientes, fallos, racha, segundosHoy, exportarTodo, importarTodo, CRITERIOS, dia, diaAtras, confiados, opDe} from './datos.js';
 import {montarTest, montarTarjetas, montarSimulacro, REGLAS} from './practica.js';
 import {ejercicioHTML, montarProfesor, ERRORES} from './profesor.js';
 import {FAMILIAS, crear} from './familias.js';
@@ -13,7 +13,8 @@ import {notaHTML, ritmoHTML, seguridadHTML, constanciaHTML} from './estrategia.j
 import {recargarCon} from '../academia/borrado.js';
 import {practicos} from './practicos.js';
 import {examenes as listaExamenes} from './examenes.js';
-import {cabecera, montarHoja, hojaHTML} from './hoja.js';
+import {planning} from './planning-vista.js';
+import {cabecera, montarHoja, hojaHTML, ranking, banda} from './hoja.js';
 
 const op = p => { const u = opDe(d().ult.id || ''); return OPS[p.op] ? p.op : OPS[u] ? u : 'a2'; };
 const cab = (t, l, extra = '') => `<header class="cab"><h1>${t}</h1>${l ? `<p class="lead">${l}</p>` : ''}${extra}</header>`;
@@ -23,26 +24,13 @@ export const a2Inicio = portadaA2, examenes = listaExamenes;
 
 // ---------- Temario oficial ----------
 export function temario(v, p) {
-  const o = op(p), c = CIFRAS.ita;
-  v.innerHTML = cabecera(o, `Temario de ${OPS[o].n}`) + '<div data-hoja></div>' + (o === 'ing' && !__PUBLICA__ ? '<p class="nota-graf">Las <a href="#/temario">fichas de fórmulas</a> de cada tema siguen disponibles.</p>' : o === 'ita' && c.anios ? `<p class="nota-graf">«Ha caído» cuenta las ${fmt(c.preguntas)} preguntas de los ${c.examenes} exámenes analizados, de ${c.anios[0]} a ${c.anios[1]}. Sirve para priorizar, no para predecir.</p>` : '');
+  const o = op(p), c = CIFRAS.ita, c1 = CIFRAS.ing;
+  v.innerHTML = cabecera(o, `Temario de ${OPS[o].n}`) + ranking(o) + '<div data-hoja></div>' + (o === 'ing' && !__PUBLICA__ ? '<p class="nota-graf">Las <a href="#/temario">fichas de fórmulas</a> de cada tema siguen disponibles.</p>' + (c1 ? `<p class="nota-graf">«Ha caído» cuenta ${fmt(c1.test)} preguntas de test y ${fmt(c1.problemas)} problemas de exámenes anteriores ya clasificados por materia. Sirve para priorizar, no para predecir.</p>` : '') : o === 'ita' && c.anios ? `<p class="nota-graf">«Ha caído» cuenta las ${fmt(c.preguntas)} preguntas de los ${c.examenes} exámenes analizados, de ${c.anios[0]} a ${c.anios[1]}. Sirve para priorizar, no para predecir.</p>` : '');
   montarHoja($('[data-hoja]', v), o, {bloque: p.b});
 }
 
-// ---------- Qué estudio hoy ----------
-export function hoy(v, p) {
-  const o = op(p), m = Math.max(5, Math.min(600, Number(p.min) || d().cfg.min || 60)), ex = d().cfg['ex-' + o] || '', fs = deOp(o), plan = planificar({fichas: fs, minutos: m, examen: ex});
-  v.innerHTML = cab('Qué estudio hoy', 'Dime cuánto tiempo tienes. El reparto sale de tus tarjetas pendientes, tus fallos y el siguiente tema sin estudiar.', elegirOp(o, 'hoy')) + `
-    <div class="chips" role="group" aria-label="Tiempo disponible">${[15, 30, 60, 120, 180].map(x => `<button type="button" class="chip" data-m="${x}" aria-pressed="${x === m}">${x < 60 ? `${x} min` : `${x / 60} h`}</button>`).join('')}<label class="filtro">Otro tiempo, en minutos <input type="number" min="5" max="600" value="${m}" data-otro></label></div>
-    ${fs.length ? `<p class="mz"><span><b>Mezcla del día.</b> ${d().cfg['mz-' + o] === dia() ? 'Hecha por hoy. Puedes repetirla con otras preguntas.' : 'Diez preguntas de fallos, repasos y nuevas. Unos diez minutos.'}</span><a class="btn btn-main" href="#/test?op=${enl(o)}&f=dia">${d().cfg['mz-' + o] === dia() ? 'Hacer otra' : 'Empezar'}</a></p>` : ''}
-    ${plan.length ? `<ol class="plan">${plan.map(s => { const x = paso(s, o); return `<li><b>${s.min} min</b><div><h3>${esc(x.t)}</h3><p>Porque ${esc(s.por)}.</p></div><a class="btn btn-sec" href="${x.url}">Empezar</a></li>`; }).join('')}</ol>` : `<div class="lx-vacio"><p>${fs.length ? 'Has terminado todo lo pendiente.' : 'Todavía no hay temas guiados de esta oposición.'}</p></div>`}
-    ${ritmoHTML(o)}
-    <section class="bloque"><h2>Tus ajustes</h2><div class="ajustes"><label>Objetivo diario, en minutos <input type="number" min="10" max="600" step="5" value="${d().cfg.meta || 60}" data-meta></label><label>Fecha de tu examen de ${OPS[o].n} <input type="date" value="${esc(ex)}" data-ex></label></div><p class="nota-graf">Con la fecha puesta, en los últimos 30 días el plan da más peso a los fallos y al repaso que a los temas nuevos.</p></section>`;
-  const ir = x => { d().cfg.min = x; guardar(); location.hash = `#/hoy?op=${enl(o)}&min=${x}`; };
-  $$('[data-m]', v).forEach(b => { b.onclick = () => ir(Number(b.dataset.m)); });
-  $('[data-otro]', v).onchange = e => ir(Number(e.target.value) || 60);
-  $('[data-meta]', v).onchange = e => { d().cfg.meta = Math.max(10, Number(e.target.value) || 60); guardar(); };
-  $('[data-ex]', v).onchange = e => { if (e.target.value) d().cfg['ex-' + o] = e.target.value; else delete d().cfg['ex-' + o]; guardar(); hoy(v, p); };
-}
+// ---------- Planning: qué estudio hoy y qué viene después ----------
+export const hoy = (v, p) => planning(v, op(p));
 
 // ---------- Avance ----------
 export function avance(v, p) {
@@ -79,7 +67,7 @@ export async function test(v, p) {
   const F = $('form', v); F.b.value = b; F.f.value = f; F.n.value = String([10, 20, 50, 100].includes(n) ? n : 20);
   F.onchange = () => { location.hash = `#/test?op=${enl(o)}&b=${F.b.value}&f=${F.f.value}&n=${F.n.value}`; };
   const deEsto = fs.filter(x => !b || x.id === b || x.bloque === b), ids = {fallos: () => fallos(pre), confiados: () => confiados(pre), repaso: () => pendientes('q', pre), fav: () => d().fav}[f]?.();
-  let qs = await preguntasDe(ids ? ids.map(k => k.split('/')[0]).filter(t => deEsto.some(z => z.id === t)) : mezclar(deEsto).slice(0, b ? 99 : Math.max(12, n / 4)).map(z => z.id), ids);
+  let qs = await preguntasDe(ids ? ids.map(k => k.split('/')[0]).filter(t => deEsto.some(z => z.id === t)) : mezclar(deEsto).slice(0, b ? 99 : Math.max(12, n / 4)).map(z => z.id), ids && b ? ids.filter(k => deEsto.some(z => z.id === k.split('/')[0])) : ids);
   if (f === 'dia') {
     // Las nuevas salen de lo ya estudiado; si aún no hay nada, del primer tema.
     const est = deEsto.filter(z => { const e = estado(z); return e.leido || e.estudiado || e.vistas; }), base = est.length ? est : deEsto.slice(0, 1), suyas = l => mezclar(l.filter(k => deEsto.some(z => z.id === k.split('/')[0])));
@@ -92,13 +80,14 @@ export async function test(v, p) {
 /** Cuaderno de fallos: lo que contestaste, lo correcto y por qué, agrupado por tema y listo para imprimir. */
 export async function errores(v, p) {
   const o = op(p), pre = o + '-', x = d(), t = ERRORES.includes(p.t) ? p.t : '', ids = fallos(pre).filter(k => !t || x.err[k] === t), hay = ERRORES.filter(e => fallos(pre).some(k => x.err[k] === e));
-  v.innerHTML = cab('Cuaderno de fallos', 'Las preguntas de los temas guiados que aún no has recuperado. Al acertarlas en un test, salen de aquí.', elegirOp(o, 'errores')) + '<div class="cu"><p role="status">Reuniendo tus fallos…</p></div>';
-  const qs = await preguntasDe(ids.map(k => k.split('/')[0]), ids), c = $('.cu', v); if (!c) return;
+  v.innerHTML = cab('Cuaderno de fallos', 'Las preguntas de los temas y de los exámenes que aún no has recuperado. Al acertarlas en un test, salen de aquí.', elegirOp(o, 'errores')) + '<div class="cu"><p role="status">Reuniendo tus fallos…</p></div>';
+  const qs = await preguntasDe(ids.map(k => k.split('/')[0]), ids), PR = await extra('pruebas') || [], c = $('.cu', v); if (!c) return;
+  const cabeza = id => { const f = ficha(id), z = PR.find(k => k.id === id); return f ? `<a href="#/tema?id=${enl(id)}">${esc(f.titulo)}</a>` : z ? `<a href="#/examenes?op=${enl(o)}&e=${enl(id)}">${esc(z.g === 'ingles' ? `Inglés: ${z.t}` : z.t)}</a>` : 'Temas comunes'; };
   if (!fallos(pre).length) { c.innerHTML = `<div class="lx-vacio"><p>No tienes fallos pendientes en ${OPS[o].n}.</p><p><a class="btn btn-main" href="#/test?op=${enl(o)}&f=dia">Hacer la mezcla del día</a></p></div>`; return; }
   const g = {}; for (const q of qs) (g[q.tema] ??= []).push(q);
   c.innerHTML = `<div class="cu-m">${hay.length ? `<label class="filtro">Tipo de error <select><option value="">Todos</option>${hay.map(e => `<option${e === t ? ' selected' : ''}>${e}</option>`).join('')}</select></label>` : ''}<button type="button" class="chip" data-tapa aria-pressed="false">Tapar respuestas</button><button type="button" class="btn btn-sec" data-imp>Imprimir o PDF</button><a class="btn btn-main" href="#/test?op=${enl(o)}&f=fallos">Hacer un test con mis fallos</a></div>
     <p class="lx-meta">${qs.length === 1 ? '1 pregunta' : `${qs.length} preguntas`} de ${Object.keys(g).length === 1 ? '1 tema' : `${Object.keys(g).length} temas`}.</p>
-    ${Object.entries(g).sort((a, b) => b[1].length - a[1].length).map(([id, l]) => `<section class="bloque cu-t"><h2><a href="#/tema?id=${enl(id)}">${esc(ficha(id).titulo)}</a></h2><ol>${l.map(q => { const r = x.q[q.id]; return `<li><div class="enunciado">${q.q}</div><div class="cu-r">${r.e ? `<p class="cu-mal"><b>Contestaste:</b> ${q.o[r.e]}${q.x[r.e] ? `<small>${q.x[r.e]}</small>` : ''}</p>` : ''}<p class="cu-bien"><b>Correcta:</b> ${q.o[0]}</p><div>${q.s}</div></div><p class="lx-meta">${r.n - r.ok === 1 ? 'Fallada una vez' : `Fallada ${r.n - r.ok} veces`}${x.err[q.id] ? `. Tipo de error: ${esc(x.err[q.id].toLowerCase())}` : ''}${x.cs[q.id] ? '. Ibas seguro' : ''}.</p></li>`; }).join('')}</ol></section>`).join('')}`;
+    ${Object.entries(g).sort((a, b) => b[1].length - a[1].length).map(([id, l]) => `<section class="bloque cu-t"><h2>${cabeza(id)}</h2><ol>${l.map(q => { const r = x.q[q.id]; return `<li><div class="enunciado">${q.q}</div><div class="cu-r">${r.e ? `<p class="cu-mal"><b>Contestaste:</b> ${q.o[r.e]}${q.x[r.e] ? `<small>${q.x[r.e]}</small>` : ''}</p>` : ''}<p class="cu-bien"><b>Correcta:</b> ${q.o[0]}</p><div>${q.s}</div></div><p class="lx-meta">${r.n - r.ok === 1 ? 'Fallada una vez' : `Fallada ${r.n - r.ok} veces`}${x.err[q.id] ? `. Tipo de error: ${esc(x.err[q.id].toLowerCase())}` : ''}${x.cs[q.id] ? '. Ibas seguro' : ''}.</p></li>`; }).join('')}</ol></section>`).join('')}`;
   mates(c);
   const s = $('select', c); if (s) s.onchange = () => { location.hash = `#/errores?op=${enl(o)}${s.value ? '&t=' + encodeURIComponent(s.value) : ''}`; };
   $('[data-tapa]', c).onclick = e => { const on = c.classList.toggle('tapado'); e.currentTarget.setAttribute('aria-pressed', String(on)); };
@@ -113,8 +102,8 @@ export async function flash(v, p) {
 export async function supuestos(v, p) {
   const o = op(p), datos = !__PUBLICA__ && o === 'ita' && await extra('practicos');
   if (datos) return practicos(v, p, datos);
-  const fs = deOp(o).filter(f => f.ns);
-  v.innerHTML = cab('Supuestos prácticos', o === 'a2' ? 'El segundo ejercicio pide un supuesto con cinco cuestiones en 180 minutos. Redacta tu respuesta en papel antes de abrir la solución.' : 'Lee el enunciado, resuélvelo en papel y compara.', elegirOp(o, 'supuestos')) + (fs.length ? `<ol class="historial sup">${fs.map(f => `<li><span><b>${esc(f.titulo)}</b><small>${o === 'a2' ? `Bloque ${f.bloque}, tema ${f.n}` : `Tema ${f.n}`}. ${f.ns === 1 ? 'Un supuesto' : `${f.ns} supuestos`} con solución${o === 'a2' ? '. Reserva 180 minutos' : ''}</small></span><a class="btn btn-sec" href="#/tema?id=${enl(f.id)}&v=supuestos">Abrir</a></li>`).join('')}</ol>` : `<div class="lx-vacio"><p>Aún no hay supuestos guiados de ${OPS[o].n}.</p></div>`);
+  const fs = deOp(o).filter(f => f.ns), gs = o === 'a2' ? deOp('a2p') : [];
+  v.innerHTML = banda(o, 'Supuestos prácticos', o === 'a2' ? '<p>El segundo ejercicio pide desarrollar un supuesto en 180 minutos.</p><p>Escribe tu respuesta en papel, con el reloj puesto, antes de abrir la solución.</p>' : '<p>Lee el enunciado, resuélvelo en papel y compara.</p>') + `<div class="xt-op">${elegirOp(o, 'supuestos')}</div>` + gs.map(g => `<a class="gu" href="#/tema?id=${enl(g.id)}"><span><b>${esc(g.titulo)}</b><small>Guía general: elegir supuesto, montar el guion y redactar. ${g.min} minutos.</small></span><span class="enlace">${estado(g).leido ? 'Repasar la guía' : 'Leer la guía'}</span></a><section class="bloque xt-c"><header><h2>Examen oficial de 2024</h2><p>Los dos supuestos que publicó el INAP para promoción interna, resumidos y con una solución propia.</p></header><ol class="xt-g xt-p"><li><a href="#/tema?id=${enl(g.id)}&v=supuestos&a=s1"><b>Sistemas: una agencia que se separa de su ministerio</b><span>180 min</span></a></li><li><a href="#/tema?id=${enl(g.id)}&v=supuestos&a=s2"><b>Desarrollo: el permiso de conducir en el móvil</b><span>180 min</span></a></li></ol></section><h2 class="su-t">Supuestos propios, por tema</h2>`).join('') + (fs.length ? `<ol class="historial sup">${fs.map(f => `<li><span><b>${esc(f.titulo)}</b><small>${o === 'a2' ? `Bloque ${f.bloque}, tema ${f.n}` : `Tema ${f.n}`}. ${f.ns === 1 ? 'Un supuesto' : `${f.ns} supuestos`} con solución${o === 'a2' ? '. Reserva 180 minutos' : ''}</small></span><a class="btn btn-sec" href="#/tema?id=${enl(f.id)}&v=supuestos">Abrir</a></li>`).join('')}</ol>` : `<div class="lx-vacio"><p>Aún no hay supuestos guiados de ${OPS[o].n}.</p></div>`);
 }
 export async function simulacro(v, p) {
   const o = REGLAS[p.op] ? p.op : 'a2';

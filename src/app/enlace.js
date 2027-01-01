@@ -1,8 +1,8 @@
 // Direcciones de la app. Por dentro GSI se guarda como «a2» (así no se pierde el progreso de nadie); en los enlaces se lee «gsi».
-export const enl = x => String(x).replace(/^a2(?=$|-)/, 'gsi');
-export const interno = x => String(x).replace(/^gsi(?=$|-)/, 'a2');
+export const enl = x => String(x).replace(/^a2(?=$|-|p-)/, 'gsi');
+export const interno = x => String(x).replace(/^gsi(?=$|-|p-)/, 'a2');
 /** Reescribe un enlace antiguo con «a2» en su forma nueva. */
-export const canonico = h => h.replace(/^#\/a2(?=$|\?)/, '#/gsi').replace(/([?&](?:op|id|t|e)=)a2(?=$|&|-)/g, '$1gsi');
+export const canonico = h => h.replace(/^#\/a2(?=$|\?)/, '#/gsi').replace(/^#\/ita-ilimitados(?=$|\?)/, '#/ita-generador').replace(/([?&](?:op|id|t|e)=)a2(?=$|&|-|p-)/g, '$1gsi');
 const OPOS = ['a2', 'ita', 'ing'];
 /** Parámetros de la dirección, ya comprobados: lo que no tiene la forma esperada se descarta. */
 export function parametros(qs) {

@@ -1,6 +1,6 @@
 // Progreso de los temas guiados, común a las tres oposiciones. Convive con cipet.v2, ita.v1 y el laboratorio, que no se tocan.
 const KEY = 'academia.v3', DIA = 864e5;
-export const vacio = () => ({v: 3, t: {}, q: {}, f: {}, e: {}, fav: [], rep: [], notas: {}, sub: {}, err: {}, ses: [], sims: [], dias: {}, ult: {}, cfg: {}, conf: {}, cs: {}, ex: {}, enc: null, prac: {}});
+export const vacio = () => ({v: 3, t: {}, q: {}, f: {}, e: {}, fav: [], rep: [], notas: {}, sub: {}, err: {}, ses: [], sims: [], dias: {}, ult: {}, cfg: {}, conf: {}, cs: {}, ex: {}, enc: null, prac: {}, plan: {}});
 let mem = null, almacen = globalThis.localStorage, pend = 0;
 export const usarAlmacen = a => { almacen = a; mem = null; }; // para las pruebas
 const MARCA = /<[a-z!/]/i, conNota = x => x && typeof x === 'object' && Number.isFinite(x.nota);
@@ -47,7 +47,7 @@ export const dia = (ms = Date.now()) => new Date(ms).toLocaleDateString('sv');
 export const diaAtras = (n, ms = Date.now()) => { const f = new Date(ms); f.setHours(12, 0, 0, 0); f.setDate(f.getDate() - n); return dia(f); };
 export const tema = id => d().t[id] ??= {seg: 0};
 /** Las clases de supuestos de ITA llevan su propio prefijo, pero cuentan como ITA. */
-export const opDe = id => { const o = id.split('-')[0]; return o === 'itap' ? 'ita' : o; };
+export const opDe = id => { const o = id.split('-')[0]; return o === 'itap' ? 'ita' : o === 'a2p' ? 'a2' : o; };
 const temaDe = id => id.split('/')[0];
 
 function actividad(op, k, n = 1) { const x = d().dias[dia()] ??= {}; const o = x[op] ??= {q: 0, ok: 0, f: 0, e: 0, seg: 0}; o[k] = (o[k] || 0) + n; }
@@ -140,25 +140,5 @@ export function borrarTodo(tambienNotas = false) {
   return guardar();
 }
 
-/** Sesión de estudio: reparte los minutos entre repaso, teoría y práctica según lo que hay pendiente. */
-export function planificar({fichas, minutos, examen, ahora = Date.now()}) {
-  const pasos = [], pre = fichas[0] ? opDe(fichas[0].id) + '-' : '', x = d();
-  let q = minutos; const add = (tipo, min, extra) => { min = Math.min(Math.round(min), q); if (min >= 3) { pasos.push({tipo, min, ...extra}); q -= min; } };
-  const fl = pendientes('f', pre, ahora), fa = fallos(pre), pr = pendientes('q', pre, ahora).filter(k => !fa.includes(k));
-  const dias = examen ? Math.round((Date.parse(examen) - Date.parse(dia(ahora))) / DIA) : null, cerca = dias !== null && dias >= 0 && dias <= 30;
-  if (fl.length) add('tarjetas', Math.min(minutos * .2, Math.max(3, fl.length * .4)), {n: fl.length, por: `${fl.length} tarjetas tocan hoy`});
-  if (fa.length) add('fallos', Math.min(minutos * (cerca ? .35 : .2), Math.max(3, fa.length * 1.5)), {n: fa.length, por: `${fa.length === 1 ? 'tienes 1 pregunta fallada' : `tienes ${fa.length} preguntas falladas`} sin recuperar`});
-  const con = fichas.map(f => ({f, e: estado(f), t: x.t[f.id]}));
-  const debil = con.filter(z => z.e.n >= 5 && z.e.acierto < .7).sort((a, b) => a.e.acierto - b.e.acierto)[0];
-  if (debil) add('ejercicios', minutos * .2, {id: debil.f.id, titulo: debil.f.titulo, por: `tu acierto reciente es del ${Math.round(debil.e.acierto * 100)} %`});
-  const nuevo = con.find(z => z.t?.pos && !z.e.estudiado) || con.find(z => !z.e.estudiado);
-  if (nuevo && (!cerca || !pasos.length) && q >= 8) {
-    const lee = q * .65; add('leer', lee, {id: nuevo.f.id, titulo: nuevo.f.titulo, por: nuevo.t?.pos ? 'lo dejaste a medias' : 'es el siguiente tema sin estudiar'});
-    add('test', q, {id: nuevo.f.id, titulo: nuevo.f.titulo, por: 'fija lo que acabas de leer'});
-  }
-  if (q >= 3 && pr.length) add('repaso', q, {n: pr.length, por: `${pr.length} preguntas acertadas hace días`});
-  if (q >= 3) add('mixto', q, {por: cerca ? dias === 0 ? 'el examen es hoy' : dias === 1 ? 'el examen es mañana' : `quedan ${dias} días para el examen` : 'preguntas de temas ya vistos'});
-  return pasos;
-}
 // Identificador del tema guiado que corresponde a cada tema del programa oficial.
 export const idOficial = (op, bloque, n) => op === 'a2' ? `a2-${['I', 'II', 'III', 'IV'].indexOf(bloque) + 1}-${String(n).padStart(2, '0')}` : op === 'ita' ? (bloque === 'C' ? `ita-c${n}` : `ita-e${String(n).padStart(2, '0')}`) : `ing-${String(n).padStart(2, '0')}`;

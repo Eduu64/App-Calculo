@@ -12,7 +12,7 @@ import {vector,field} from './vector.js';
 import {numerical} from './numerical.js';
 import {structuralFamilies} from './structural.js';
 import {novel,novelVariants} from './novel.js';
-import {MARCA,construir,esNuevo,familias} from './examen/index.js';
+import {MARCA,NUEVAS,construir,esNuevo,familias} from './examen/index.js';
 const topic=(name,generate,variants,weight=1)=>({name,generate,variants,weight});
 // Rótulos de las familias actuales. Las claves no cambian: el progreso guardado depende de ellas.
 const ROTULOS={
@@ -33,6 +33,10 @@ const ROTULOS={
   14:{mixed:'Producto mixto y dependencia',distanceplane:'Distancias a planos',parallelogram:'Áreas con producto vectorial'},
   15:{interpolation:'Interpolación',bisection:'Bisección',truncation:'Extrapolación de Richardson'}
 };
+// Técnicas añadidas después: no existen en los códigos antiguos.
+const AÑADIDAS={detexpression:'Determinante de un producto con potencias e inversas',vandermonde:'Determinante de Vandermonde',cayley:'Teorema de Cayley-Hamilton',rootdifference:'Diferencia de raíces en el infinito',continuity:'Parámetro para que sea continua',
+  parametric:'Curva en paramétricas',optimize:'Optimización',shells:'Volumen al girar sobre OY',arclength:'Longitud de un arco',paraboloids:'Volumen entre paraboloides',planemin:'Mínimo sobre un plano',weighted:'Serie geométrica con factor n',exponential:'Serie de la exponencial',
+  argument:'Argumento de una potencia',homogeneous:'Ecuación homogénea',exact:'Ecuación exacta',stability:'Clasificar el origen',fouriersum:'Sumas con series de Fourier',green:'Teorema de Green',skewlines:'Distancia entre rectas que se cruzan',tetrahedron:'Volumen de un tetraedro',trapezoid:'Regla de los trapecios',secant:'Método de la secante'};
 export const topics=[
   topic('Matrices y determinantes',matrices,{det:'Determinante',inverse:'Inversa'},4),
   topic('Sistemas lineales y espectro',(r,l,v)=>v==='system'||v==='spectrum'?matrices(r,l,v):structured(r,l,v),{system:'Resolución de sistemas',rank:'Rango con parámetro',kernel:'Núcleo e imagen',eig:'Espectro real',jordan:'Forma de Jordan',exp:'Exponencial de matriz'},2),
@@ -57,6 +61,7 @@ export const topics=[
   const variants = {...original.variants};
   for (const [key, {label}] of Object.entries(families)) variants[key] = label;
   Object.assign(variants, rotulos);
+  for (const k of Object.keys(NUEVAS[index] ?? {})) variants[k] = AÑADIDAS[k];
   return {
     ...original,
     variants,

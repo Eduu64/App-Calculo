@@ -3,7 +3,6 @@
 body{background:var(--paper);overflow-x:clip}
 .pj-ada{--contour:#2f6f86}
 
-.quiz-link{background:var(--signal);color:#17241c!important}
 .sub{display:none;gap:.2rem;overflow-x:auto;padding:.35rem max(clamp(1rem,2.5vw,2.25rem),calc((100vw - 88rem)/2));border-bottom:1px solid var(--line);background:var(--paper-hi);scrollbar-width:none}
 .sub a{white-space:nowrap;color:var(--ink);text-decoration:none;font-weight:700;font-size:.92rem;padding:.45rem .8rem;border-radius:999px}
 .sub a[aria-current]{background:var(--ink);color:var(--paper)}
@@ -221,7 +220,6 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .pie-nombre{font:600 1.8rem/1 var(--display);color:#fff;margin:0 0 .6rem}
 .pie-t{font-weight:700;color:#fff;margin:0 0 .5rem}
 .pie-marca p{max-width:32ch}
-.pie-base{margin-top:2.5rem;padding-top:1.2rem;border-top:1px solid #ffffff26;font-size:.85rem}.pie-base p{margin:.3rem 0;max-width:90ch}
 
 /* Detalles */
 .lectura-barra{position:fixed;inset:0 0 auto;height:3px;background:var(--signal);transform:scaleX(0);transform-origin:left;z-index:30;pointer-events:none}

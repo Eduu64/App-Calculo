@@ -11,14 +11,15 @@ export function datos() {
 }
 function guardar() { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch { /* sin espacio o modo privado */ } }
 export const hoy = () => new Date().toLocaleDateString('sv');
-export function registrar(q, ok) {
+/** `cuenta` es falso si la pregunta ya se ha sumado a la actividad del día por otro lado. */
+export function registrar(q, ok, cuenta = true) {
   const d = datos();
   const r = d.temas[q.t] ??= {n: 0, ok: 0, hist: []};
   r.n++; if (ok) r.ok++;
   r.hist.push(ok ? 1 : 0); if (r.hist.length > 20) r.hist.shift();
   if (q.id) { if (ok) delete d.fallos[q.id]; else d.fallos[q.id] = (d.fallos[q.id] || 0) + 1; }
   d.dias[hoy()] = (d.dias[hoy()] || 0) + 1;
-  guardar(); contarPregunta('ing', ok);
+  guardar(); if (cuenta) contarPregunta('ing', ok);
 }
 export function registrarSimulacro(s) { const d = datos(); d.sims.push(s); if (d.sims.length > 60) d.sims.shift(); guardar(); }
 export function borrar() { mem = vacio(); guardar(); }

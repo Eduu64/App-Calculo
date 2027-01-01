@@ -7,19 +7,19 @@ import {detalles} from './academia/detalles.js';
 import {borrado} from './academia/borrado.js';
 import {seccionDe, rutaHTML, sigueHTML} from './estudio/secciones.js';
 
-const MODULOS = {panel: () => import('./estudio/panel.js'), lector: () => import('./estudio/lector.js'), practica: () => import('./estudio/practica.js'), secciones: () => import('./estudio/secciones.js')};
+const MODULOS = {entreno: () => import('./estudio/entreno.js'), panel: () => import('./estudio/panel.js'), lector: () => import('./estudio/lector.js'), practica: () => import('./estudio/practica.js'), secciones: () => import('./estudio/secciones.js')};
 const DE = (modulo, ...ks) => ks.map(([ruta, fn]) => [ruta, [modulo, fn]]);
 // Ruta: [módulo, función]. La portada no necesita ninguno.
 const VISTAS = {inicio: v => portada(v), metodo: v => portada(v, 'metodo'), faq: v => portada(v, 'faq'), ...Object.fromEntries([
   ...DE('panel', ['a2', 'a2Inicio'], ['estudio', 'temario'], ['hoy', 'hoy'], ['avance', 'avance'], ['test', 'test'], ['errores', 'errores'], ['flash', 'flash'], ['supuestos', 'supuestos'], ['examenes', 'examenes'], ['simulacro-guiado', 'simulacro'], ['biblioteca', 'biblioteca'], ['apuntes', 'apuntes']),
-  ...DE('lector', ['tema', 'lector']), ...DE('secciones', ['estudiar', 'estudiar'], ['practicar', 'practicar'])])};
+  ...DE('lector', ['tema', 'lector']), ...DE('entreno', ['entreno', 'entrenarGsi']), ...DE('secciones', ['estudiar', 'estudiar'], ['practicar', 'practicar'])])};
 // La edición pública no incluye estos módulos ni los datos que traen dentro (ver ediciones/publica.json).
 if (!__PUBLICA__) {
   Object.assign(MODULOS, {vistas: () => import('./vistas.js'), entrenar: () => import('./entrenar.js'), fisico: () => import('./fisico.js'), ita: () => import('./academia/ita.js'), lab: () => import('../ui/main.js')});
   Object.assign(VISTAS, Object.fromEntries([
     ...DE('vistas', ['ingenieros', 'inicio'], ['oposicion', 'oposicion'], ['temario', 'temario'], ['problemas', 'problemas'], ['progreso', 'progreso']),
     ...DE('entrenar', ['entrenar', 'entrenar'], ['simulacro', 'simulacroVista']), ...DE('fisico', ['fisico', 'fisico']), ...DE('lab', ['laboratorio', '']),
-    ...DE('ita', ['ita', 'itaInicio'], ['ita-entrenar', 'itaEntrenar'], ['ita-ilimitados', 'itaIlimitados'], ['ita-simulacro', 'itaSimulacro'], ['ita-progreso', 'itaProgreso'])]));
+    ...DE('ita', ['ita', 'itaInicio'], ['ita-entrenar', 'itaEntrenar'], ['ita-generador', 'itaGenerador'], ['ita-simulacro', 'itaSimulacro'], ['ita-progreso', 'itaProgreso'])]));
 }
 const M = {};
 async function preparar(nombre) {
@@ -27,9 +27,9 @@ async function preparar(nombre) {
   const [m] = await Promise.all([MODULOS[k](), prepararMates(), k === 'panel' || k === 'lector' ? MODULOS.practica().then(x => { M.practica = x; }) : 0]); M[k] = m;
 }
 // Pantallas que comparten un mismo contenedor.
-const GUIADAS = new Set(['a2', 'estudiar', 'practicar', 'estudio', 'tema', 'hoy', 'avance', 'test', 'errores', 'flash', 'supuestos', 'examenes', 'simulacro-guiado', 'biblioteca', 'apuntes']);
-const CURSO = {itap: 'ita', ing: 'ingenieros', ita: 'ita', a2: 'a2'};
-const TITULOS = {estudiar: 'Estudiar', practicar: 'Practicar', inicio: 'Tus temarios', metodo: 'Método', faq: 'Preguntas frecuentes', ingenieros: 'Cuerpos de Ingenieros', ita: 'ITA Armada', 'ita-entrenar': 'Entrenar ITA', 'ita-ilimitados': 'Ejercicios sin límite de ITA', 'ita-simulacro': 'Simulacro ITA', 'ita-progreso': 'Progreso ITA', oposicion: 'La oposición', temario: 'Temario', entrenar: 'Entrenar', simulacro: 'Simulacro', problemas: 'Problemas resueltos', fisico: 'Preparación física', progreso: 'Mi progreso', laboratorio: 'Laboratorio de cálculo', a2: 'GSI', estudio: 'Temario guiado', tema: 'Tema', hoy: 'Qué estudio hoy', avance: 'Mi avance', test: 'Preguntas', errores: 'Cuaderno de fallos', flash: 'Tarjetas', supuestos: 'Supuestos prácticos', examenes: 'Exámenes', 'simulacro-guiado': 'Simulacro', biblioteca: 'Biblioteca', apuntes: 'Mis apuntes'};
+const GUIADAS = new Set(['a2', 'estudiar', 'practicar', 'estudio', 'tema', 'hoy', 'avance', 'test', 'errores', 'flash', 'supuestos', 'examenes', 'simulacro-guiado', 'biblioteca', 'apuntes', 'entreno']);
+const CURSO = {itap: 'ita', a2p: 'a2', ing: 'ingenieros', ita: 'ita', a2: 'a2'};
+const TITULOS = {estudiar: 'Estudiar', practicar: 'Practicar', inicio: 'Tus temarios', metodo: 'Método', faq: 'Preguntas frecuentes', ingenieros: 'Cuerpos de Ingenieros', ita: 'ITA Armada', 'ita-entrenar': 'Entrenar ITA', 'ita-generador': 'Generador de exámenes', entreno: 'Entrenar', 'ita-simulacro': 'Simulacro ITA', 'ita-progreso': 'Progreso ITA', oposicion: 'La oposición', temario: 'Temario', entrenar: 'Entrenar', simulacro: 'Simulacro', problemas: 'Problemas resueltos', fisico: 'Preparación física', progreso: 'Mi progreso', laboratorio: 'Laboratorio de cálculo', a2: 'GSI', estudio: 'Temario guiado', tema: 'Tema', hoy: 'Mi planning', avance: 'Mi avance', test: 'Preguntas', errores: 'Cuaderno de fallos', flash: 'Tarjetas', supuestos: 'Supuestos prácticos', examenes: 'Exámenes', 'simulacro-guiado': 'Simulacro', biblioteca: 'Biblioteca', apuntes: 'Mis apuntes'};
 const PORTADA = document.title;
 const DESCRIPCIONES = {
   '': $('meta[name="description"]').content,
@@ -104,11 +104,7 @@ addEventListener('hashchange', () => navegar());
 addEventListener('beforeunload', e => { if (document.body.dataset.borrando) return; if (M.entrenar?.simEnCurso() || M.ita?.simItaEnCurso()) e.preventDefault(); });
 document.addEventListener('keydown', e => {
   if (actual === 'entrenar') M.entrenar.teclasEntreno(e, $('[data-view="entrenar"]'));
-  if (actual === 'ita-entrenar') M.ita.teclasIta(e, $('[data-view="ita-entrenar"]'));
 });
-// Enlace a QUIZES: mismo servidor, puerto 8080. En local apunta al mini PC.
-const local = ['', 'localhost', '127.0.0.1'].includes(location.hostname);
-if (!__PUBLICA__) $('#quiz').href = `https://${local ? '192.168.1.94' : location.hostname}:8080/`;
 ondas();
 vigilarFormulas();
 detalles();

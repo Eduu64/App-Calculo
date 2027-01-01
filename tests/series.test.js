@@ -22,13 +22,23 @@ function revisar(op, fs, de) {
 }
 test('todos los exámenes de un grupo tienen el mismo tamaño y no comparten preguntas', () => {
   const cat = revisar('a2', falso('a2', {I: [18, 21, 40], II: [15, 90], III: [50, 60], IV: [16, 33]}), ids);
-  assert.equal(cat.completos[0].l.length, 3); assert.equal(cat.bloques.find(b => b.b === 'II').l.length, 4);
-  const ita = revisar('ita', falso('ita', {C: [23, 30], E: [70, 80, 40]}), ids);
+  assert.equal(cat.completos[0].l.length, 3); assert.equal(cat.bloques.find(b => b.b === 'II').l.length, 3, 'un tema aporta 60 como mucho');
+  const ita = revisar('ita', falso('ita', {C: [23, 30], E: [70, 80, 60]}), ids);
   assert.equal(ita.completos[0].l.length, 3); assert.equal(ita.completos[0].l[0].n, 70);
 });
-test('cada tema pesa en el examen lo que pesa en el banco', () => {
-  const fs = falso('a2', {I: [100, 200], II: [300], III: [200], IV: [200]}), cat = catalogo('a2', fs);
-  for (const x of cat.completos[0].l) for (const f of fs) { const n = idsDeExamen(x, fs, ids).filter(i => i.startsWith(f.id + '/')).length; assert.ok(Math.abs(n - f.nt / 10) <= 2, `${x.clave} ${f.id}: ${n}`); }
+test('cada tema pesa en el examen lo que pesa en el banco, con un tope', () => {
+  const fs = falso('a2', {I: [20, 40], II: [60], III: [40], IV: [40]}), cat = catalogo('a2', fs);
+  for (const x of cat.completos[0].l) for (const f of fs) { const n = idsDeExamen(x, fs, ids).filter(i => i.startsWith(f.id + '/')).length; assert.ok(Math.abs(n - f.nt / 2) <= 2, `${x.clave} ${f.id}: ${n}`); }
+});
+test('un tema con muchas preguntas no acapara los exámenes completos', () => {
+  const fs = falso('a2', {I: [900, 50], II: [60], III: [60], IV: [60]}), cat = catalogo('a2', fs);
+  assert.equal(cat.completos[0].l.length, 2);
+  for (const x of cat.completos[0].l) assert.ok(idsDeExamen(x, fs, ids).filter(i => i.startsWith('a2-I0/')).length <= 23);
+  assert.equal(cat.temas[0].l.length, 60, 'en su tema se usan todas');
+});
+test('las preguntas que salen del mismo dato no coinciden en un examen de tema', () => {
+  const fs = [{id: 'x', bloque: 'I', nt: 90}], l = Array.from({length: 30}, (_, i) => [0, 1, 2].map(v => `x/bh${i}-${v}`)).flat();
+  for (const x of catalogo('a2', fs).temas[0].l) { const h = idsDeExamen(x, fs, () => l).map(i => i.slice(0, -2)); assert.equal(new Set(h).size, h.length); }
 });
 test('el siguiente examen es el que falta o el de peor nota', () => {
   const l = [{clave: 'a'}, {clave: 'b'}, {clave: 'c'}];
