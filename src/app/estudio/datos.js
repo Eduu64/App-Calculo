@@ -1,6 +1,9 @@
 // Progreso de los temas guiados, común a las tres oposiciones. Convive con cipet.v2, ita.v1 y el laboratorio, que no se tocan.
 const KEY = 'academia.v3', DIA = 864e5;
-export const vacio = () => ({v: 3, t: {}, q: {}, f: {}, e: {}, fav: [], rep: [], notas: {}, sub: {}, err: {}, ses: [], sims: [], dias: {}, ult: {}, cfg: {}, conf: {}, cs: {}, ex: {}, enc: null, prac: {}, plan: {}});
+export const vacio = () => ({v: 3, t: {}, q: {}, f: {}, e: {}, fav: [], rep: [], notas: {}, sub: {}, err: {}, ses: [], sims: [], dias: {}, ult: {}, cfg: {}, conf: {}, cs: {}, ex: {}, enc: null, prac: {}, plan: {}, fa: [], deb: {}});
+/** Por qué se falla una pregunta. Se guarda la letra en el diario y el texto en `err`, que es lo que filtra el cuaderno. */
+export const MOTIVOS = {n: 'No lo sabía', c: 'Lo confundí', l: 'Leí mal'};
+const TOPE_FA = 3000;
 let mem = null, almacen = globalThis.localStorage, pend = 0;
 export const usarAlmacen = a => { almacen = a; mem = null; }; // para las pruebas
 const MARCA = /<[a-z!/]/i, conNota = x => x && typeof x === 'object' && Number.isFinite(x.nota);
@@ -20,6 +23,9 @@ export function sanear(base, j) {
   if (Array.isArray(r.sims)) r.sims = r.sims.filter(conNota);
   if (r.enc && !/^#\//.test(r.enc.url)) r.enc = null; // solo puede llevar a una pantalla de la app
   if (Array.isArray(r.prac?.h)) r.prac.h = r.prac.h.filter(h => Array.isArray(h?.p) && h.p.every(Number.isFinite));
+  const txt = s => typeof s === 'string' && s.length < 80;
+  if (Array.isArray(r.fa)) r.fa = r.fa.filter(z => Array.isArray(z) && txt(z[0]) && /^\d{4}-\d\d-\d\d$/.test(z[1]) && (!z[2] || Object.hasOwn(MOTIVOS, z[2]))).slice(-TOPE_FA);
+  for (const k in r.deb || {}) if (!Array.isArray(r.deb[k]) || !r.deb[k].every(txt)) delete r.deb[k];
   for (const k in r.ex) r.ex[k] = Array.isArray(r.ex[k]) ? r.ex[k].filter(conNota) : [];
   return r;
 }
@@ -40,7 +46,9 @@ function traerHechosIta() {
   for (const n of l) if (n && n !== 9) (mem.t[`ita-e${String(n).padStart(2, '0')}`] ??= {seg: 0}).est ??= dia();
   mem.cfg.ita1 = 1;
 }
-export function guardar() { clearTimeout(pend); pend = 0; try { almacen.setItem(KEY, JSON.stringify(d())); return true; } catch { return false; } }
+/** Quien quiera enterarse de que hay algo nuevo guardado (la copia del servidor). */
+export const alGuardar = f => { avisar = f; }; let avisar = null;
+export function guardar() { clearTimeout(pend); pend = 0; try { almacen.setItem(KEY, JSON.stringify(d())); avisar?.(); return true; } catch { return false; } }
 export const guardarLuego = () => { clearTimeout(pend); pend = setTimeout(guardar, 400); };
 export const dia = (ms = Date.now()) => new Date(ms).toLocaleDateString('sv');
 /** Fecha de hace `n` días de calendario. Restar 24 horas falla los días en que cambia la hora. */
@@ -59,8 +67,36 @@ export function repasar(reg, ok, ahora = Date.now()) {
   const r = reg ?? {c: 0, n: 0, ok: 0};
   r.n++; if (ok) r.ok++;
   r.c = ok ? Math.min(r.c + 1, ESPERA.length - 1) : 0;
-  r.p = ok ? ahora + ESPERA[r.c] * DIA : ahora; r.u = ok ? 1 : 0; r.d = ahora;
+  // Lo que ya se ha olvidado tres veces vuelve antes.
+  r.p = ok ? ahora + Math.max(1, Math.round(ESPERA[r.c] * (r.n - r.ok >= 3 ? .6 : 1))) * DIA : ahora; r.u = ok ? 1 : 0; r.d = ahora;
   return r;
+}
+const huella = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h ^ h >>> 15) >>> 0; };
+/** Cuándo vuelve una pregunta o una tarjeta. Si su fecha cae después del examen, se adelanta a los últimos diez días, repartidas: así todo se ve una vez más antes de presentarse. */
+export function cuando(id, r, examen, ahora = Date.now()) {
+  const e = examen ? Date.parse(examen + 'T12:00') : NaN, hay = Math.floor((e - ahora) / DIA);
+  if (!(hay >= 1) || r.p <= e - DIA) return r.p;
+  // Lo visto hace nada no se repite solo porque el examen esté cerca.
+  return Math.max((r.d || ahora) + DIA, e - DIA * (1 + huella(id) % Math.min(10, Math.max(1, Math.round((e - (r.d || ahora)) / DIA) - 1))));
+}
+const examenDe = id => d().cfg['ex-' + opDe(id)];
+/** Probabilidad aproximada de recordarlo ahora: 90 % el día en que toca y bajando después. Lo fallado cuenta como olvidado. */
+export function recuerdo(r, ahora = Date.now()) { return r.u ? .9 ** (Math.max(0, ahora - (r.d || ahora)) / Math.max(DIA / 2, r.p - (r.d || ahora))) : 0; }
+/** Cuántas tocan cada uno de los próximos días. Lo atrasado cuenta hoy. */
+export function agenda(prefijo, dias = 14, ahora = Date.now()) {
+  const l = Array.from({length: dias}, (_, i) => ({k: diaAtras(-i, ahora), q: 0, f: 0})), sitio = new Map(l.map((z, i) => [z.k, i]));
+  for (const t of ['q', 'f']) for (const [id, r] of Object.entries(d()[t])) { if (!id.startsWith(prefijo)) continue; const p = cuando(id, r, examenDe(id), ahora), i = p <= ahora ? 0 : sitio.get(dia(p)); if (i !== undefined) l[i][t]++; }
+  return l;
+}
+/** Minutos que pide un repaso: unos 40 segundos por pregunta y 15 por tarjeta. */
+export const minutosDe = ({q, f}) => Math.ceil(q * .7 + f * .25);
+
+/** Apunta un fallo en el diario. El motivo se elige después, al ver la corrección. */
+export function apuntarFallo(id, guarda = true) { const l = d().fa; l.push([id, dia(), '']); if (l.length > TOPE_FA) l.splice(0, l.length - TOPE_FA); if (guarda) guardar(); }
+export function ponerMotivo(id, m) {
+  const x = d(), z = x.fa.findLast(k => k[0] === id); if (z) z[2] = m;
+  // El cuaderno solo filtra lo que está en el registro de preguntas.
+  if (m && x.q[id]) x.err[id] = MOTIVOS[m]; else delete x.err[id]; guardar();
 }
 /** Preguntas de otros bancos (Ingenieros e ITA): cuentan para la racha y el mapa de constancia. */
 export function contarPregunta(op, ok) { actividad(op, 'q'); if (ok) actividad(op, 'ok'); guardar(); }
@@ -73,6 +109,7 @@ export function responder(q, ok, seg = 0, nivel = '', elegida) {
   if (ok) delete x.err[q.id];
   // La opción equivocada se guarda para el cuaderno de fallos.
   if (ok) delete x.q[q.id].e; else if (elegida !== undefined) x.q[q.id].e = elegida;
+  if (!ok) apuntarFallo(q.id, false);
   const op = opDe(q.id);
   if (nivel) anotarSeguridad(op, nivel, ok);
   if (ok) delete x.cs[q.id]; else if (nivel === 's') x.cs[q.id] = 1;
@@ -100,13 +137,13 @@ export function estado(f) {
 /** Situación que ve el usuario: pendiente, iniciado, repaso o dominado. El repaso manda sobre lo demás. */
 export function situacion(f, ahora = Date.now()) {
   const x = d(), e = estado(f), t = x.t[f.id] || {}, pre = f.id + '/';
-  const tocan = ['q', 'f'].reduce((n, k) => n + Object.entries(x[k]).filter(([id, r]) => id.startsWith(pre) && r.p <= ahora).length, 0);
+  const tocan = ['q', 'f'].reduce((n, k) => n + Object.entries(x[k]).filter(([id, r]) => id.startsWith(pre) && cuando(id, r, examenDe(id), ahora) <= ahora).length, 0);
   if ((e.n >= 5 && e.acierto < .7) || tocan >= 5) return 'repaso';
   if (e.dominado) return 'dominado';
   return e.leido || e.estudiado || e.vistas || t.pos || t.seg >= 60 ? 'iniciado' : 'pendiente';
 }
 export const progreso = fichas => fichas.length ? Math.round(fichas.reduce((a, f) => a + estado(f).pct, 0) / fichas.length) : 0;
-export const pendientes = (tipo, prefijo, ahora = Date.now()) => Object.entries(d()[tipo]).filter(([k, r]) => k.startsWith(prefijo) && r.p <= ahora).sort((a, b) => a[1].p - b[1].p).map(x => x[0]);
+export const pendientes = (tipo, prefijo, ahora = Date.now()) => Object.entries(d()[tipo]).filter(([k, r]) => k.startsWith(prefijo) && cuando(k, r, examenDe(k), ahora) <= ahora).sort((a, b) => a[1].p - b[1].p).map(x => x[0]);
 export const fallos = prefijo => Object.entries(d().q).filter(([k, r]) => k.startsWith(prefijo) && !r.u).map(x => x[0]);
 export function alternar(lista, id) { const l = d()[lista], i = l.indexOf(id); if (i < 0) l.push(id); else l.splice(i, 1); guardar(); return i < 0; }
 export function racha() { const x = d().dias; const ini = x[dia()] ? 0 : 1; let n = 0; while (x[diaAtras(ini + n)]) n++; return n; }
@@ -116,7 +153,7 @@ export const segundosHoy = () => Object.values(d().dias[dia()] || {}).reduce((a,
 const ANTIGUAS = ['cipet.v2', 'ita.v1'];
 export function exportarTodo() {
   const otras = {};
-  for (let i = 0; i < almacen.length; i++) { const k = almacen.key(i); if (k !== KEY && !/token|clave|sesion/i.test(k)) otras[k] = almacen.getItem(k); }
+  for (let i = 0; i < almacen.length; i++) { const k = almacen.key(i); if (k !== KEY && k !== 'casilla.sinc' && !/token|clave|sesion/i.test(k)) otras[k] = almacen.getItem(k); }
   return JSON.stringify({formato: 'academia-oposiciones', version: 3, fecha: new Date().toISOString(), academia: d(), otras});
 }
 export function importarTodo(txt) {

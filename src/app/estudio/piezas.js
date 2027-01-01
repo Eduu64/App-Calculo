@@ -48,7 +48,7 @@ export const PASO_ICO = {repaso: 'tarjetas', leer: 'leer', clase: 'supuesto', te
 
 /** Traduce un paso del plan a texto y enlace. */
 export function paso(s, o) {
-  const x = {clase: {t: `Clase de supuestos: «${s.titulo}»`, h: 'tema', id: s.id}, repaso: {t: 'Repasar con la mezcla del día', h: 'test', q: '&f=dia'}, simulacro: o === 'ing' ? {t: 'Hacer un examen completo', h: 'examenes'} : {t: 'Hacer un simulacro', h: 'simulacro-guiado'}, supuestos: {t: 'Hacer un examen de supuestos', h: 'supuestos'},
+  const x = {clase: {t: `Clase de supuestos: «${s.titulo}»`, h: 'tema', id: s.id}, repaso: {t: 'Repasar antes de olvidar', h: 'repaso'}, simulacro: o === 'ing' ? {t: 'Hacer un examen completo', h: 'examenes'} : {t: 'Hacer un simulacro', h: 'simulacro-guiado'}, supuestos: {t: 'Hacer un examen de supuestos', h: 'supuestos'},
     leer: {t: `Estudiar «${s.titulo}»`, h: 'tema', id: s.id}, test: {t: `Hacer el test de «${s.titulo}»`, h: 'tema', id: s.id, q: '&v=test'}, refuerzo: {t: `Reforzar «${s.titulo}»`, h: 'tema', id: s.id, q: '&v=test'}}[s.tipo];
   return {...x, url: `#/${x.h}?${x.id ? `id=${enl(x.id)}` : `op=${enl(o)}`}${x.q || ''}`};
 }

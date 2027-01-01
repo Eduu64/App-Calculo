@@ -29,7 +29,7 @@ export async function preguntasDe(temas, ids) {
   return l;
 }
 /** Fragmento del examen cerrado al que pertenece una pregunta. */
-export const pruebaDe = id => { const r = /\/r-((?:AL|PI)\d{4})-/.exec(id), k = `prueba-${r ? `ita-r${r[1].toLowerCase()}` : id.split('/')[0]}`; return Object.hasOwn(EXTRAS, k) ? k : ''; };
+export const pruebaDe = id => { const r = /\/r-((?:AL|PI)\d{4})-/.exec(id), k = `prueba-${r ? `${id.startsWith('a2-') ? 'gsi' : 'ita'}-r${r[1].toLowerCase()}` : id.split('/')[0]}`; return Object.hasOwn(EXTRAS, k) ? k : ''; };
 export const mezclar = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 /** Tema del programa al que corresponde cada materia de los apuntes y del banco de ITA (0 son los comunes). */
 export const temaIta = n => !n ? 'ita-c1' : `ita-e${String(n === 9 ? 8 : n).padStart(2, '0')}`;

@@ -4,7 +4,7 @@ import {gzipSync} from 'node:zlib';
 import {basename} from 'node:path';
 import {existsSync} from 'node:fs';
 import {reunir,complemento} from './tools/contenido/modulo.mjs';
-import {sumarReales,datosReales} from './tools/contenido/reales.mjs';
+import {sumarReales,datosReales,sumarGsi,frecuenciaGsi,datosGsi} from './tools/contenido/reales.mjs';
 import {frecuenciaIng} from './tools/contenido/frecuencia.mjs';
 import {montarPruebas} from './tools/contenido/pruebas.mjs';
 
@@ -21,8 +21,8 @@ if(!existsSync('src/app/data/ita.json'))await writeFile('src/app/data/ita.json',
 const datos=reunir({tolerante:!!process.env.CONTENIDO_TOLERANTE,edicion});
 if(datos.fallos.length)console.warn(`Aviso: ${datos.fallos.length} problemas; se han apartado los temas afectados.\n${datos.fallos.slice(0,15).join('\n')}`);
 const ita=PUBLICA?{temas:[],preguntas:[]}:JSON.parse(await readFile('src/app/data/ita.json','utf8'));
-const reales=datosReales(datos.dir),frec={};
-if(!PUBLICA){sumarReales(datos.temas,ita.preguntas,reales);const propias=datos.extras.pruebas||[];delete datos.extras.pruebas;Object.assign(datos.extras,montarPruebas(ita.preguntas,propias,reales));}
+const reales=datosReales(datos.dir),frec={},gsi=PUBLICA?{}:datosGsi(datos.dir);
+if(!PUBLICA){sumarReales(datos.temas,ita.preguntas,reales);sumarGsi(datos.temas,gsi);const propias=datos.extras.pruebas||[];delete datos.extras.pruebas;Object.assign(datos.extras,montarPruebas(ita.preguntas,propias,reales,gsi));}
 for(const q of ita.preguntas){const k=q.t?'E'+q.t:reales.clas[q.id]?'C'+reales.clas[q.id]:'';if(k)frec[k]=(frec[k]||0)+1;}
 // En cuántos exámenes sale cada bloque: los comunes solo caen en acceso libre.
 const conBloque=b=>new Set(ita.preguntas.filter(q=>(q.t?'E':'C')===b).map(q=>q.e)).size;
@@ -31,7 +31,7 @@ for(const e of reales2)for(const k of new Set(e.l.map(s=>s.split('/')[0])))supue
 const anios=ita.preguntas.map(q=>Number(String(q.e).slice(2))).filter(Boolean);
 // Cuánto ha caído cada tema de Ingenieros. Hay apartados del recuento que abarcan dos temas del programa.
 const ing=PUBLICA?null:frecuenciaIng(JSON.parse(await readFile('src/app/data/banco.json','utf8')).S);
-const contenido=complemento(datos,{ing,ita:{temas:ita.temas.length,preguntas:ita.preguntas.length,examenes:new Set(ita.preguntas.map(q=>q.e)).size,frec,comunes:PUBLICA?{}:reales.clas,porBloque:{C:conBloque('C'),E:conBloque('E')},supuestos,examenesSup:reales2.length,anios:anios.length?[Math.min(...anios),Math.max(...anios)]:null}});
+const contenido=complemento(datos,{ing,a2:frecuenciaGsi(gsi),ita:{temas:ita.temas.length,preguntas:ita.preguntas.length,examenes:new Set(ita.preguntas.map(q=>q.e)).size,frec,comunes:PUBLICA?{}:reales.clas,porBloque:{C:conBloque('C'),E:conBloque('E')},supuestos,examenesSup:reales2.length,anios:anios.length?[Math.min(...anios),Math.max(...anios)]:null}});
 await rm(DIST,{force:true,recursive:true});
 const out=await build({
   entryPoints:{app:'src/app/main.js',style:'src/app/style.css'},

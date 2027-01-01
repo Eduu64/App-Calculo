@@ -14,6 +14,8 @@ const G = {
   temario: ['estudio', 'libros', 'Temario', 'Todos los temas del programa, explicados desde cero.'],
   tarjetas: ['flash', 'tarjetas', 'Tarjetas', 'Repaso rápido de lo que hay que saber de memoria.'],
   preguntas: ['test', 'test', 'Preguntas por tema', 'Eliges bloque y tema. Cada opción viene explicada.'],
+  repaso: ['repaso', 'crono', 'Repaso antes de olvidar', 'Lo que toca hoy, también lo que acertaste hace días.'],
+  diario: ['diario', 'grafica', 'Diario de errores', 'Por qué fallas cada mes y qué te quita más puntos.'],
   fallos: ['errores', 'hoja', 'Cuaderno de fallos', 'Lo que has fallado y todavía no has recuperado.'],
   examenes: ['examenes', 'test', 'Exámenes', 'Completos, por bloque y por tema.'],
   plan: ['hoy', 'crono', 'Mi planning', 'Qué toca cada día según tu tiempo, lo que más cae y lo que fallas.'],
@@ -24,19 +26,19 @@ const una = (r, i, t, x) => ({r, n: r.split('?')[0], i, t, x, priv: true});
 const TODO = {
   ing: {
     estudiar: ['Los temas de Matemáticas y Física, sus fichas y las tarjetas.', [con('temario', 'ing', '', 'Los 30 temas oficiales, explicados desde cero.'), con('plan', 'ing'), una('temario', 'hoja', 'Fichas', 'Cada tema en una página, con sus fórmulas.'), con('tarjetas', 'ing')]],
-    practicar: ['Preguntas reales y nuevas, cálculo, problemas y repaso de lo que fallas.', [una('entrenar', 'test', 'Entrenar', 'Una pregunta de examen real y, después, una nueva.'), una('laboratorio', 'grafica', 'Laboratorio de cálculo', 'Integrales, matrices y EDO con cada paso explicado.'), una('problemas', 'infinito', 'Problemas', 'De exámenes reales y con números nuevos cada vez.'), con('preguntas', 'ing'), con('fallos', 'ing')]],
+    practicar: ['Preguntas reales y nuevas, cálculo, problemas y repaso de lo que fallas.', [una('entrenar', 'test', 'Entrenar', 'Una pregunta de examen real y, después, una nueva.'), una('laboratorio', 'grafica', 'Laboratorio de cálculo', 'Integrales, matrices y EDO con cada paso explicado.'), una('problemas', 'infinito', 'Problemas', 'De exámenes reales y con números nuevos cada vez.'), con('preguntas', 'ing'), con('repaso', 'ing'), con('fallos', 'ing'), con('diario', 'ing')]],
     examenes: ['', [con('examenes', 'ing'), una('simulacro', 'crono', 'Simulacro', 'Preguntas al azar, con el tiempo y la penalización reales.')]],
     avance: ['', [con('avance', 'ing'), una('progreso', 'grafica', 'Progreso del banco de preguntas', 'Acierto por tema en Entrenar y en los simulacros.')]]
   },
   ita: {
     estudiar: ['El temario del primer ejercicio y las clases de supuestos del segundo.', [con('temario', 'ita', '', 'Los 56 temas del primer ejercicio, explicados desde cero.'), con('plan', 'ita'), {...con('temario', 'ita'), r: 'supuestos?op=ita', n: 'supuestos', i: 'hoja', t: 'Supuestos', x: 'Nueve clases y los siete exámenes reales del segundo ejercicio.', priv: true}, con('tarjetas', 'ita')]],
-    practicar: ['Preguntas reales y nuevas, exámenes de supuestos generados y repaso de lo que fallas.', [una('ita-entrenar', 'test', 'Entrenar', 'Una pregunta de examen real y, después, una nueva.'), una('ita-generador', 'infinito', 'Generador de exámenes', 'Supuestos nuevos de los tipos que caen, con reloj y nota.'), con('preguntas', 'ita'), con('fallos', 'ita')]],
+    practicar: ['Preguntas reales y nuevas, exámenes de supuestos generados y repaso de lo que fallas.', [una('ita-entrenar', 'test', 'Entrenar', 'Una pregunta de examen real y, después, una nueva.'), una('ita-generador', 'infinito', 'Generador de exámenes', 'Supuestos nuevos de los tipos que caen, con reloj y nota.'), con('preguntas', 'ita'), con('repaso', 'ita'), con('fallos', 'ita'), con('diario', 'ita')]],
     examenes: ['', [con('examenes', 'ita'), una('ita-simulacro', 'crono', 'Simulacro', '70 preguntas al azar en 90 minutos.'), {...una('supuestos?op=ita', 'hoja', 'Exámenes de supuestos', 'Los siete segundos ejercicios reales, con reloj.'), otra: true}]],
     avance: ['', [con('avance', 'ita'), una('ita-progreso', 'grafica', 'Progreso del banco de preguntas', 'Acierto por tema en Entrenar y en los simulacros.')]]
   },
   a2: {
     estudiar: ['El temario del test, los supuestos del segundo ejercicio y las tarjetas de repaso.', [con('temario', 'a2', '', 'Los 58 temas en cuatro bloques, explicados desde cero.'), con('plan', 'a2'), {...con('temario', 'a2'), r: 'supuestos?op=gsi', n: 'supuestos', i: 'hoja', t: 'Supuestos', x: 'Para redactar y comparar con una solución modelo.'}, con('tarjetas', 'a2', '', 'Plazos, artículos y siglas.')]],
-    practicar: ['Preguntas del temario, preguntas nuevas y repaso de lo que fallas.', [{...con('preguntas', 'a2'), r: 'entreno?op=gsi', n: 'entreno', i: 'infinito', t: 'Entrenar', x: 'Una pregunta escrita y, después, una nueva. No se acaban.'}, con('preguntas', 'a2'), con('fallos', 'a2')]],
+    practicar: ['Preguntas reales y nuevas, y repaso de lo que fallas.', [{...con('preguntas', 'a2'), r: 'entreno?op=gsi', n: 'entreno', i: 'infinito', t: 'Entrenar', x: 'Una pregunta de examen real y, después, una nueva.'}, con('preguntas', 'a2'), con('repaso', 'a2'), con('fallos', 'a2'), con('diario', 'a2')]],
     examenes: ['', [con('examenes', 'a2'), {...con('examenes', 'a2'), r: 'simulacro-guiado?op=gsi', n: 'simulacro-guiado', i: 'crono', t: 'Simulacro', x: '100 preguntas al azar en 100 minutos.'}]],
     avance: ['', [con('avance', 'a2')]]
   }
@@ -62,6 +64,7 @@ const extraDe = (o, n) => {
   const pre = o + '-';
   if (n === 'estudio') { const p = progreso(deOp(o)); return p ? `Llevas el ${p} %.` : ''; }
   if (n === 'flash') { const k = pendientes('f', pre).length; return k ? `${k === 1 ? 'Una toca' : `${k} tocan`} hoy.` : ''; }
+  if (n === 'repaso') { const k = pendientes('q', pre).length + pendientes('f', pre).length; return k ? `${k === 1 ? 'Una toca' : `${k} tocan`} hoy.` : 'Hoy no toca nada.'; }
   if (n === 'errores') { const k = fallos(pre).length; return k ? `${k} sin recuperar.` : 'Ahora no tienes ninguno.'; }
   return '';
 };
@@ -98,9 +101,9 @@ function testsHTML(o) {
 }
 /** Página que guía: qué hacer ahora y a dónde ir. */
 function pagina(v, o, s) {
-  const [texto] = TODO[o][s], sig = siguiente(o), f = fallos(o + '-').length, est = s === 'estudiar';
+  const [texto] = TODO[o][s], sig = siguiente(o), f = fallos(o + '-').length, toca = pendientes('q', o + '-').length, est = s === 'estudiar';
   const ahora = est ? sig && [sig.url, sig.rotulo, `${sig.codigo}. ${esc(sig.t.f.titulo)}`, sig.accion]
-    : !deOp(o).length ? null : f ? [`#/test?op=${enl(o)}&f=fallos`, 'Lo más útil ahora', f === 1 ? 'Recuperar una pregunta fallada' : `Recuperar ${f} preguntas falladas`, 'Empezar']
+    : !deOp(o).length ? null : toca ? [`#/repaso?op=${enl(o)}`, 'Lo más útil ahora', toca === 1 ? 'Repasar una pregunta antes de olvidarla' : `Repasar ${toca} preguntas antes de olvidarlas`, 'Empezar'] : f ? [`#/test?op=${enl(o)}&f=fallos`, 'Lo más útil ahora', f === 1 ? 'Recuperar una pregunta fallada' : `Recuperar ${f} preguntas falladas`, 'Empezar']
       : [`#/test?op=${enl(o)}&f=dia`, 'Para hoy', deOp(o).some(z => estado(z).leido) ? 'Mezcla del día: diez preguntas de lo que has estudiado' : 'Diez preguntas del primer tema', 'Empezar'];
   v.innerHTML = `${banda(o, `${NOMBRE[s]} ${OPS[o].n}`, `<p>${texto}</p>`)}
     ${ahora ? `<a class="tm-s" href="${ahora[0]}"><span><small>${ahora[1]}</small><b>${ahora[2]}</b></span><span class="btn">${ahora[3]}</span></a>` : ''}

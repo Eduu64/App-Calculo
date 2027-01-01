@@ -30,12 +30,13 @@ export const recta = n => n >= 42 ? 14 : n >= 14 ? 7 : n >= 5 ? 2 : Math.max(0, 
  * `sem`: minutos de lunes a domingo. `primero`: minutos del primer día, si no son los de siempre. `simulacro`: minutos que dura.
  * Devuelve los días con sus tareas, los temas que da tiempo a terminar y los que se quedan fuera.
  */
-export function planear({temas, clases = [], sem = SEMANA, primero, desde, inicio = desde, examen = '', simulacro = 90, sabidos = 0}) {
+export function planear({temas, clases = [], sem = SEMANA, primero, desde, inicio = desde, examen = '', simulacro = 90, sabidos = 0, carga}) {
   const quedan = examen ? entre(desde, examen) : null, n = quedan === null ? MAX_DIAS : Math.max(0, Math.min(MAX_DIAS, quedan)), fin = quedan === null ? 0 : recta(Math.max(n, entre(inicio, examen)));
   const lista = ordenar(temas), cola = lista.flatMap(t => t.tareas.map(x => ({...x}))), cl = clases.map(c => ({tipo: 'clase', id: c.id, min: c.min}));
-  const hechos = new Set(), dias = []; let deTemas = 0, deClases = 0, vistos = sabidos, giro = 0;
+  const hechos = new Set(), dias = []; let atraso = 0, deTemas = 0, deClases = 0, vistos = sabidos, giro = 0;
   const ultimoSem = sem.findLastIndex(m => m > 0);
   for (let i = 0; i < n; i++) {
+    atraso += carga?.[i] || 0;
     const f = masDias(desde, i), min = i || primero === undefined ? sem[diaSemana(f)] : primero, D = {f, min, fase: n - i <= fin ? 'repaso' : 'temas', tareas: []};
     dias.push(D); if (min < 5) { D.min = 0; continue; }
     let q = min; const add = (tipo, m, x) => { m = Math.min(m, q); if (m > 0) { D.tareas.push({tipo, min: m, ...x}); q -= m; } };
@@ -45,10 +46,14 @@ export function planear({temas, clases = [], sem = SEMANA, primero, desde, inici
       if (que === 0 && q >= simulacro) add('simulacro', simulacro); else if (que === 1 && clases.length && q >= 90) add('supuestos', 90);
       add('repaso', q); continue;
     }
-    const sabe = vistos > 0 || hechos.size > 0;
+    const sabe = vistos > 0 || hechos.size > 0 || atraso > 0;
     if (sabe) {
       if (diaSemana(f) === ultimoSem && i && vistos + hechos.size >= 8 && q >= simulacro) add('simulacro', simulacro);
-      else add('repaso', Math.max(5, Math.round(min * .2 / 5) * 5));
+      else {
+        // Lo que toca repasar ese día manda, entre la quinta parte del tiempo y dos quintas partes. Lo que no cabe pasa al siguiente.
+        const cinco = m => Math.max(5, Math.round(m / 5) * 5), antes = q;
+        add('repaso', Math.min(cinco(min * .4), Math.max(cinco(min * .2), Math.ceil(atraso / 5) * 5))); atraso = Math.max(0, atraso - (antes - q));
+      }
     }
     while (q >= 5 && (cola.length || cl.length)) {
       // El segundo ejercicio se lleva tres de cada diez minutos mientras queden clases.

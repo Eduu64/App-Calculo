@@ -1,8 +1,9 @@
 import {BANCO, TOP, AREAS, area, encaja, generada, preparar, barajar, simulacro, debiles, porId, DATA} from './banco.js';
 import {datos, registrar, registrarSimulacro} from './store.js';
 import {personaje} from './arte.js';
-import {anotarSeguridad, responder} from './estudio/datos.js';
+import {anotarSeguridad, responder, apuntarFallo} from './estudio/datos.js';
 import {cargar} from './estudio/temas.js';
+import {motivoHTML, atarMotivo} from './estudio/motivo.js';
 import {segurHTML, atarSegur, trasSegur} from './estudio/seguridad.js';
 import {$, $$, esc, fmt, mates, prioridad, reloj, transicion} from './ui.js';
 
@@ -109,7 +110,7 @@ function pintarEntreno(v) {
       ${respondida && st.resp >= 0 ? trasSegur(st.niv, ok, false) : ''}
       ${respondida ? `<div class="sol sol-${st.resp === -1 ? 'bl' : ok ? 'ok' : 'ko'}">
         ${personaje(area(q.t) === 'ing' ? 'speak' : area(q.t) === 'fis' ? 'newton' : 'integral', st.resp === -1 ? 'firme' : ok ? 'feliz' : 'triste')}
-        <div><p class="sol-tit">${st.resp === -1 ? 'En blanco.' : ok ? '¡Correcta!' : 'Incorrecta.'}</p><div>${q.s}</div>${q.tema ? `<a class="enlace" href="#/tema?id=${q.tema}&v=completo">Ver esto en el tema</a>` : ''}</div></div>` : ''}
+        <div><p class="sol-tit">${st.resp === -1 ? 'En blanco.' : ok ? '¡Correcta!' : 'Incorrecta.'}</p><div>${q.s}</div>${q.tema ? `<a class="enlace" href="#/tema?id=${q.tema}&v=completo">Ver esto en el tema</a>` : ''}</div></div>${st.resp >= 0 && !ok && !q.gen ? motivoHTML(idDiario(q)) : ''}` : ''}
       <div class="q-acc">${respondida ? '' : `<button type="button" class="btn btn-sec" id="blanco">Dejar en blanco</button>`}
         <button type="button" class="btn btn-main" id="sig">${respondida ? 'Siguiente pregunta' : 'Saltar'}</button></div>
       <p class="atajos">Atajos: <kbd>1</kbd>–<kbd>4</kbd> o <kbd>A</kbd>–<kbd>D</kbd> para contestar, <kbd>Intro</kbd> para seguir.</p>
@@ -119,20 +120,23 @@ function pintarEntreno(v) {
   const sel = $('#f-sel', v); if (sel) sel.onchange = () => { st.f = sel.value; st.resp = null; st.orden = []; st.turno = 0; history.replaceState(null, '', `#/entrenar?f=${encodeURIComponent(st.f)}`); siguiente().then(ok => ok && pintarEntreno(v)); };
   $$('[data-que]', v).forEach(b => b.onclick = () => { Object.assign(st, {que: b.dataset.que, turno: 0, resp: null}); siguiente().then(ok => { if (!ok) return; pintarEntreno(v); $(`[data-que=${st.que}]`, v)?.focus({preventScroll: true}); }); });
   if (q) {
-    atarSegur(v, x => { st.niv = x; });
+    atarSegur(v, x => { st.niv = x; }); atarMotivo(v);
     $$('.opcion', v).forEach(b => b.onclick = () => contestar(v, +b.dataset.pos));
     const bl = $('#blanco', v); if (bl) bl.onclick = () => { st.resp = -1; s.bl++; pintarEntreno(v); };
     $('#sig', v).onclick = () => avanzar(v);
   }
   mates(v);
 }
+const TEMA = {T1: 2, T2: 3, T3: 5, T4: 4, T5: 6, T6: 7, T7: 8, T8: 9, T9: 10, T10: 12, T11: 15, EDP: 15, T12: 13, T15: 1, CIN: 17, EST: 19, DIN: 20, TE: 21, SR: 22, GRAV: 23, FLU: 24, CAL: 25, TER: 26, OND: 27, ELE: 28, MAG: 29, EM: 30};
+/** Nombre en el diario de errores: el de la pregunta del tema o, si es del banco antiguo, el del tema al que corresponde su materia. */
+const idDiario = q => q.tema ? q.id : `ing-${TEMA[q.t] ? String(TEMA[q.t]).padStart(2, '0') : 'otros'}/z-${q.id}`;
 function contestar(v, pos) {
   if (st.resp !== null) return;
   st.resp = pos; const ok = st.q.perm[pos] === 0;
   ok ? st.ses.ok++ : st.ses.ko++;
   // Las de los temas van también al cuaderno de fallos y al avance del tema.
   if (st.q.tema) { responder(st.q, ok, Math.min(600, (Date.now() - st.t0) / 1000), st.niv, st.q.perm[pos]); registrar({t: st.q.t}, ok, false); }
-  else { if (st.niv) anotarSeguridad('ing', st.niv, ok); registrar(st.q, ok); }
+  else { if (st.niv) anotarSeguridad('ing', st.niv, ok); registrar(st.q, ok); if (!ok && !st.q.gen) apuntarFallo(idDiario(st.q)); }
   pintarEntreno(v);
   $('.sol', v)?.scrollIntoView({block: 'nearest', behavior: 'smooth'});
 }

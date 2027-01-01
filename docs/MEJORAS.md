@@ -106,3 +106,16 @@ Arreglos:
 - Los estilos del planning descolocaban los problemas largos en móvil. Tienen ya nombres propios.
 
 Pendiente: las preguntas del banco son propias y conviene que alguien lea las de Derecho ante cada cambio de ley.
+
+## Quinta vuelta (1 de enero de 2027)
+
+42. GSI: 10 exámenes oficiales del INAP (2018, 2019, 2022, 2024 y 2025, libre y promoción interna), con su plantilla definitiva y cada pregunta en su tema. Las frecuencias y el planning de GSI salen ya de ellos.
+43. Repaso antes de olvidar: cada pregunta vuelve cuando toca, también las acertadas, con las cuentas ajustadas a la fecha del examen.
+44. Diario de errores: cada fallo se apunta solo y se puede decir por qué (no lo sabía, lo confundí, leí mal). Enseña qué quita más puntos.
+45. Examen de debilidades: uno por semana, del tamaño del real, con los temas que más caen y peor se llevan.
+46. Progreso en el servidor: el mismo en el móvil y en el ordenador, con siete copias, una por día de la semana. Se une lo de los dos aparatos; no se pisa.
+
+Arreglos:
+- Los exámenes oficiales de GSI no se abrían desde su enlace: al leerlo, «gsi» pasaba a «a2».
+
+Probado y descartado: una animación de carga a pantalla completa (no gustó).

@@ -3,7 +3,7 @@ import {enl} from '../enlace.js';
 import {$, $$, esc, fmt, mates, reloj} from '../ui.js';
 import {responder, tarjeta, alternar, d, guardar, guardarLuego} from './datos.js';
 import {mezclar, ficha} from './temas.js';
-import {ERRORES} from './profesor.js';
+import {motivoHTML, atarMotivo} from './motivo.js';
 import {segurHTML, atarSegur, trasSegur} from './seguridad.js';
 import {dudosasHTML} from './estrategia.js';
 
@@ -36,12 +36,12 @@ export function montarTest(caja, banco, {titulo = 'Test', vacio = 'No hay pregun
   function pinta() {
     const ver = resp !== null;
     caja.innerHTML = `<section class="tst"><h2>${titulo}</h2><p class="lx-meta">Pregunta ${i + 1} de ${cola.length}. Llevas ${ok} aciertos.</p><div class="ficha-q"><p class="meta-q">${etiqueta(q)}</p><div class="enunciado">${q.q}</div>${ver ? '' : segurHTML(niv)}<div class="opciones" role="group" aria-label="Opciones">${opciones(q, resp, ver)}</div>
-      ${ver ? trasSegur(niv, !q.perm[resp]) : ''}${ver ? explica(q) + (q.perm[resp] ? selError(q) : '') : ''}<div class="cta">${ver ? `<button type="button" class="btn btn-main" data-sig>${i + 1 < cola.length ? 'Siguiente' : 'Ver el resumen'}</button>` : '<button type="button" class="btn btn-sec" data-bl>Dejar en blanco</button>'}<button type="button" class="btn btn-sec" data-fav aria-pressed="${d().fav.includes(q.id)}">Favorita</button></div></div></section>`;
+      ${ver ? trasSegur(niv, !q.perm[resp]) : ''}${ver ? explica(q) + (q.perm[resp] ? motivoHTML(q.id) : '') : ''}<div class="cta">${ver ? `<button type="button" class="btn btn-main" data-sig>${i + 1 < cola.length ? 'Siguiente' : 'Ver el resumen'}</button>` : '<button type="button" class="btn btn-sec" data-bl>Dejar en blanco</button>'}<button type="button" class="btn btn-sec" data-fav aria-pressed="${d().fav.includes(q.id)}">Favorita</button></div></div></section>`;
     mates(caja);
     atarSegur(caja, x => { niv = x; });
     $$('.opcion', caja).forEach(b => { b.onclick = () => { if (resp !== null) return; resp = Number(b.dataset.pos); const bien = q.perm[resp] === 0; if (bien) ok++; responder(q, bien, Math.min(600, (Date.now() - t0) / 1000), niv, q.perm[resp]); res.push([q, bien]); pinta(); $('[data-sig]', caja).focus({preventScroll: true}); }; });
     const s = $('[data-sig]', caja); if (s) s.onclick = avanza; const bl = $('[data-bl]', caja); if (bl) bl.onclick = () => { res.push([q, null]); avanza(); };
-    $('[data-fav]', caja).onclick = e => e.target.setAttribute('aria-pressed', alternar('fav', q.id)); atarError(caja);
+    $('[data-fav]', caja).onclick = e => e.target.setAttribute('aria-pressed', alternar('fav', q.id)); atarMotivo(caja);
   }
   const avanza = () => { i++; if (i < cola.length) sig(); else resumen(); };
   function resumen() {
@@ -51,9 +51,6 @@ export function montarTest(caja, banco, {titulo = 'Test', vacio = 'No hay pregun
   }
   sig();
 }
-const selError = q => `<label class="pf-error">¿Por qué has fallado? <select data-err="${esc(q.id)}"><option value="">Elige el tipo de error</option>${ERRORES.map(x => `<option ${d().err[q.id] === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>`;
-const atarError = r => $$('[data-err]', r).forEach(s => { s.onchange = () => { if (s.value) d().err[s.dataset.err] = s.value; else delete d().err[s.dataset.err]; guardar(); }; });
-
 export function montarTarjetas(caja, lista, {titulo = 'Tarjetas', vacio = 'No tienes tarjetas pendientes.'} = {}) {
   let cola = mezclar(lista), hechas = 0, vista = false;
   const pinta = () => {
@@ -100,9 +97,9 @@ export function montarSimulacro(caja, op, banco, reparto, def) {
   const dudosas = () => { const l = [...S.du].filter(i => S.r[i] !== undefined), b = l.filter(i => S.qs[i].perm[S.r[i]] === 0).length; return dudosasHTML({n: l.length, ok: b, con: no, sin: nota(R, ac - b, fa - (l.length - b), n)}); };
   caja.innerHTML = `<div class="barra-sim">${S.fin ? `<b>${fmt(no, 2)} / ${R.max}</b><span>${ac} aciertos, ${fa} fallos, ${n - ac - fa} en blanco en ${reloj(S.t * 1000)}</span><button type="button" class="btn btn-sec" data-otro>${def ? 'Repetir este examen' : 'Otro simulacro'}</button>${def ? `<a class="btn btn-main" href="#/examenes?op=${enl(op)}">Ver los exámenes</a>` : ''}` : '<b data-reloj role="timer"></b><span data-van></span><button type="button" class="btn btn-main" data-fin>Corregir</button>'}</div>
     ${S.fin && Object.keys(porTema).some(ficha) ? `<section class="bloque"><h2>Rendimiento por tema</h2><div class="tabla"><table><thead><tr><th>Tema</th><th>Aciertos</th><th>Fallos</th><th>Total</th></tr></thead><tbody>${Object.entries(porTema).sort((a, b) => b[1].ko - a[1].ko).map(([t, x]) => `<tr><td>${nomTema(t)}</td><td>${x.ok}</td><td>${x.ko}</td><td>${x.n}</td></tr>`).join('')}</tbody></table></div>${peor.some(([t]) => ficha(t)) ? `<p><b>Qué estudiar ahora:</b> ${peor.slice(0, 3).map(([t]) => nomTema(t)).join(', ')}.</p>` : ''}${dudosas()}</section>` : S.fin ? dudosas() : ''}
-    <ol class="hoja">${S.qs.map((q, i) => `<li class="ficha-q" data-i="${i}">${S.fin ? `<p class="meta-q">${etiqueta(q)}</p>` : ''}<div class="enunciado"><b>${i + 1}.</b> ${q.q}</div><div class="opciones">${opciones(q, S.r[i] ?? null, S.fin)}</div>${S.fin ? explica(q) : `<button type="button" class="chip sm-dud" data-duda aria-pressed="${S.du.has(i)}">Dudosa</button>`}</li>`).join('')}</ol>`;
+    <ol class="hoja">${S.qs.map((q, i) => `<li class="ficha-q" data-i="${i}">${S.fin ? `<p class="meta-q">${etiqueta(q)}</p>` : ''}<div class="enunciado"><b>${i + 1}.</b> ${q.q}</div><div class="opciones">${opciones(q, S.r[i] ?? null, S.fin)}</div>${S.fin ? explica(q) + (S.r[i] !== undefined && q.perm[S.r[i]] ? motivoHTML(q.id) : '') : `<button type="button" class="chip sm-dud" data-duda aria-pressed="${S.du.has(i)}">Dudosa</button>`}</li>`).join('')}</ol>`;
   mates(caja);
-  if (S.fin) { $('[data-otro]', caja).onclick = () => { sim = null; otra(); scrollTo({top: 0}); }; return; }
+  if (S.fin) { atarMotivo(caja); $('[data-otro]', caja).onclick = () => { sim = null; otra(); scrollTo({top: 0}); }; return; }
   const van = () => { $('[data-van]', caja).textContent = `${Object.keys(S.r).length} de ${n} contestadas`; };
   const acabar = () => {
     if (S.fin) return; S.fin = true; S.t = Math.round(Math.min(Date.now() - S.t0, S.min * 6e4) / 1000); clearInterval(tic);

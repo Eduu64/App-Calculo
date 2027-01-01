@@ -1,6 +1,6 @@
 // Planning automático con el progreso guardado. El reparto lo hace plan-motor.js; aquí se leen los ajustes y se fijan las
 // tareas de cada día, para que no bailen mientras se hacen.
-import {d, guardar, dia, estado, pendientes, fallos} from './datos.js';
+import {d, guardar, dia, estado, pendientes, agenda, minutosDe} from './datos.js';
 import {deOp, CIFRAS} from './temas.js';
 import {planear, SEMANA, esFecha, entre, diaSemana} from './plan-motor.js';
 
@@ -33,7 +33,7 @@ function clasesDe(o, sup) {
 }
 export function planDe(o, {primero, sem, desde = dia()} = {}) {
   const a = ajustes(o), temas = temasDe(o, a.pri), sabidos = temas.filter(t => t.leido || t.pri === 'ya').length;
-  const p = planear({temas, clases: clasesDe(o, a.sup), sem: sem || a.sem, primero, desde, inicio: a.ini, examen: a.examen, simulacro: SIMULACRO[o], sabidos});
+  const p = planear({temas, clases: clasesDe(o, a.sup), sem: sem || a.sem, primero, desde, inicio: a.ini, examen: a.examen, simulacro: SIMULACRO[o], sabidos, carga: agenda(o + '-', 30).map(minutosDe)});
   const fuera = new Set(p.fuera.map(t => t.id)), total = temas.reduce((s, t) => s + (t.peso ?? 1), 0);
   return {...p, ajustes: a, temas, cubre: total ? temas.filter(t => !fuera.has(t.id)).reduce((s, t) => s + (t.peso ?? 1), 0) / total : 0, dentro: temas.length - fuera.size};
 }
@@ -44,7 +44,7 @@ export function falta(o) { const {sem} = ajustes(o); return [1.25, 1.5, 2, 2.5, 
 const respuestas = id => Object.entries(d().q).reduce((a, [k, r]) => a + (k.startsWith(id + '/') ? r.n || 0 : 0), 0);
 const movimiento = o => { const x = d().dias[dia()]?.[o]; return (x?.q || 0) + (x?.f || 0); };
 const DE_TEMA = ['leer', 'clase', 'test', 'refuerzo'], TIPOS = [...DE_TEMA, 'repaso', 'simulacro', 'supuestos'];
-const sims = o => d().sims.filter(s => s.op === o).length, exs = () => (d().prac.h || []).length;
+const sims = o => d().sims.filter(s => s.op === o).length + Object.entries(d().ex).reduce((a, [k, l]) => a + (k.startsWith(o + '-d') && /-S\d\d$/.test(k) ? l.length : 0), 0), exs = () => (d().prac.h || []).length;
 function guardado(o) {
   const p = d().plan[o], ids = new Set([...deOp(o), ...deOp('itap')].map(f => f.id));
   if (!p || typeof p !== 'object' || !esFecha(p.dia) || !Array.isArray(p.tareas)) return null;
@@ -85,7 +85,7 @@ export function adelantar(o, m = 30) { const p = hoyDe(o); return hoyDe(o, Math.
 /** Por qué está cada tarea en la lista, en pocas palabras. */
 export function motivo(o, t) {
   const pre = o + '-';
-  if (t.tipo === 'repaso') { const f = fallos(pre).length, k = pendientes('f', pre).length; return [f && `${f} ${f === 1 ? 'fallo' : 'fallos'} sin recuperar`, k && `${k} ${k === 1 ? 'tarjeta toca' : 'tarjetas tocan'} hoy`].filter(Boolean).join(' y ') || 'para no olvidar lo ya visto'; }
+  if (t.tipo === 'repaso') { const f = pendientes('q', pre).length, k = pendientes('f', pre).length; return [f && `${f} ${f === 1 ? 'pregunta' : 'preguntas'} a punto de olvidarse`, k && `${k} ${k === 1 ? 'tarjeta toca' : 'tarjetas tocan'} hoy`].filter(Boolean).join(' y ') || 'para no olvidar lo ya visto'; }
   if (t.tipo === 'simulacro') return 'mide cómo vas con el tiempo real';
   if (t.tipo === 'supuestos') return 'un segundo ejercicio real, con reloj';
   if (t.tipo === 'clase') { const n = CIFRAS.ita?.supuestos?.[t.id]; return n ? `sale en ${n} de los ${CIFRAS.ita.examenesSup} exámenes de supuestos` : 'prepara el segundo ejercicio'; }

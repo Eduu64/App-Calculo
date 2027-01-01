@@ -7,12 +7,12 @@ import {detalles} from './academia/detalles.js';
 import {borrado} from './academia/borrado.js';
 import {seccionDe, rutaHTML, sigueHTML} from './estudio/secciones.js';
 
-const MODULOS = {entreno: () => import('./estudio/entreno.js'), panel: () => import('./estudio/panel.js'), lector: () => import('./estudio/lector.js'), practica: () => import('./estudio/practica.js'), secciones: () => import('./estudio/secciones.js')};
+const MODULOS = {repaso: () => import('./estudio/repaso.js'), diario: () => import('./estudio/diario.js'), entreno: () => import('./estudio/entreno.js'), panel: () => import('./estudio/panel.js'), lector: () => import('./estudio/lector.js'), practica: () => import('./estudio/practica.js'), secciones: () => import('./estudio/secciones.js')};
 const DE = (modulo, ...ks) => ks.map(([ruta, fn]) => [ruta, [modulo, fn]]);
 // Ruta: [módulo, función]. La portada no necesita ninguno.
 const VISTAS = {inicio: v => portada(v), metodo: v => portada(v, 'metodo'), faq: v => portada(v, 'faq'), ...Object.fromEntries([
   ...DE('panel', ['a2', 'a2Inicio'], ['estudio', 'temario'], ['hoy', 'hoy'], ['avance', 'avance'], ['test', 'test'], ['errores', 'errores'], ['flash', 'flash'], ['supuestos', 'supuestos'], ['examenes', 'examenes'], ['simulacro-guiado', 'simulacro'], ['biblioteca', 'biblioteca'], ['apuntes', 'apuntes']),
-  ...DE('lector', ['tema', 'lector']), ...DE('entreno', ['entreno', 'entrenarGsi']), ...DE('secciones', ['estudiar', 'estudiar'], ['practicar', 'practicar'])])};
+  ...DE('repaso', ['repaso', 'repaso']), ...DE('diario', ['diario', 'diario']), ...DE('lector', ['tema', 'lector']), ...DE('entreno', ['entreno', 'entrenarGsi']), ...DE('secciones', ['estudiar', 'estudiar'], ['practicar', 'practicar'])])};
 // La edición pública no incluye estos módulos ni los datos que traen dentro (ver ediciones/publica.json).
 if (!__PUBLICA__) {
   Object.assign(MODULOS, {vistas: () => import('./vistas.js'), entrenar: () => import('./entrenar.js'), fisico: () => import('./fisico.js'), ita: () => import('./academia/ita.js'), lab: () => import('../ui/main.js')});
@@ -24,12 +24,12 @@ if (!__PUBLICA__) {
 const M = {};
 async function preparar(nombre) {
   const k = VISTAS[nombre][0]; if (!k || M[k]) return;
-  const [m] = await Promise.all([MODULOS[k](), prepararMates(), k === 'panel' || k === 'lector' ? MODULOS.practica().then(x => { M.practica = x; }) : 0]); M[k] = m;
+  const [m] = await Promise.all([MODULOS[k](), prepararMates(), k === 'panel' || k === 'lector' || k === 'repaso' ? MODULOS.practica().then(x => { M.practica = x; }) : 0]); M[k] = m;
 }
 // Pantallas que comparten un mismo contenedor.
-const GUIADAS = new Set(['a2', 'estudiar', 'practicar', 'estudio', 'tema', 'hoy', 'avance', 'test', 'errores', 'flash', 'supuestos', 'examenes', 'simulacro-guiado', 'biblioteca', 'apuntes', 'entreno']);
+const GUIADAS = new Set(['a2', 'estudiar', 'practicar', 'estudio', 'tema', 'hoy', 'avance', 'test', 'errores', 'flash', 'supuestos', 'examenes', 'simulacro-guiado', 'biblioteca', 'apuntes', 'entreno', 'repaso', 'diario']);
 const CURSO = {itap: 'ita', a2p: 'a2', ing: 'ingenieros', ita: 'ita', a2: 'a2'};
-const TITULOS = {estudiar: 'Estudiar', practicar: 'Practicar', inicio: 'Tus temarios', metodo: 'Método', faq: 'Preguntas frecuentes', ingenieros: 'Cuerpos de Ingenieros', ita: 'ITA Armada', 'ita-entrenar': 'Entrenar ITA', 'ita-generador': 'Generador de exámenes', entreno: 'Entrenar', 'ita-simulacro': 'Simulacro ITA', 'ita-progreso': 'Progreso ITA', oposicion: 'La oposición', temario: 'Temario', entrenar: 'Entrenar', simulacro: 'Simulacro', problemas: 'Problemas resueltos', fisico: 'Preparación física', progreso: 'Mi progreso', laboratorio: 'Laboratorio de cálculo', a2: 'GSI', estudio: 'Temario guiado', tema: 'Tema', hoy: 'Mi planning', avance: 'Mi avance', test: 'Preguntas', errores: 'Cuaderno de fallos', flash: 'Tarjetas', supuestos: 'Supuestos prácticos', examenes: 'Exámenes', 'simulacro-guiado': 'Simulacro', biblioteca: 'Biblioteca', apuntes: 'Mis apuntes'};
+const TITULOS = {estudiar: 'Estudiar', practicar: 'Practicar', inicio: 'Tus temarios', metodo: 'Método', faq: 'Preguntas frecuentes', ingenieros: 'Cuerpos de Ingenieros', ita: 'ITA Armada', 'ita-entrenar': 'Entrenar ITA', 'ita-generador': 'Generador de exámenes', entreno: 'Entrenar', repaso: 'Repaso antes de olvidar', diario: 'Diario de errores', 'ita-simulacro': 'Simulacro ITA', 'ita-progreso': 'Progreso ITA', oposicion: 'La oposición', temario: 'Temario', entrenar: 'Entrenar', simulacro: 'Simulacro', problemas: 'Problemas resueltos', fisico: 'Preparación física', progreso: 'Mi progreso', laboratorio: 'Laboratorio de cálculo', a2: 'GSI', estudio: 'Temario guiado', tema: 'Tema', hoy: 'Mi planning', avance: 'Mi avance', test: 'Preguntas', errores: 'Cuaderno de fallos', flash: 'Tarjetas', supuestos: 'Supuestos prácticos', examenes: 'Exámenes', 'simulacro-guiado': 'Simulacro', biblioteca: 'Biblioteca', apuntes: 'Mis apuntes'};
 const PORTADA = document.title;
 const DESCRIPCIONES = {
   '': $('meta[name="description"]').content,
@@ -110,4 +110,7 @@ vigilarFormulas();
 detalles();
 borrado();
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-navegar(true);
+// Lo que llega de otro aparato se ve enseguida en las pantallas de resumen. En un test o leyendo un tema no se toca nada.
+const RESUMEN = new Set(['inicio', 'a2', 'ita', 'ingenieros', 'hoy', 'avance', 'estudio', 'estudiar', 'practicar', 'examenes', 'repaso', 'diario', 'progreso', 'ita-progreso']);
+const refrescar = () => { const v = $('.vista:not([hidden])'); if (RESUMEN.has(actual) && !/[?&][ex]=/.test(location.hash) && !$('dialog[open]') && !v?.querySelector('.tst, .barra-sim') && !v?.contains(document.activeElement?.closest('input,select,textarea'))) { const y = scrollY; navegar(true).then(() => scrollTo({top: y, behavior: 'instant'})); } };
+if (__PUBLICA__) navegar(true); else import('./estudio/servidor.js').then(m => m.arrancar(refrescar)).catch(() => {}).then(() => navegar(true));

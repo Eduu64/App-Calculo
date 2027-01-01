@@ -12,6 +12,8 @@ services:
     user: "101:101"
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
+    volumes:
+      - progreso:/datos/progreso
     tmpfs:
       - "/tmp:rw,noexec,nosuid,nodev,size=4m,mode=1777"
     mem_limit: 32m
@@ -22,3 +24,6 @@ services:
       options:
         max-size: "1m"
         max-file: "2"
+
+volumes:
+  progreso:

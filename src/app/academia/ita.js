@@ -7,7 +7,7 @@ import {generar, GENERADORES} from './ita-gen.js';
 import {entreno} from '../estudio/entreno.js';
 import {landingIta, activar} from '../landing/landing.js';
 import {temaIta, deOp, CIFRAS} from '../estudio/temas.js';
-import {estado, sanear, contarPregunta} from '../estudio/datos.js';
+import {estado, sanear, responder} from '../estudio/datos.js';
 
 export {itaGenerador} from './ita-generador.js';
 export const TEMAS = ITA.temas, PREG = ITA.preguntas;
@@ -30,11 +30,12 @@ export function datosIta() {
   return mem;
 }
 const guardar = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch { /* modo privado */ } };
-function anotar(q, ok) {
+/** Además del registro propio, la respuesta cuenta en el tema, en el repaso y en el diario. `elegida` va en el orden guardado, con la correcta la primera. */
+function anotar(q, ok, {elegida, nivel = '', seg = 0} = {}) {
   const d = datosIta(), r = d.temas[q.t] ??= {n: 0, ok: 0};
   r.n++; if (ok) r.ok++;
   if (q.id) { if (ok) delete d.fallos[q.id]; else d.fallos[q.id] = 1; }
-  guardar(); contarPregunta('ita', ok);
+  guardar(); responder({id: `${temaDe(q)}/r-${q.id}`}, ok, seg, nivel, elegida);
 }
 const barajar = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
 
@@ -96,7 +97,7 @@ export function itaSimulacro(v) {
     if (!sim || sim.fin) return;
     clearInterval(tic); sim.fin = true;
     const bien = sim.qs.filter((q, i) => sim.r[i] === q.a).length, mal = Object.keys(sim.r).length - bien;
-    sim.qs.forEach((q, i) => { if (sim.r[i] !== undefined) anotar(q, sim.r[i] === q.a); });
+    sim.qs.forEach((q, i) => { const j = sim.r[i]; if (j !== undefined) anotar(q, j === q.a, {elegida: j === q.a ? 0 : j < q.a ? j + 1 : j}); });
     datosIta().sims.push({f: new Date().toLocaleDateString('es-ES'), ac: bien, fa: mal, nota: Math.max(0, (bien - mal / 4) / 2)});
     guardar(); itaSimulacro(v); if (!v.hidden) scrollTo({top: 0});
   };

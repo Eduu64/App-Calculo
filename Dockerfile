@@ -19,6 +19,8 @@ FROM nginx:stable-alpine
 RUN apk upgrade --no-cache
 COPY nginx.conf /etc/nginx/nginx.conf
 COPY --from=build /app/dist/ /srv/
+# Aquí se monta el volumen del progreso; nace con el usuario que lo escribe.
+RUN mkdir -p /datos/progreso && chown -R 101:101 /datos && chmod 700 /datos/progreso
 USER 101:101
 EXPOSE 8080
 COPY deploy/start-nginx.sh /usr/local/bin/start-nginx.sh

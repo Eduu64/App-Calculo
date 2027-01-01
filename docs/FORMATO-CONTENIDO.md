@@ -179,3 +179,7 @@ Reglas de redacción: una sola operación por paso; se dice qué propiedad se us
 ## Supuestos prácticos (A2 AGE)
 
 `## Título {min=180}` y apartados `### Enunciado`, `### Contexto`, `### Requisitos`, `### Información relevante`, `### Información secundaria`, `### Estrategia`, `### Solución ...` (uno por pregunta), `### Alternativas`, `### Errores frecuentes`, `### Criterios de evaluación`.
+
+## Exámenes oficiales de GSI
+
+Van en `contenido/a2-oficial/` y son privados: no se suben a GitHub. `preguntas.json` tiene las preguntas de cada examen, `clasificacion.json` el tema de cada una y `avisos.json` las notas de las que han quedado anticuadas por un cambio de ley. Sin esa carpeta la app compila igual y no muestra esos exámenes.

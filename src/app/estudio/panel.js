@@ -2,7 +2,7 @@
 import {enl} from '../enlace.js';
 import {$, $$, esc, fmt, mates} from '../ui.js';
 import {PROGRAMAS, OPS, CIFRAS, ficha, deOp, cargar, extra, preguntasDe, mezclar} from './temas.js';
-import {d, guardar, estado, progreso, pendientes, fallos, racha, segundosHoy, exportarTodo, importarTodo, CRITERIOS, dia, diaAtras, confiados, opDe} from './datos.js';
+import {d, guardar, estado, progreso, pendientes, fallos, racha, segundosHoy, exportarTodo, importarTodo, CRITERIOS, dia, diaAtras, confiados, opDe, MOTIVOS} from './datos.js';
 import {montarTest, montarTarjetas, montarSimulacro, REGLAS} from './practica.js';
 import {ejercicioHTML, montarProfesor, ERRORES} from './profesor.js';
 import {FAMILIAS, crear} from './familias.js';
@@ -14,6 +14,7 @@ import {recargarCon} from '../academia/borrado.js';
 import {practicos} from './practicos.js';
 import {examenes as listaExamenes} from './examenes.js';
 import {planning} from './planning-vista.js';
+import {activo, posible, marcha, alCambiar, sincronizar, encender, copias, volver, mandar} from './servidor.js';
 import {cabecera, montarHoja, hojaHTML, ranking, banda} from './hoja.js';
 
 const op = p => { const u = opDe(d().ult.id || ''); return OPS[p.op] ? p.op : OPS[u] ? u : 'a2'; };
@@ -24,8 +25,8 @@ export const a2Inicio = portadaA2, examenes = listaExamenes;
 
 // ---------- Temario oficial ----------
 export function temario(v, p) {
-  const o = op(p), c = CIFRAS.ita, c1 = CIFRAS.ing;
-  v.innerHTML = cabecera(o, `Temario de ${OPS[o].n}`) + ranking(o) + '<div data-hoja></div>' + (o === 'ing' && !__PUBLICA__ ? '<p class="nota-graf">Las <a href="#/temario">fichas de fórmulas</a> de cada tema siguen disponibles.</p>' + (c1 ? `<p class="nota-graf">«Ha caído» cuenta ${fmt(c1.test)} preguntas de test y ${fmt(c1.problemas)} problemas de exámenes anteriores ya clasificados por materia. Sirve para priorizar, no para predecir.</p>` : '') : o === 'ita' && c.anios ? `<p class="nota-graf">«Ha caído» cuenta las ${fmt(c.preguntas)} preguntas de los ${c.examenes} exámenes analizados, de ${c.anios[0]} a ${c.anios[1]}. Sirve para priorizar, no para predecir.</p>` : '');
+  const o = op(p), c = CIFRAS[o], c1 = CIFRAS.ing;
+  v.innerHTML = cabecera(o, `Temario de ${OPS[o].n}`) + ranking(o) + '<div data-hoja></div>' + (o === 'ing' && !__PUBLICA__ ? '<p class="nota-graf">Las <a href="#/temario">fichas de fórmulas</a> de cada tema siguen disponibles.</p>' + (c1 ? `<p class="nota-graf">«Ha caído» cuenta ${fmt(c1.test)} preguntas de test y ${fmt(c1.problemas)} problemas de exámenes anteriores ya clasificados por materia. Sirve para priorizar, no para predecir.</p>` : '') : o !== 'ing' && CIFRAS[o]?.anios ? `<p class="nota-graf">«Ha caído» cuenta las ${fmt(c.preguntas)} preguntas de los ${c.examenes} exámenes ${o === 'a2' ? 'oficiales publicados por el INAP' : 'analizados'}, de ${c.anios[0]} a ${c.anios[1]}. ${o === 'a2' ? 'El reparto por temas es nuestro. ' : ''}Sirve para priorizar, no para predecir.</p>` : '');
   montarHoja($('[data-hoja]', v), o, {bloque: p.b});
 }
 
@@ -38,7 +39,7 @@ export function avance(v, p) {
   const con = fs.map(f => ({f, e: estado(f)})), deb = con.filter(z => z.e.n >= 5 && z.e.acierto < .7).sort((a, b) => a.e.acierto - b.e.acierto).slice(0, 8), err = {}; for (const [k, t] of Object.entries(x.err)) if (k.startsWith(o + '-')) err[t] = (err[t] || 0) + 1;
   const dias = Array.from({length: 28}, (_, i) => { const k = diaAtras(27 - i), z = x.dias[k]?.[o]; return {k, m: Math.round((z?.seg || 0) / 60), q: z?.q || 0}; }), mx = Math.max(10, ...dias.map(z => z.m));
   const bs = oficiales(o), sit = contar(bs.flatMap(b => b.temas)), tt = dias.reduce((a, z) => a + z.m, 0), con0 = sit.pendiente + sit.iniciado + sit.repaso + sit.dominado;
-  v.innerHTML = cab(`Mi avance en ${OPS[o].n}`, 'Se guarda solo en este navegador. Haz una copia de vez en cuando.', elegirOp(o, 'avance')) + `
+  v.innerHTML = cab(`Mi avance en ${OPS[o].n}`, activo() && marcha.est !== 'nada' ? 'Se guarda en este navegador y en tu servidor, así que lo tienes igual en el móvil y en el ordenador.' : 'Se guarda solo en este navegador. Haz una copia de vez en cuando.', elegirOp(o, 'avance')) + `
     <section class="av"><div class="av-g"><p><strong>${sit.dominado}</strong> de ${con0} temas guiados dominados</p>
       <div class="av-b" role="img" aria-label="${resumen({...sit, sin: 0})}">${['dominado', 'repaso', 'iniciado', 'pendiente'].filter(k => sit[k]).map(k => `<i class="s-${k}" style="flex:${sit[k]}"></i>`).join('')}</div>
       <p class="av-l">${['dominado', 'repaso', 'iniciado', 'pendiente'].map(k => `<span class="ley s-${k}">${SITU[k][0]}: <b>${sit[k]}</b></span>`).join('')}</p></div>
@@ -50,14 +51,35 @@ export function avance(v, p) {
     ${constanciaHTML()}
     <section class="bloque"><h2>Qué reforzar</h2>${deb.length ? `<ol class="historial ref">${deb.map(({f, e}) => `<li><span>${esc(f.titulo)}</span><span class="ref-b">${barra(Math.round(e.acierto * 100), 'Acierto reciente')}</span><b>${Math.round(e.acierto * 100)} %</b><a class="btn btn-sec" href="#/tema?id=${enl(f.id)}&v=test">Reforzar</a></li>`).join('')}</ol>` : `<p>${n ? 'Ningún tema baja del 70 % de acierto reciente.' : 'Aquí aparecerán los temas con al menos cinco respuestas y menos del 70 % de acierto.'}</p>`}
     ${fallos(o + '-').length ? `<p><a class="btn btn-main" href="#/errores?op=${enl(o)}">Abrir mi cuaderno de fallos (${fallos(o + '-').length})</a></p>` : ''}
-    ${Object.keys(err).length ? `<h3>Por qué fallas</h3><p>Según lo que tú has marcado al corregir.</p><ul class="lista-err">${Object.entries(err).sort((a, b) => b[1] - a[1]).map(([t, k]) => `<li>${esc(t)}: <b>${k}</b></li>`).join('')}</ul>` : ''}</section>
+    ${Object.keys(err).length ? `<h3>Por qué fallas</h3><p>Según lo que tú has marcado al corregir. El detalle de cada mes está en el <a href="#/diario?op=${enl(o)}">diario de errores</a>.</p><ul class="lista-err">${Object.entries(err).sort((a, b) => b[1] - a[1]).map(([t, k]) => `<li>${esc(t)}: <b>${k}</b></li>`).join('')}</ul>` : ''}</section>
     ${seguridadHTML(o)}
     <section class="bloque"><h2>Tema a tema</h2><div class="tabla"><table><thead><tr><th>Tema</th><th>Situación</th><th>Preguntas vistas</th><th>Acierto reciente</th><th>Tiempo</th></tr></thead>${bs.filter(b => b.temas.some(t => t.f)).map(b => `<tbody><tr class="tb"><th colspan="5" scope="rowgroup">${o === 'a2' ? `Bloque ${b.id}. ` : ''}${esc(b.titulo)}</th></tr>${b.temas.filter(t => t.f).map(({f}) => { const e = estado(f); return `<tr><td><a href="#/tema?id=${enl(f.id)}">${f.n}. ${esc(f.titulo)}</a></td><td>${sello(situ({f}))}</td><td>${e.vistas} de ${f.nt}</td><td>${e.acierto === null ? 'Sin datos' : Math.round(e.acierto * 100) + ' %'}</td><td>${min(x.t[f.id]?.seg || 0)}</td></tr>`; }).join('')}</tbody>`).join('')}</table></div>
     <details class="lx-det"><summary>Cómo se calcula cada estado</summary><ul>${Object.values(CRITERIOS).map(c => `<li>${c}</li>`).join('')}</ul><p>Un tema «necesita repaso» cuando tu acierto reciente baja del 70 % con cinco respuestas o más, o cuando hoy te tocan cinco o más de sus preguntas y tarjetas.</p><p>El porcentaje de un tema suma 20 por leerlo, 25 por marcarlo como estudiado, 25 por practicarlo y 30 por dominarlo.</p></details></section>
+    ${posible() && marcha.est !== 'nada' ? '<section class="bloque" data-serv><h2>Tu progreso en el servidor</h2><p role="status" data-est></p><div class="cta"></div><div data-cop></div></section>' : ''}
     <section class="bloque"><h2>Copia de tu progreso</h2><p>Incluye las tres oposiciones, el laboratorio, tus notas y tus subrayados.</p><div class="cta"><button type="button" class="btn btn-main" data-exp>Descargar copia</button><label class="btn btn-sec">Recuperar una copia<input type="file" accept="application/json,.json" class="sr"></label></div><p role="status" class="lx-guardado"></p></section>
     <section class="bloque"><h2>Empezar de cero</h2><p>Borra el progreso de las tres oposiciones, el laboratorio y las marcas físicas. Antes te pedirá confirmación.</p><button type="button" class="btn btn-peligro" data-borrar-todo>Borrar todo mi progreso</button></section>`;
+  servidorHTML($('[data-serv]', v));
   $('[data-exp]', v).onclick = () => { const u = URL.createObjectURL(new Blob([exportarTodo()], {type: 'application/json'})), a = Object.assign(document.createElement('a'), {href: u, download: `casilla-progreso-${dia()}.json`}); a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); };
-  $('input[type=file]', v).onchange = async e => { const s = $('[role=status]', v), fi = e.target.files[0]; if (!fi) return; try { if (!confirm('La copia sustituirá tu progreso actual en este navegador. ¿Continuar?')) return; recargarCon(importarTodo(await fi.text())); } catch (x2) { s.textContent = `No se ha recuperado nada: ${x2.message}`; } };
+  $('input[type=file]', v).onchange = async e => { const s = $('[role=status]', v), fi = e.target.files[0]; if (!fi) return; try { if (!confirm('La copia sustituirá tu progreso actual en este navegador. ¿Continuar?')) return; const dicho = importarTodo(await fi.text()); mandar(); recargarCon(dicho); } catch (x2) { s.textContent = `No se ha recuperado nada: ${x2.message}`; } };
+}
+
+const hora = ms => new Date(ms).toLocaleString('es-ES', {weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'});
+let soltar = null;
+function servidorHTML(s) {
+  soltar?.(); soltar = null; if (!s) return;
+  const pinta = () => {
+    if (!s.isConnected) return soltar?.(); const on = activo();
+    $('[data-est]', s).innerHTML = !on ? 'Apagado en este aparato. Lo que hagas aquí no llega a los demás.' : {espera: 'Comparando con el servidor…', bien: `Al día. Última comprobación: ${marcha.cuando ? hora(marcha.cuando) : 'ahora'}.`, sesion: 'Tu sesión ha caducado, así que no se está guardando en el servidor. <a href="./">Vuelve a entrar</a> y se pondrá al día.', grande: 'Tu progreso no cabe en el servidor. Sigue guardado en este navegador.', error: 'Ahora mismo no llego al servidor. Lo guardo aquí y lo subiré en cuanto vuelva.', nada: 'Este servidor no guarda progreso.'}[marcha.est];
+    $('.cta', s).innerHTML = on ? '<button type="button" class="btn btn-main" data-ya>Guardar ahora</button><button type="button" class="btn btn-sec" data-ver>Ver las copias</button><button type="button" class="btn btn-sec" data-no>Apagar en este aparato</button>' : '<button type="button" class="btn btn-main" data-si>Encender</button>';
+    const pon = (k, f) => { const b = $(`[data-${k}]`, s); if (b) b.onclick = f; };
+    pon('ya', () => { $('[data-est]', s).textContent = 'Guardando…'; sincronizar(); }); pon('si', () => encender(true)); pon('no', () => encender(false));
+    pon('ver', async () => {
+      const c = $('[data-cop]', s); c.innerHTML = '<p role="status">Buscando las copias…</p>'; const l = await copias().catch(() => []);
+      c.innerHTML = l.length ? `<p>El servidor guarda cómo estaba tu progreso cada uno de los últimos siete días que estudiaste.</p><ol class="historial">${l.map((z, i) => `<li><span>${hora(z.fecha)}</span><b>${fmt(z.n)} respuestas</b><button type="button" class="btn btn-sec" data-c="${i}">Volver a esta<span class="sr">, del ${hora(z.fecha)}</span></button></li>`).join('')}</ol>` : '<p>Todavía no hay copias. La primera se hace el segundo día que estudies.</p>';
+      $$('[data-c]', c).forEach(b => { b.onclick = async () => { const z = l[+b.dataset.c]; if (!confirm(`Tu progreso volverá a como estaba el ${hora(z.fecha)}, en todos tus aparatos. ¿Continuar?`)) return; await volver(z); recargarCon('Copia del servidor recuperada.'); }; });
+    });
+  };
+  soltar = alCambiar(pinta); pinta();
 }
 
 // ---------- Test por selección, tarjetas, supuestos y simulacro ----------
@@ -79,15 +101,15 @@ export async function test(v, p) {
 }
 /** Cuaderno de fallos: lo que contestaste, lo correcto y por qué, agrupado por tema y listo para imprimir. */
 export async function errores(v, p) {
-  const o = op(p), pre = o + '-', x = d(), t = ERRORES.includes(p.t) ? p.t : '', ids = fallos(pre).filter(k => !t || x.err[k] === t), hay = ERRORES.filter(e => fallos(pre).some(k => x.err[k] === e));
+  const o = op(p), pre = o + '-', x = d(), TIPOS = [...Object.values(MOTIVOS), ...ERRORES], t = TIPOS.includes(p.t) ? p.t : '', ids = fallos(pre).filter(k => !t || x.err[k] === t), hay = TIPOS.filter(e => fallos(pre).some(k => x.err[k] === e));
   v.innerHTML = cab('Cuaderno de fallos', 'Las preguntas de los temas y de los exámenes que aún no has recuperado. Al acertarlas en un test, salen de aquí.', elegirOp(o, 'errores')) + '<div class="cu"><p role="status">Reuniendo tus fallos…</p></div>';
   const qs = await preguntasDe(ids.map(k => k.split('/')[0]), ids), PR = await extra('pruebas') || [], c = $('.cu', v); if (!c) return;
   const cabeza = id => { const f = ficha(id), z = PR.find(k => k.id === id); return f ? `<a href="#/tema?id=${enl(id)}">${esc(f.titulo)}</a>` : z ? `<a href="#/examenes?op=${enl(o)}&e=${enl(id)}">${esc(z.g === 'ingles' ? `Inglés: ${z.t}` : z.t)}</a>` : 'Temas comunes'; };
   if (!fallos(pre).length) { c.innerHTML = `<div class="lx-vacio"><p>No tienes fallos pendientes en ${OPS[o].n}.</p><p><a class="btn btn-main" href="#/test?op=${enl(o)}&f=dia">Hacer la mezcla del día</a></p></div>`; return; }
   const g = {}; for (const q of qs) (g[q.tema] ??= []).push(q);
-  c.innerHTML = `<div class="cu-m">${hay.length ? `<label class="filtro">Tipo de error <select><option value="">Todos</option>${hay.map(e => `<option${e === t ? ' selected' : ''}>${e}</option>`).join('')}</select></label>` : ''}<button type="button" class="chip" data-tapa aria-pressed="false">Tapar respuestas</button><button type="button" class="btn btn-sec" data-imp>Imprimir o PDF</button><a class="btn btn-main" href="#/test?op=${enl(o)}&f=fallos">Hacer un test con mis fallos</a></div>
+  c.innerHTML = `<div class="cu-m">${hay.length ? `<label class="filtro">Motivo <select><option value="">Todos</option>${hay.map(e => `<option${e === t ? ' selected' : ''}>${e}</option>`).join('')}</select></label>` : ''}<button type="button" class="chip" data-tapa aria-pressed="false">Tapar respuestas</button><button type="button" class="btn btn-sec" data-imp>Imprimir o PDF</button><a class="btn btn-main" href="#/test?op=${enl(o)}&f=fallos">Hacer un test con mis fallos</a></div>
     <p class="lx-meta">${qs.length === 1 ? '1 pregunta' : `${qs.length} preguntas`} de ${Object.keys(g).length === 1 ? '1 tema' : `${Object.keys(g).length} temas`}.</p>
-    ${Object.entries(g).sort((a, b) => b[1].length - a[1].length).map(([id, l]) => `<section class="bloque cu-t"><h2>${cabeza(id)}</h2><ol>${l.map(q => { const r = x.q[q.id]; return `<li><div class="enunciado">${q.q}</div><div class="cu-r">${r.e ? `<p class="cu-mal"><b>Contestaste:</b> ${q.o[r.e]}${q.x[r.e] ? `<small>${q.x[r.e]}</small>` : ''}</p>` : ''}<p class="cu-bien"><b>Correcta:</b> ${q.o[0]}</p><div>${q.s}</div></div><p class="lx-meta">${r.n - r.ok === 1 ? 'Fallada una vez' : `Fallada ${r.n - r.ok} veces`}${x.err[q.id] ? `. Tipo de error: ${esc(x.err[q.id].toLowerCase())}` : ''}${x.cs[q.id] ? '. Ibas seguro' : ''}.</p></li>`; }).join('')}</ol></section>`).join('')}`;
+    ${Object.entries(g).sort((a, b) => b[1].length - a[1].length).map(([id, l]) => `<section class="bloque cu-t"><h2>${cabeza(id)}</h2><ol>${l.map(q => { const r = x.q[q.id]; return `<li><div class="enunciado">${q.q}</div><div class="cu-r">${r.e ? `<p class="cu-mal"><b>Contestaste:</b> ${q.o[r.e]}${q.x[r.e] ? `<small>${q.x[r.e]}</small>` : ''}</p>` : ''}<p class="cu-bien"><b>Correcta:</b> ${q.o[0]}</p><div>${q.s}</div></div><p class="lx-meta">${r.n - r.ok === 1 ? 'Fallada una vez' : `Fallada ${r.n - r.ok} veces`}${x.err[q.id] ? `. Motivo: ${esc(x.err[q.id].toLowerCase())}` : ''}${x.cs[q.id] ? '. Ibas seguro' : ''}.</p></li>`; }).join('')}</ol></section>`).join('')}`;
   mates(c);
   const s = $('select', c); if (s) s.onchange = () => { location.hash = `#/errores?op=${enl(o)}${s.value ? '&t=' + encodeURIComponent(s.value) : ''}`; };
   $('[data-tapa]', c).onclick = e => { const on = c.classList.toggle('tapado'); e.currentTarget.setAttribute('aria-pressed', String(on)); };

@@ -1,5 +1,6 @@
 // Borrar el progreso de toda la academia. Se abre desde cualquier botón con data-borrar-todo.
 import {borrarTodo, exportarTodo, dia} from '../estudio/datos.js';
+import {activo, marcha, mandar} from '../estudio/servidor.js';
 import {$} from '../ui.js';
 
 const AVISO = 'academia-borrado';
@@ -20,7 +21,7 @@ function abrir() {
   const dl = document.createElement('dialog');
   dl.className = 'borrado'; dl.setAttribute('aria-labelledby', 'borrado-t');
   dl.innerHTML = `<h2 id="borrado-t">¿Borrar todo tu progreso?</h2>
-    <p>Se pondrán a cero Ingenieros, ITA Armada, GSI, el laboratorio y tus marcas físicas, solo en este navegador. No se puede deshacer.</p>
+    <p>Se pondrán a cero Ingenieros, ITA Armada, GSI, el laboratorio y tus marcas físicas${activo() && marcha.est !== 'nada' ? ' en todos tus aparatos. En el servidor quedan las copias de los últimos días.' : ', solo en este navegador. No se puede deshacer.'}</p>
     <label class="borrado-op"><input type="checkbox"> <span>Borrar también mis notas, subrayados, favoritos y ejercicios propios</span></label>
     <p class="borrado-copia">Si dudas, guarda antes una copia. Se recupera desde «Mi avance». <button type="button" class="enlace-copia" data-copia>Descargar copia</button></p>
     <p role="status" class="sr"></p>
@@ -31,7 +32,7 @@ function abrir() {
     if (e.target === dl || e.target.closest('[data-no]')) return dl.close();
     if (e.target.closest('[data-copia]')) { descargar(); $('[role=status]', dl).textContent = 'Copia descargada.'; return; }
     if (!e.target.closest('[data-si]')) return;
-    borrarTodo($('input', dl).checked);
+    borrarTodo($('input', dl).checked); mandar();
     recargarCon('Progreso borrado. Empiezas de cero.');
   });
   dl.showModal();

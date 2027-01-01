@@ -2,11 +2,12 @@
 import {enl} from '../enlace.js';
 import {$, $$, esc, mates} from '../ui.js';
 import {responder, contarPregunta, anotarSeguridad} from './datos.js';
-import {FICHAS, ficha, cargar, mezclar} from './temas.js';
+import {FICHAS, CIFRAS, ficha, cargar, mezclar} from './temas.js';
 import {opciones, preparar} from './practica.js';
 import {segurHTML, atarSegur, trasSegur} from './seguridad.js';
 import {deTema} from './generar.js';
 import {banda} from './hoja.js';
+import {motivoHTML, atarMotivo} from './motivo.js';
 
 const MODOS = {alterna: 'Alternar', escritas: 'Sin generadas', nuevas: 'Solo generadas'}, nuevo = () => ({f: 'todo', modo: 'alterna', q: null, resp: null, niv: '', n: 0, ok: 0, racha: 0, turno: 0, vistas: [], cola: [], clave: '', otra: []});
 const E = {ita: nuevo(), a2: nuevo()};
@@ -24,9 +25,9 @@ async function escrita(op, st, X) {
     if (st.f === 'fallos') st.cola = mezclar(X.fallos?.() || []);
     else {
       const ts = mezclar(temasDe(op, st.f)).slice(0, 6), propias = (await Promise.all(ts.map(t => cargar(t.id)))).flatMap(t => t.test.map(q => ({...q, tema: t.id})));
-      const reales = mezclar(X.reales?.(st.f) || []);
+      const reales = mezclar(X.reales ? X.reales(st.f) || [] : propias.filter(q => q.pr === 'oficial'));
       // Lo que ha caído manda; las del temario completan.
-      st.cola = (reales.length ? intercalar(reales, mezclar(propias)) : mezclar(propias)).reverse();
+      st.cola = (reales.length ? intercalar(reales, mezclar(X.reales ? propias : propias.filter(q => q.pr !== 'oficial'))) : mezclar(propias)).reverse();
     }
   }
   return st.cola.pop() || null;
@@ -59,12 +60,12 @@ const NB = {ita: {C: 'Temas comunes', E: 'Informática'}, a2: {}};
 function pinta() {
   const {v, op, X, st} = act, q = st.q, ver = st.resp !== null, bien = ver && q.perm[st.resp] === 0, ts = FICHAS.filter(t => t.op === op), bl = [...new Set(ts.map(t => t.bloque))];
   const nb = b => NB[op][b] || `Bloque ${b}`, [cl, tx] = q ? sello(q) : [], tm = q && ficha(q.tema);
-  v.innerHTML = `${banda(op, 'Entrenar', `<p>${X.reales ? 'Una pregunta de examen real y, después, una generada con tu temario.' : 'Una pregunta escrita para el tema y, después, una generada con tu temario.'} Las generadas no se acaban y todas se corrigen al momento.</p>`)}
+  v.innerHTML = `${banda(op, 'Entrenar', `<p>${X.reales || CIFRAS[op]?.frec ? 'Una pregunta de examen real y, después, una generada con tu temario.' : 'Una pregunta escrita para el tema y, después, una generada con tu temario.'} Las generadas no se acaban y todas se corrigen al momento.</p>`)}
     <div class="en-aj"><label class="filtro">Qué practicar <select><option value="todo">Todos los temas</option>${X.fallos ? `<option value="fallos">Mis fallos de exámenes (${X.fallos().length})</option>` : ''}${bl.map(b => `<optgroup label="${nb(b)}"><option value="${b}">${nb(b)}, todo mezclado</option>${ts.filter(t => t.bloque === b).map(t => `<option value="${t.id}">${t.n}. ${esc(t.titulo)}</option>`).join('')}</optgroup>`).join('')}</select></label>
       ${st.f === 'fallos' ? '' : `<div class="chips" role="group" aria-label="Qué preguntas salen">${Object.entries(MODOS).map(([k, n]) => `<button type="button" class="chip" data-modo="${k}" aria-pressed="${st.modo === k}">${n}</button>`).join('')}</div>`}</div>
     ${q ? `<article class="ficha-q en-q"><p class="en-s"><b class="en-${cl}">${tx}</b>${tm ? `<span>Tema ${tm.n}. ${esc(tm.titulo)}</span>` : ''}</p><div class="enunciado">${q.q}</div>${ver ? '' : segurHTML(st.niv)}
       <div class="opciones" role="group" aria-label="Opciones">${opciones(q, st.resp, ver)}</div>
-      ${ver ? `${trasSegur(st.niv, bien, false)}<div class="sol-x" role="status"><p class="sol-tit">${bien ? 'Correcta' : 'No era esa'}</p>${q.s}${tm ? `<a class="enlace" href="#/tema?id=${enl(q.tema)}&v=completo${q.a ? '&a=' + q.a : ''}">Ver esto en el tema</a>` : ''}</div>` : ''}
+      ${ver ? `${trasSegur(st.niv, bien, false)}<div class="sol-x" role="status"><p class="sol-tit">${bien ? 'Correcta' : 'No era esa'}</p>${q.s}${tm ? `<a class="enlace" href="#/tema?id=${enl(q.tema)}&v=completo${q.a ? '&a=' + q.a : ''}">Ver esto en el tema</a>` : ''}</div>${bien || q.gen ? '' : motivoHTML(idSerie(q))}` : ''}
       <div class="cta"><button type="button" class="btn btn-main" data-sig>${ver ? 'Siguiente' : 'Saltar'}</button></div></article>`
     : `<div class="ficha-q"><p>${st.f === 'fallos' ? 'No tienes fallos pendientes.' : 'Aún no hay preguntas para esta selección.'}</p></div>`}
     <p class="marcador" aria-live="polite">Esta sesión: ${st.ok} de ${st.n} bien${st.racha > 2 ? `. Llevas ${st.racha} seguidas` : ''}.</p>
@@ -74,15 +75,17 @@ function pinta() {
   const cambia = async (x, foco) => { Object.assign(st, x, {q: null, turno: 0, otra: []}); await entreno(v, {}, op, X); $(foco, v)?.focus({preventScroll: true}); };
   sel.onchange = () => cambia({f: sel.value}, 'select');
   $$('[data-modo]', v).forEach(b => { b.onclick = () => cambia({modo: b.dataset.modo}, `[data-modo=${b.dataset.modo}]`); });
-  atarSegur(v, x => { st.niv = x; });
+  atarSegur(v, x => { st.niv = x; }); atarMotivo(v);
   $$('.opcion', v).forEach(b => { b.onclick = () => contesta(Number(b.dataset.pos)); });
   const s = $('[data-sig]', v); if (s) s.onclick = avanza;
 }
+/** Las del banco de ITA llevan en el progreso el mismo nombre que en su tema. */
+const idSerie = q => q.banco ? `${q.tema}/r-${q.id}` : q.id;
 function contesta(pos) {
   const {op, X, st} = act, q = st.q; if (!q || st.resp !== null) return;
   st.resp = pos; const ok = q.perm[pos] === 0; st.n++; if (ok) { st.ok++; st.racha++; } else st.racha = 0;
   if (q.gen) { contarPregunta(op, ok); if (st.niv) anotarSeguridad(op, st.niv, ok); if (!ok) st.otra.push({en: st.n + 5, q}); }
-  else if (q.banco) { if (st.niv) anotarSeguridad(op, st.niv, ok); X.anotar(q.banco, ok); }
+  else if (q.banco) X.anotar(q.banco, ok, {elegida: q.perm[pos], nivel: st.niv, seg: Math.min(600, (Date.now() - st.t0) / 1000)});
   else responder(q, ok, Math.min(600, (Date.now() - st.t0) / 1000), st.niv, q.perm[pos]);
   pinta(); $('[data-sig]', act.v)?.focus({preventScroll: true});
 }
